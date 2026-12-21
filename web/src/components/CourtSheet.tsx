@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { preloadKakao, shareToKakao, shareUrls } from "@/lib/kakaoShare";
+import { shareMessage } from "@/lib/share";
 import type { CourtWithLive } from "@/lib/courts";
-import { planChart, planTimeText, timeOptions, type MyPlan } from "@/lib/plans";
+import { planTimeText, type MyPlan } from "@/lib/plans";
+import { PlanChart } from "./PlanChart";
+import { TimePicker } from "./TimePicker";
 import {
   BUCKET_LABEL,
   freshnessText,
@@ -68,24 +72,21 @@ export function CourtSheet({ court, status, now, myPlan, onClose, onPlan, onCanc
     setDragY(0);
   };
 
+  // 공유 링크에는 QR 키를 넣지 않는다.
   const share = async () => {
-    const url = `${location.origin}/c/${court.slug}`; // 공유 링크에는 QR 키를 넣지 않는다.
-    try {
-      if (navigator.share) await navigator.share({ title: `${court.name} · 탭인`, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        onToast("링크를 복사했어요");
-      }
-    } catch {
-      /* 공유 창을 닫은 경우 */
-    }
+    const r = await shareToKakao({
+      message: shareMessage(court.name, court.live?.headcount ?? null, status.state, status.freeHoop),
+      description: `${court.name} · 탭인에서 지금 상황 보기`,
+      ...shareUrls(court.slug),
+    });
+    if (r === "copied") onToast("링크를 복사했어요");
   };
+
+  useEffect(preloadKakao, []);
 
   const live = court.live;
   const tone = TONE[status.state];
   const dim = status.freshness === "stale";
-  const bars = planChart(live?.plans_by_hour ?? {}, now, court.lights_off);
-  const max = Math.max(4, ...bars.map((b) => b.count));
   const offHour = court.lights_off ? Number(court.lights_off.slice(0, 2)) : null;
 
   return (
@@ -178,41 +179,7 @@ export function CourtSheet({ court, status, now, myPlan, onClose, onPlan, onCanc
             )}
           </div>
 
-          {/* 오늘 갈 예정 */}
-          <div className="mt-6 mb-3 flex items-baseline justify-between">
-            <h3 className="text-[15px] font-bold">오늘 갈 예정</h3>
-            <small className="text-[13px] font-medium text-t3">
-              {bars.some((b) => b.count > 0) ? "갈게요를 누른 사람" : "아직 없어요 · 먼저 알려주세요"}
-            </small>
-          </div>
-          <div className="relative flex h-24 items-end gap-2 pb-[22px]">
-            {offHour !== null && bars.some((b) => b.off) && (
-              <span className="absolute top-[-2px] right-0 text-[11px] font-semibold text-t3">{offHour}시 소등</span>
-            )}
-            {bars.map((b) => (
-              <div key={b.hour} className="relative flex h-full flex-1 flex-col items-center justify-end">
-                {b.count > 0 && (
-                  <span className={`mb-1 text-xs font-bold ${b.now ? "text-brand-deep" : "text-t2"}`}>{b.count}</span>
-                )}
-                <div
-                  className="w-full rounded-[8px_8px_4px_4px]"
-                  style={{
-                    height: b.off ? "40%" : `${Math.max(6, (b.count / max) * 60)}px`,
-                    background: b.off
-                      ? "repeating-linear-gradient(-45deg,#F2F4F6 0 4px,#E5E8EB 4px 8px)"
-                      : b.now
-                        ? "var(--color-brand)"
-                        : "#E7EAEE",
-                  }}
-                />
-                <span
-                  className={`absolute bottom-[-20px] text-[11px] ${b.now ? "font-bold text-brand-deep" : "font-medium text-t3"}`}
-                >
-                  {b.hour}
-                </span>
-              </div>
-            ))}
-          </div>
+          <PlanChart court={court} now={now} />
 
           {/* 코트 정보 */}
           <h3 className="mt-[22px] mb-3 text-[15px] font-bold">코트 정보</h3>
@@ -279,55 +246,6 @@ export function CourtSheet({ court, status, now, myPlan, onClose, onPlan, onCanc
           }}
         />
       )}
-    </>
-  );
-}
-
-function TimePicker({
-  now,
-  lightsOff,
-  onClose,
-  onPick,
-}: {
-  now: Date;
-  lightsOff: string | null;
-  onClose: () => void;
-  onPick: (at: Date) => void;
-}) {
-  const opts = timeOptions(now, lightsOff);
-  const rel = opts.filter((o) => !o.label.endsWith("시"));
-  const fixed = opts.filter((o) => o.label.endsWith("시"));
-  const chip = (o: (typeof opts)[number]) => (
-    <button
-      key={o.label}
-      type="button"
-      disabled={o.disabled}
-      onClick={() => onPick(o.at)}
-      className="h-12 rounded-[14px] bg-fill px-4 text-[15px] font-bold text-t1 active:bg-brand-tint active:text-brand-deep disabled:text-t4"
-    >
-      {o.label}
-    </button>
-  );
-  return (
-    <>
-      <button type="button" aria-label="닫기" onClick={onClose} className="fixed inset-0 z-[60] mx-auto max-w-[480px] bg-black/30" />
-      <section
-        role="dialog"
-        aria-label="언제 갈 거예요?"
-        className="fixed inset-x-0 bottom-0 z-[70] mx-auto max-w-[480px] rounded-t-[26px] bg-white px-[22px] pt-2.5 pb-[max(28px,env(safe-area-inset-bottom))]"
-      >
-        <div className="mx-auto mb-5 h-[5px] w-[38px] rounded-[3px] bg-line" />
-        <h2 className="text-[22px] font-extrabold tracking-[-0.6px]">언제 갈 거예요?</h2>
-        <p className="mt-1.5 text-sm font-medium text-t3">다른 사람들이 오늘 갈 예정에서 볼 수 있어요</p>
-        {opts.length === 0 || opts.every((o) => o.disabled) ? (
-          <p className="mt-6 text-[15px] font-semibold text-t2">오늘은 더 갈 수 있는 시간이 없어요</p>
-        ) : (
-          <>
-            {rel.length > 0 && <div className="mt-6 flex flex-wrap gap-2">{rel.map(chip)}</div>}
-            {fixed.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{fixed.map(chip)}</div>}
-          </>
-        )}
-      </section>
     </>
   );
 }

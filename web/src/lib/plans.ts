@@ -1,4 +1,5 @@
 // "갈게요" (오늘 갈 예정). 기준 문서: docs/tapin-screens.md 2-1(오늘 예정), 3(시간 선택).
+import type { CourtWithLive } from "./courts";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
 const TZ = "Asia/Seoul";
@@ -157,4 +158,22 @@ export async function cancelPlan(plan: MyPlan): Promise<boolean> {
   const { error } = await supabase.from("plans").delete().eq("id", plan.id);
   if (error) console.error("예정 취소 실패:", error.message);
   return !error;
+}
+
+/** 내 예정을 바꿨을 때 지도·차트 숫자를 바로 고친다 (다음 새로고침 때 서버 값으로 맞춰진다). */
+export function bumpPlan(c: CourtWithLive, at: Date, delta: 1 | -1, now: Date): CourtWithLive {
+  if (seoulDate(at) !== seoulDate(now)) return c;
+  const key = String(seoulHour(at));
+  const live = c.live ?? {
+    court_id: c.id,
+    headcount: null,
+    reported_at: null,
+    confirmations: 0,
+    confidence: 0,
+    conditions: [],
+    plans_by_hour: {},
+    free_hoop: null,
+  };
+  const n = Math.max(0, (live.plans_by_hour[key] ?? 0) + delta);
+  return { ...c, live: { ...live, plans_by_hour: { ...live.plans_by_hour, [key]: n } } };
 }
