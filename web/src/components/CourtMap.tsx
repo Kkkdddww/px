@@ -53,6 +53,9 @@ function KakaoMap({ courts, selectedId, onSelect, appKey }: Props & { appKey: st
   const map = useRef<any>(null);
   const overlays = useRef<{ overlay: any; root: Root }[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // SDK가 코트 데이터보다 늦게 올 수 있어서, 지도가 준비되면 핀을 다시 그린다.
+  const [ready, setReady] = useState(false);
+  const fitted = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,6 +67,7 @@ function KakaoMap({ courts, selectedId, onSelect, appKey }: Props & { appKey: st
           center: new kakao.maps.LatLng(first?.lat ?? 37.5966, first?.lng ?? 127.0552),
           level: 4,
         });
+        setReady(true);
       })
       .catch((e: Error) => setError(e.message));
     return () => {
@@ -75,7 +79,17 @@ function KakaoMap({ courts, selectedId, onSelect, appKey }: Props & { appKey: st
 
   useEffect(() => {
     const kakao = window.kakao;
-    if (!kakao || !map.current) return;
+    if (!ready || !kakao || !map.current) return;
+    // 처음 한 번은 코트가 모두 보이게 맞춘다.
+    if (!fitted.current && courts.length > 0) {
+      fitted.current = true;
+      if (courts.length === 1) map.current.setCenter(new kakao.maps.LatLng(courts[0].lat, courts[0].lng));
+      else {
+        const bounds = new kakao.maps.LatLngBounds();
+        courts.forEach((c) => bounds.extend(new kakao.maps.LatLng(c.lat, c.lng)));
+        map.current.setBounds(bounds, 140, 40, 260, 40);
+      }
+    }
     overlays.current.forEach(({ overlay, root }) => {
       overlay.setMap(null);
       queueMicrotask(() => root.unmount());
@@ -95,7 +109,23 @@ function KakaoMap({ courts, selectedId, onSelect, appKey }: Props & { appKey: st
       overlay.setMap(map.current);
       return { overlay, root };
     });
-  }, [courts, selectedId, onSelect]);
+  }, [ready, courts, selectedId, onSelect]);
+
+  // 고른 코트로 지도를 옮긴다 (바텀시트에 가리지 않게 위쪽에 오도록).
+  useEffect(() => {
+    const kakao = window.kakao;
+    const c = courts.find((x) => x.id === selectedId);
+    if (!ready || !kakao || !map.current || !c) return;
+    const proj = map.current.getProjection();
+    const pt = proj.containerPointFromCoords(new kakao.maps.LatLng(c.lat, c.lng));
+    const box = el.current?.getBoundingClientRect();
+    if (!box) return;
+    // 핀이 화면 위쪽 1/4 지점에 오게 중심을 아래로 민다.
+    const target = new kakao.maps.Point(pt.x, pt.y + box.height * 0.25);
+    map.current.panTo(proj.coordsFromContainerPoint(target));
+    // 코트 목록이 바뀔 때마다 움직이지 않게 selectedId만 본다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, selectedId]);
 
   if (error) return <FallbackMap courts={courts} selectedId={selectedId} onSelect={onSelect} note={error} />;
   return <div ref={el} className="absolute inset-0" />;
