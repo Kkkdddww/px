@@ -69,7 +69,11 @@ export function Home() {
         setCourts(courts);
         setSource(source);
       })
-      .catch(() => setError("코트 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요."));
+      .catch((e: unknown) => {
+        console.error("코트 불러오기 실패:", e);
+        const detail = e instanceof Error ? e.message : String(e);
+        setError(`코트 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.\n(${detail})`);
+      });
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
   }, []);
@@ -112,7 +116,8 @@ export function Home() {
 
   return (
     <main className="relative mx-auto h-dvh max-w-[480px] overflow-hidden bg-[#EEF0F2]">
-      {courts && <CourtMap courts={mapCourts} selectedId={selectedId} onSelect={onSelect} />}
+      {/* 코트를 못 불러와도 지도는 띄운다 */}
+      <CourtMap courts={mapCourts} selectedId={selectedId} onSelect={onSelect} />
 
       <header className="absolute inset-x-4 top-[max(12px,env(safe-area-inset-top))] z-20 flex items-center justify-between">
         <h1 className="text-[22px] font-extrabold tracking-[-0.6px]">
@@ -186,7 +191,7 @@ export function Home() {
 
 function InfoCard({ text }: { text: string }) {
   return (
-    <div className="w-[300px] shrink-0 rounded-[22px] bg-white px-5 py-6 text-[15px] font-semibold text-t2 shadow-[0_4px_18px_rgba(0,0,0,.10)]">
+    <div className="w-[300px] shrink-0 whitespace-pre-line break-all rounded-[22px] bg-white px-5 py-6 text-[15px] font-semibold text-t2 shadow-[0_4px_18px_rgba(0,0,0,.10)]">
       {text}
     </div>
   );
