@@ -5,23 +5,21 @@ import { CourtMap, type MapCourt } from "./CourtMap";
 import { CourtSheet } from "./CourtSheet";
 import { StatusChip } from "./StatusChip";
 import { TabBar } from "./TabBar";
-import { loadCourts, type CourtWithLive, type DataSource } from "@/lib/courts";
+import { liveStatus, loadCourts, type CourtWithLive, type DataSource } from "@/lib/courts";
 import {
   addPlan,
+  bumpPlan,
   cancelPlan,
   loadMyPlans,
   planTimeText,
-  seoulDate,
   seoulHour,
   type MyPlan,
 } from "@/lib/plans";
 import {
-  courtStatus,
   freshnessText,
   sortPriority,
   STATE_SUMMARY,
   type CourtStatus,
-  type HeadcountBucket,
 } from "@/lib/status";
 
 type Filter = "people" | "one_more" | "lights" | "full";
@@ -38,19 +36,6 @@ interface Row {
   planBadge: string | null;
 }
 
-function statusOf(c: CourtWithLive, now: Date): CourtStatus {
-  const live = c.live;
-  const latest =
-    live?.headcount && live.reported_at
-      ? {
-          headcount: live.headcount as HeadcountBucket,
-          reportedAt: new Date(live.reported_at),
-          confidence: live.confidence,
-          freeHoop: live.free_hoop,
-        }
-      : null;
-  return courtStatus(latest, c.hoops, now);
-}
 
 /** 지금 이후 가장 가까운 시간대의 예정 인원. 예: "19시 4" */
 function nextPlan(c: CourtWithLive, now: Date): string | null {
@@ -62,23 +47,6 @@ function nextPlan(c: CourtWithLive, now: Date): string | null {
   return entries[0] ? `${entries[0][0]}시 ${entries[0][1]}` : null;
 }
 
-/** 내 예정을 바꿨을 때 지도·차트 숫자를 바로 고친다 (다음 새로고침 때 서버 값으로 맞춰진다). */
-function bumpPlan(c: CourtWithLive, at: Date, delta: 1 | -1, now: Date): CourtWithLive {
-  if (seoulDate(at) !== seoulDate(now)) return c;
-  const key = String(seoulHour(at));
-  const live = c.live ?? {
-    court_id: c.id,
-    headcount: null,
-    reported_at: null,
-    confirmations: 0,
-    confidence: 0,
-    conditions: [],
-    plans_by_hour: {},
-    free_hoop: null,
-  };
-  const n = Math.max(0, (live.plans_by_hour[key] ?? 0) + delta);
-  return { ...c, live: { ...live, plans_by_hour: { ...live.plans_by_hour, [key]: n } } };
-}
 
 export function Home({ openSlug }: { openSlug?: string } = {}) {
   const [courts, setCourts] = useState<CourtWithLive[] | null>(null);
@@ -98,7 +66,8 @@ export function Home({ openSlug }: { openSlug?: string } = {}) {
         setNow(new Date());
         setCourts(courts);
         setSource(source);
-        const target = openSlug ? courts.find((c) => c.slug === openSlug) : null;
+        const want = openSlug ?? new URLSearchParams(location.search).get("c");
+        const target = want ? courts.find((c) => c.slug === want) : null;
         if (target) {
           setSelectedId(target.id);
           setSheetId(target.id);
@@ -117,7 +86,7 @@ export function Home({ openSlug }: { openSlug?: string } = {}) {
   const rows: Row[] = useMemo(() => {
     if (!courts || !now) return [];
     return courts
-      .map((court) => ({ court, status: statusOf(court, now), planBadge: nextPlan(court, now) }))
+      .map((court) => ({ court, status: liveStatus(court, now), planBadge: nextPlan(court, now) }))
       .filter(({ court, status }) => {
         if (filters.has("people") && !["shoot", "one_more", "game", "wait"].includes(status.state)) return false;
         if (filters.has("one_more") && status.state !== "one_more") return false;

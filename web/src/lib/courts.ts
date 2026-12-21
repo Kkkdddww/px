@@ -1,5 +1,5 @@
 import { getSupabase } from "./supabase";
-import type { HeadcountBucket } from "./status";
+import { courtStatus, type CourtStatus, type HeadcountBucket } from "./status";
 
 export interface Court {
   id: string;
@@ -56,6 +56,36 @@ export async function loadCourts(): Promise<{ courts: CourtWithLive[]; source: D
     courts: (courtsRes.data as Court[]).map((c) => ({ ...c, live: live.get(c.id) ?? null })),
     source: "supabase",
   };
+}
+
+/** 코트 하나 (공유 랜딩·OG 이미지용). 없으면 null. */
+export async function loadCourt(slug: string): Promise<CourtWithLive | null> {
+  const supabase = getSupabase();
+  if (!supabase) return sampleCourts(new Date()).find((c) => c.slug === slug) ?? null;
+
+  const { data: court, error } = await supabase.from("courts").select("*").eq("slug", slug).maybeSingle();
+  if (error) throw new Error(`courts: ${error.message}`);
+  if (!court) return null;
+  // court_live()는 코트 단위 집계만 돌려준다. 코트가 수십 곳일 동안은 전체를 받아 고른다.
+  const { data: live, error: liveError } = await supabase.rpc("court_live");
+  if (liveError) console.warn("court_live 실패:", liveError.message);
+  const mine = ((live ?? []) as CourtLive[]).find((l) => l.court_id === court.id) ?? null;
+  return { ...(court as Court), live: mine };
+}
+
+/** 지도·시트·공유에서 같은 규칙으로 상태를 낸다. */
+export function liveStatus(c: CourtWithLive, now: Date): CourtStatus {
+  const live = c.live;
+  const latest =
+    live?.headcount && live.reported_at
+      ? {
+          headcount: live.headcount,
+          reportedAt: new Date(live.reported_at),
+          confidence: live.confidence,
+          freeHoop: live.free_hoop,
+        }
+      : null;
+  return courtStatus(latest, c.hoops, now);
 }
 
 /** Supabase를 연결하기 전 화면 확인용. 실제 코트가 아니다. */

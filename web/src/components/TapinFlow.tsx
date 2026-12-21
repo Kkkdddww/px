@@ -15,7 +15,10 @@ import {
   type GameState,
   type HeadcountBucket,
 } from "@/lib/status";
+import { preloadKakao, shareOther, shareToKakao, shareUrls } from "@/lib/kakaoShare";
+import { shareMessage } from "@/lib/share";
 import { submitTapin, type TapinCondition } from "@/lib/tapin";
+import { KakaoButton } from "./KakaoButton";
 
 /** 서버 판정과 같은 반경. 화면 안내용이고 실제 판정은 서버 tapin()이 한다. */
 const RADIUS_M = 150;
@@ -403,16 +406,16 @@ function Done({
   const state = gameState(BUCKET_VALUE[headcount], court.hoops, freeHoop);
   const big = DONE_TEXT[state] ?? STATE_SUMMARY[state];
   const people = headcount === "solo" ? "혼자 있어요" : `약 ${COUNT_LABEL[headcount]}`;
-  const message = `지금 ${court.name}에 ${headcount === "solo" ? "나 혼자" : COUNT_LABEL[headcount]}, ${big}.${freeHoop ? " 빈 골대도 있어요." : ""} 올 사람?`;
+  const message = shareMessage(court.name, headcount, state, freeHoop);
+  const [copied, setCopied] = useState(false);
+  useEffect(preloadKakao, []);
 
-  const share = async () => {
-    const url = `${location.origin}/c/${court.slug}`;
-    try {
-      if (navigator.share) await navigator.share({ text: message, url });
-      else await navigator.clipboard.writeText(`${message} ${url}`);
-    } catch {
-      /* 공유 창을 닫음 */
-    }
+  const description = `${court.name} · 탭인에서 지금 상황 보기`;
+  const kakao = async () => {
+    if ((await shareToKakao({ message, description, ...shareUrls(court.slug) })) === "copied") setCopied(true);
+  };
+  const other = async () => {
+    if ((await shareOther({ message, url: shareUrls(court.slug).url })) === "copied") setCopied(true);
   };
 
   return (
@@ -443,9 +446,13 @@ function Done({
         <small className="mb-1.5 block text-xs font-semibold text-t3">친구에게 보낼 메시지</small>
         {message}
       </div>
+      {copied && <p className="mt-3 text-center text-sm font-semibold text-t3">메시지와 링크를 복사했어요</p>}
       <Bottom>
-        <Primary onClick={share}>친구에게 알리기</Primary>
-        <Secondary href="/">지도로 돌아가기</Secondary>
+        <KakaoButton onClick={kakao} />
+        <div className="flex">
+          <Secondary onClick={other}>다른 앱으로 공유</Secondary>
+          <Secondary href="/">지도로 돌아가기</Secondary>
+        </div>
       </Bottom>
     </>
   );
