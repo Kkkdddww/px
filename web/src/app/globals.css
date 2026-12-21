@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* 디자인 토큰: design/tapin-mockup.html (시안 v1) */
+@theme {
+  --font-sans: var(--font-paperlogy), system-ui, sans-serif;
+
+  --color-bg: #f2f4f6;
+  --color-surface: #ffffff;
+  --color-fill: #f2f4f6;
+  --color-line: #e5e8eb;
+  --color-t1: #191f28;
+  --color-t2: #4e5968;
+  --color-t3: #8b95a1;
+  --color-t4: #b0b8c1;
+
+  --color-brand: #f08a4b;
+  --color-brand-press: #e07a3b;
+  --color-brand-deep: #c9652c;
+  --color-brand-tint: #fff3eb;
+
+  --color-s-empty: #c4cad1;
+  --color-s-shoot: #7fa7e8;
+  --color-s-one: #f08a4b;
+  --color-s-game: #2bb673;
+  --color-s-wait: #ef5a5a;
+
+  --color-kakao: #fee500;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-t1);
+  letter-spacing: -0.2px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes pin-pulse {
+  0% { transform: scale(0.6); opacity: 0.35; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
