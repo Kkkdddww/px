@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { ComingSoon } from "@/components/ComingSoon";
 
-/** QR 진입 주소: /c/{코트 slug}?src=qr — 3주차에 탭인 플로우로 바뀐다. */
+/** 코트 주소 /c/{slug}. 공유 링크로 열리고, (선택) QR은 ?k={비밀 키}로 GPS를 건너뛴다. 3주차에 탭인 플로우로 바뀐다. */
 export default function Page({ params }: PageProps<"/c/[slug]">) {
   return (
     <ComingSoon title="지금 코트에 몇 명 있어요?" week="3주차" tab="tapin">

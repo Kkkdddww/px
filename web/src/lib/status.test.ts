@@ -55,6 +55,21 @@ describe("courtStatus", () => {
   });
 });
 
+describe("confidence", () => {
+  it("약한 확인 제보뿐이면 흐리게(확인 중)", () => {
+    const s = courtStatus({ headcount: "4-5", reportedAt: ago(5), confidence: 0.3 }, 2, now);
+    expect(s.state).toBe("one_more");
+    expect(s.freshness).toBe("stale");
+    expect(s.tentative).toBe(true);
+  });
+
+  it("가중치 합이 충분하면 그대로", () => {
+    const s = courtStatus({ headcount: "4-5", reportedAt: ago(5), confidence: 1.4 }, 2, now);
+    expect(s.freshness).toBe("fresh");
+    expect(s.tentative).toBeUndefined();
+  });
+});
+
 describe("sortPriority", () => {
   it("신선한 1명 더가 가장 먼저", () => {
     const one = courtStatus({ headcount: "4-5", reportedAt: ago(5) }, 2, now);

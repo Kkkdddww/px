@@ -50,12 +50,19 @@ export function gameState(count: number, hoops: number): Exclude<GameState, "unk
 export interface LatestReport {
   headcount: HeadcountBucket;
   reportedAt: Date;
+  /** 최근 30분 가중치 합. 없으면 1로 본다 (샘플 등). */
+  confidence?: number;
 }
+
+/** 최근 30분 가중치 합이 이보다 작으면 "확인 중"으로 흐리게 보여준다. */
+export const MIN_CONFIDENCE = 0.5;
 
 export interface CourtStatus {
   state: GameState;
   freshness: Freshness | null;
   minutesAgo: number | null;
+  /** 위치 확인이 약한 제보뿐이라 아직 확신할 수 없음 */
+  tentative?: boolean;
 }
 
 export function courtStatus(latest: LatestReport | null, hoops: number, now: Date): CourtStatus {
@@ -63,7 +70,14 @@ export function courtStatus(latest: LatestReport | null, hoops: number, now: Dat
   const f = freshness(latest.reportedAt, now);
   const minutesAgo = Math.max(0, Math.floor((now.getTime() - latest.reportedAt.getTime()) / 60_000));
   if (f === "expired") return { state: "unknown", freshness: f, minutesAgo };
-  return { state: gameState(BUCKET_VALUE[latest.headcount], hoops), freshness: f, minutesAgo };
+  const tentative = (latest.confidence ?? 1) < MIN_CONFIDENCE;
+  return {
+    state: gameState(BUCKET_VALUE[latest.headcount], hoops),
+    // 확신이 낮으면 30분 안이어도 흐리게 보여준다.
+    freshness: tentative && f === "fresh" ? "stale" : f,
+    minutesAgo,
+    ...(tentative ? { tentative } : {}),
+  };
 }
 
 export const STATE_LABEL: Record<GameState, string> = {

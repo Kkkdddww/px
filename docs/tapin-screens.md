@@ -9,7 +9,7 @@ v1 · 2026-12-21 · 기준 문서: `tapin-mvp-core.md`
 ## 0. 공통
 
 ### 0-1. 제품 한 줄
-야외 농구 코트에 **지금 가면 게임이 되는지** 지도로 보여주는 모바일 웹(PWA). 설치·가입 없이 QR이나 카톡 링크로 쓴다.
+야외 농구 코트에 **지금 가면 게임이 되는지** 지도로 보여주는 모바일 웹(PWA). 설치·가입 없이 카톡 링크나 카톡 링크로 쓴다.
 
 ### 0-2. 디자인 방향
 - **키워드:** 빠름, 가벼움, 스트릿, 밤 코트. 스포츠 앱의 과한 그라데이션·3D 공 일러스트·형광 남발은 피한다.
@@ -187,15 +187,16 @@ v1 · 2026-12-21 · 기준 문서: `tapin-mvp-core.md`
 
 ## 4. 탭인(체크인) 플로우
 
-**목적:** 5초 안에 현장 상황을 올린다. 진입은 ① QR 스캔(주 경로) ② 시트의 `탭인` ③ 하단 탭의 `탭인`.
+**목적:** 5초 안에 현장 상황을 올린다. 진입은 ① 하단 탭의 `탭인`(주 경로, GPS) ② 시트의 `탭인` ③ QR 스캔(붙어 있는 코트만). 확인 규칙은 `tapin-checkin-trust.md`.
 
 ### 4-1. 진입 화면 (하단 탭 `탭인` 눌렀을 때)
 1. 제목 (title): `지금 어디 코트예요?`
 2. **가까운 코트 카드 1장** (GPS 반경 안의 코트) — 이름 + 거리 `여기서 40m` + 주 버튼 `여기서 탭인`
-3. 그 아래 보조: `QR 스캔하기` (카메라 열기)
-4. 반경 안 코트가 없으면: "근처에 코트가 없어요" + `QR 스캔하기` + `코트 제보하기` 텍스트 링크
+3. 위치 권한은 이 화면에 들어올 때 처음 묻는다. 묻기 전 안내: "코트 근처인지만 확인하고 위치는 저장하지 않아요"
+4. 반경 안 코트가 없으면: "근처에 코트가 없어요" + 가까운 코트 3곳(거리) + `갈게요` + `코트 제보하기` 텍스트 링크
+5. 코트에 QR이 있으면 보조 버튼 `QR 스캔하기`
 
-### 4-2. 인원 선택 (QR로 들어오면 첫 화면)
+### 4-2. 인원 선택 (위치 확인 직후 / QR로 들어오면 첫 화면)
 1. 상단: 코트 이름 (caption, text-2) `이문체육공원 코트`
 2. 질문 (display): **"지금 코트에 몇 명?"**
 3. 보조 (caption): `나 포함, 대충 세도 돼요`
@@ -220,8 +221,9 @@ v1 · 2026-12-21 · 기준 문서: `tapin-mvp-core.md`
 ### 4-5. 오류·예외
 | 상황 | 화면 |
 |---|---|
-| GPS 반경 밖 (지도에서 진입) | 시트: "코트에서 조금 멀어요 (320m)" + `QR로 탭인` + `갈게요로 바꾸기` |
-| 위치 권한 거부 | "위치 없이도 코트 QR로 탭인할 수 있어요" + `QR 스캔하기` |
+| GPS 반경 밖 | 시트: "코트에서 조금 멀어요 (320m)" + `갈게요로 바꾸기` (+ QR이 있는 코트면 `QR로 탭인`) |
+| 위치 오차 큼 | 막지 않음. 탭인은 되고 완료 화면에 작은 안내 "위치가 정확하지 않아 확인 중으로 표시돼요" |
+| 위치 권한 거부 | "코트에 도착하면 위치를 켜고 탭인해 주세요" + `갈게요` + 설정 여는 방법 |
 | 30분 안에 같은 코트 재탭인 | 토스트 `방금 탭인했어요. 인원만 바꿀까요?` → 4-2로 |
 | 소등 이후 | 4-2 위에 안내 칩 `소등 시간이 지났어요` (막지 않음) |
 
@@ -307,8 +309,8 @@ URL: `tapin.kr/c/{court_id}?src=share`
 Design a mobile web app (PWA), 390x844, dark theme, Korean UI, font Pretendard.
 
 Product: "TAPIN(탭인)" — shows on a map whether you can get a pickup basketball game
-at nearby outdoor courts RIGHT NOW. No sign-up; people check in by scanning a QR
-code at the court and tapping how many people are there.
+at nearby outdoor courts RIGHT NOW. No sign-up; at the court people tap "탭인" (location is checked
+once, not stored) and tap how many people are there.
 
 Style: fast, light, streetball at night. Background #0E0F11, cards #17191C,
 brand orange #FF5A1F. No gradients, no 3D balls, no neon overload. Big readable

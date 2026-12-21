@@ -23,6 +23,10 @@ export interface CourtLive {
   court_id: string;
   headcount: HeadcountBucket | null;
   reported_at: string | null;
+  /** 최근 30분에 제보한 기기 수 */
+  confirmations: number;
+  /** 최근 30분 가중치 합 */
+  confidence: number;
   conditions: string[];
   plans_by_hour: Record<string, number>;
 }
@@ -67,17 +71,21 @@ export function sampleCourts(now: Date): CourtWithLive[] {
     headcount: HeadcountBucket | null,
     minutesAgo: number | null,
     plans: Record<string, number> = {},
+    confirmations = 1,
+    confidence = 1,
   ): CourtLive => ({
     court_id: id,
     headcount,
     reported_at: minutesAgo === null ? null : ago(minutesAgo),
+    confirmations: headcount ? confirmations : 0,
+    confidence: headcount ? confidence : 0,
     conditions: [],
     plans_by_hour: plans,
   });
 
   return [
-    { ...base, id: "s1", slug: "sample-1", name: "샘플 코트 1", lat: 37.5968, lng: 127.056, hoops: 2, full_court: false, lights: true, lights_off: "22:00", vibe_tags: ["즐겜"], live: live("s1", "4-5", 8, { 18: 2, 19: 4, 20: 3 }) },
-    { ...base, id: "s2", slug: "sample-2", name: "샘플 코트 2", lat: 37.599, lng: 127.06, hoops: 4, full_court: true, lights: true, lights_off: "23:00", live: live("s2", "6-10", 3) },
+    { ...base, id: "s1", slug: "sample-1", name: "샘플 코트 1", lat: 37.5968, lng: 127.056, hoops: 2, full_court: false, lights: true, lights_off: "22:00", vibe_tags: ["즐겜"], live: live("s1", "4-5", 8, { 18: 2, 19: 4, 20: 3 }, 3, 2.4) },
+    { ...base, id: "s2", slug: "sample-2", name: "샘플 코트 2", lat: 37.599, lng: 127.06, hoops: 4, full_court: true, lights: true, lights_off: "23:00", live: live("s2", "6-10", 3, {}, 2, 2) },
     { ...base, id: "s3", slug: "sample-3", name: "샘플 코트 3", lat: 37.5935, lng: 127.0525, hoops: 1, full_court: false, lights: false, lights_off: null, live: live("s3", "2-3", 50) },
     { ...base, id: "s4", slug: "sample-4", name: "샘플 코트 4", lat: 37.5995, lng: 127.0505, hoops: 1, full_court: false, lights: true, lights_off: "21:00", live: live("s4", "10+", 12) },
     { ...base, id: "s5", slug: "sample-5", name: "샘플 코트 5", lat: 37.5945, lng: 127.061, hoops: 2, full_court: true, lights: true, lights_off: "22:00", live: live("s5", null, null, { 19: 4 }) },

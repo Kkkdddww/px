@@ -32,7 +32,11 @@ function statusOf(c: CourtWithLive, now: Date): CourtStatus {
   const live = c.live;
   const latest =
     live?.headcount && live.reported_at
-      ? { headcount: live.headcount as HeadcountBucket, reportedAt: new Date(live.reported_at) }
+      ? {
+          headcount: live.headcount as HeadcountBucket,
+          reportedAt: new Date(live.reported_at),
+          confidence: live.confidence,
+        }
       : null;
   return courtStatus(latest, c.hoops, now);
 }
@@ -156,7 +160,14 @@ export function Home() {
           >
             <div className="flex items-center justify-between">
               <StatusChip state={status.state}>{STATE_SUMMARY[status.state]}</StatusChip>
-              <span className="text-[13px] font-medium text-t3">{freshnessText(status)}</span>
+              <span className="text-[13px] font-medium text-t3">
+                {status.tentative
+                  ? "확인 중 · "
+                  : (court.live?.confirmations ?? 0) > 1
+                    ? `${court.live?.confirmations}명 확인 · `
+                    : ""}
+                {freshnessText(status)}
+              </span>
             </div>
             <h2 className="mt-3 mb-1.5 text-[19px] font-bold tracking-[-0.4px]">{court.name}</h2>
             <p className="text-sm font-medium text-t2">
