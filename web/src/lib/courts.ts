@@ -45,10 +45,11 @@ export async function loadCourts(): Promise<{ courts: CourtWithLive[]; source: D
     supabase.from("courts").select("*"),
     supabase.rpc("court_live"),
   ]);
-  if (courtsRes.error) throw courtsRes.error;
-  if (liveRes.error) throw liveRes.error;
+  if (courtsRes.error) throw new Error(`courts: ${courtsRes.error.message}`);
+  // 현황 함수가 실패해도 코트 위치는 보여준다 (모두 "정보 없음").
+  if (liveRes.error) console.warn("court_live 실패:", liveRes.error.message);
 
-  const live = new Map<string, CourtLive>((liveRes.data as CourtLive[]).map((l) => [l.court_id, l]));
+  const live = new Map<string, CourtLive>(((liveRes.data ?? []) as CourtLive[]).map((l) => [l.court_id, l]));
   return {
     courts: (courtsRes.data as Court[]).map((c) => ({ ...c, live: live.get(c.id) ?? null })),
     source: "supabase",
