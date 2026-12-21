@@ -15,6 +15,7 @@ const paperlogy = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://gotapin.kr"),
   title: "탭인 · 지금 가면 게임 되는 코트",
   description: "야외 농구 코트에 지금 가면 게임이 되는지 지도로 확인하세요. 가입 없이 바로.",
   applicationName: "탭인",

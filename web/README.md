@@ -55,5 +55,5 @@ npm test           # 상태 규칙 테스트
 - 폰트 Paperlogy는 OFL 라이선스 (`src/app/fonts/OFL.txt`).
 - 체크인 확인 방식과 신뢰도 규칙은 `../docs/tapin-checkin-trust.md`. GPS가 주력이고 QR은 선택, 최종 목표는 비콘(네이티브 앱 이후).
 - QR을 붙일 코트의 주소는 SQL Editor에서 확인한다 (키는 앱에서 읽을 수 없게 잠겨 있다):
-  `select c.slug, 'https://도메인/c/' || c.slug || '?k=' || s.qr_key from courts c join court_secrets s on s.court_id = c.id;`
+  `select c.slug, 'https://gotapin.kr/c/' || c.slug || '?k=' || s.qr_key from courts c join court_secrets s on s.court_id = c.id;`
   키가 퍼지면 `update court_secrets set qr_key = substr(replace(gen_random_uuid()::text,'-',''),1,16) where court_id = ...;` 후 스티커 교체.

@@ -160,7 +160,7 @@
 | feedback | checkin_id, 지도 정보 일치 여부(👍/👎) |
 
 - 체크인이 생기면 Supabase 실시간 구독으로 지도에 바로 반영한다.
-- QR(선택)은 코트별 비밀 키를 담은 URL: `tapin.kr/c/{slug}?k={key}`. 공유 링크에는 키가 없다.
+- QR(선택)은 코트별 비밀 키를 담은 URL: `gotapin.kr/c/{slug}?k={key}`. 공유 링크에는 키가 없다.
 - 체크인 확인 방식은 `verified_by` (gps | qr | beacon)로 남겨, 나중에 비콘을 붙여도 구조가 그대로다.
 
 ---
