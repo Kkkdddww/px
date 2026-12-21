@@ -34,6 +34,7 @@ npm test           # 상태 규칙 테스트
 ### 1. Supabase
 1. supabase.com에서 프로젝트 생성 (리전: Northeast Asia (Seoul)).
 2. SQL Editor에서 `supabase/migrations/20270101000000_init.sql` 실행. 샘플이 필요하면 `supabase/seed.sql`도.
+   이어서 `supabase/migrations/` 안의 나머지 파일을 **이름 순서대로** 실행한다 (예: `20270102000000_free_hoop.sql` — 빈 골대 답). 한 번 실행한 파일은 다시 실행하지 않는다.
 3. **Authentication > Sign In / Providers > Anonymous Sign-Ins 켜기** (가입 없이 쓰는 데 필요).
 4. Project Settings > API의 URL과 anon key를 `.env.local`에 넣는다 (`.env.example` 참고).
 

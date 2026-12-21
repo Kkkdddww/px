@@ -149,6 +149,7 @@ export function CourtSheet({ court, status, now, myPlan, onClose, onPlan, onCanc
                   style={{ color: dim ? "var(--color-t2)" : tone.fg }}
                 >
                   {STATE_SUMMARY[status.state]}
+                  {status.freeHoop && <span className="ml-2 align-middle text-[15px] font-bold text-t2">· 빈 골대 있음</span>}
                 </p>
                 <div className="mt-2 flex justify-between text-sm font-medium text-t2">
                   <span>

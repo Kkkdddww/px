@@ -1,17 +1,25 @@
-import { Suspense } from "react";
-import { ComingSoon } from "@/components/ComingSoon";
+"use client";
 
-/** 코트 주소 /c/{slug}. 공유 링크로 열리고, (선택) QR은 ?k={비밀 키}로 GPS를 건너뛴다. 3주차에 탭인 플로우로 바뀐다. */
-export default function Page({ params }: PageProps<"/c/[slug]">) {
+import { useParams, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { Home } from "@/components/Home";
+import { TapinFlow } from "@/components/TapinFlow";
+
+/**
+ * 코트 주소 /c/{slug}.
+ * - 공유 링크: 지도에서 이 코트 시트를 연다 (4주차에 공유 랜딩으로 다듬는다).
+ * - 코트 QR: ?k={비밀 키}가 있으면 GPS 없이 바로 탭인.
+ */
+function Entry() {
+  const { slug } = useParams<{ slug: string }>();
+  const k = useSearchParams().get("k");
+  return k ? <TapinFlow slug={slug} qrKey={k} /> : <Home openSlug={slug} />;
+}
+
+export default function Page() {
   return (
-    <ComingSoon title="지금 코트에 몇 명 있어요?" week="3주차" tab="tapin">
-      <Suspense fallback={null}>
-        {params.then(({ slug }) => (
-          <p className="mt-6 rounded-2xl bg-fill px-4 py-3 text-sm font-semibold text-t2">
-            코트 주소: <span className="text-t1">{slug}</span>
-          </p>
-        ))}
-      </Suspense>
-    </ComingSoon>
+    <Suspense fallback={null}>
+      <Entry />
+    </Suspense>
   );
 }
