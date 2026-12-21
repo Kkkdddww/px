@@ -46,6 +46,7 @@ function statusOf(c: CourtWithLive, now: Date): CourtStatus {
           headcount: live.headcount as HeadcountBucket,
           reportedAt: new Date(live.reported_at),
           confidence: live.confidence,
+          freeHoop: live.free_hoop,
         }
       : null;
   return courtStatus(latest, c.hoops, now);
@@ -73,12 +74,13 @@ function bumpPlan(c: CourtWithLive, at: Date, delta: 1 | -1, now: Date): CourtWi
     confidence: 0,
     conditions: [],
     plans_by_hour: {},
+    free_hoop: null,
   };
   const n = Math.max(0, (live.plans_by_hour[key] ?? 0) + delta);
   return { ...c, live: { ...live, plans_by_hour: { ...live.plans_by_hour, [key]: n } } };
 }
 
-export function Home() {
+export function Home({ openSlug }: { openSlug?: string } = {}) {
   const [courts, setCourts] = useState<CourtWithLive[] | null>(null);
   const [source, setSource] = useState<DataSource | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -96,6 +98,11 @@ export function Home() {
         setNow(new Date());
         setCourts(courts);
         setSource(source);
+        const target = openSlug ? courts.find((c) => c.slug === openSlug) : null;
+        if (target) {
+          setSelectedId(target.id);
+          setSheetId(target.id);
+        }
         return loadMyPlans(new Date()).then(setMyPlans);
       })
       .catch((e: unknown) => {
@@ -105,7 +112,7 @@ export function Home() {
       });
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
-  }, []);
+  }, [openSlug]);
 
   const rows: Row[] = useMemo(() => {
     if (!courts || !now) return [];
@@ -231,7 +238,10 @@ export function Home() {
             }`}
           >
             <div className="flex items-center justify-between">
-              <StatusChip state={status.state}>{STATE_SUMMARY[status.state]}</StatusChip>
+              <span className="flex items-center gap-1.5">
+                <StatusChip state={status.state}>{STATE_SUMMARY[status.state]}</StatusChip>
+                {status.freeHoop && <FreeHoopChip />}
+              </span>
               <span className="text-[13px] font-medium text-t3">
                 {status.tentative
                   ? "확인 중 · "
@@ -291,6 +301,12 @@ export function Home() {
         </div>
       )}
     </main>
+  );
+}
+
+export function FreeHoopChip() {
+  return (
+    <span className="inline-flex h-7 items-center rounded-[14px] bg-fill px-2.5 text-[13px] font-bold text-t2">빈 골대 있음</span>
   );
 }
 

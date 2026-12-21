@@ -35,14 +35,26 @@ export function freshness(reportedAt: Date, now: Date): Freshness {
   return "expired";
 }
 
+/** 빈 골대 답이 "다 쓰는 중"일 때 이 인원을 넘으면 대기로 본다 ("10명 넘게" 구간). */
+export const WAIT_WHEN_FULL_ABOVE = 10;
+
+/** 골대가 이만큼 있고 인원이 6명 이상일 때 탭인에서 "빈 골대 있어요?"를 묻는다. */
+export function asksFreeHoop(hoops: number, headcount: HeadcountBucket): boolean {
+  return hoops >= 2 && BUCKET_VALUE[headcount] >= 6;
+}
+
 /**
- * 인원과 골대 수로 게임 상태를 정한다.
+ * 인원과 골대 수(+ 빈 골대 답)로 게임 상태를 정한다.
  * 4~5명은 골대 수와 관계없이 "1명 더": 한 골대에서 3:3이 바로 되기 직전이기 때문.
+ * 6명 이상은 빈 골대 답을 따른다: 있음 → 게임 중(빈 골대 있음), 없음 → 10명 넘으면 대기.
+ * 답이 없으면(골대 1개 또는 건너뜀) 골대당 10명을 기준으로 본다.
  */
-export function gameState(count: number, hoops: number): Exclude<GameState, "unknown"> {
+export function gameState(count: number, hoops: number, freeHoop?: boolean | null): Exclude<GameState, "unknown"> {
   if (count <= 0) return "empty";
   if (count <= 3) return "shoot";
   if (count <= 5) return "one_more";
+  if (freeHoop === true) return "game";
+  if (freeHoop === false) return count > WAIT_WHEN_FULL_ABOVE ? "wait" : "game";
   if (count <= PLAYERS_PER_HOOP_BEFORE_WAIT * Math.max(1, hoops)) return "game";
   return "wait";
 }
@@ -52,6 +64,8 @@ export interface LatestReport {
   reportedAt: Date;
   /** 최근 30분 가중치 합. 없으면 1로 본다 (샘플 등). */
   confidence?: number;
+  /** 빈 골대 다수 의견. null/undefined = 답 없음 */
+  freeHoop?: boolean | null;
 }
 
 /** 최근 30분 가중치 합이 이보다 작으면 "확인 중"으로 흐리게 보여준다. */
@@ -63,6 +77,8 @@ export interface CourtStatus {
   minutesAgo: number | null;
   /** 위치 확인이 약한 제보뿐이라 아직 확신할 수 없음 */
   tentative?: boolean;
+  /** 게임 중인데 빈 골대가 있다는 제보 (슛하러 와도 됨) */
+  freeHoop?: boolean;
 }
 
 export function courtStatus(latest: LatestReport | null, hoops: number, now: Date): CourtStatus {
@@ -71,12 +87,14 @@ export function courtStatus(latest: LatestReport | null, hoops: number, now: Dat
   const minutesAgo = Math.max(0, Math.floor((now.getTime() - latest.reportedAt.getTime()) / 60_000));
   if (f === "expired") return { state: "unknown", freshness: f, minutesAgo };
   const tentative = (latest.confidence ?? 1) < MIN_CONFIDENCE;
+  const state = gameState(BUCKET_VALUE[latest.headcount], hoops, latest.freeHoop);
   return {
-    state: gameState(BUCKET_VALUE[latest.headcount], hoops),
+    state,
     // 확신이 낮으면 30분 안이어도 흐리게 보여준다.
     freshness: tentative && f === "fresh" ? "stale" : f,
     minutesAgo,
     ...(tentative ? { tentative } : {}),
+    ...(state === "game" && latest.freeHoop === true ? { freeHoop: true } : {}),
   };
 }
 

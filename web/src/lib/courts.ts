@@ -29,6 +29,8 @@ export interface CourtLive {
   confidence: number;
   conditions: string[];
   plans_by_hour: Record<string, number>;
+  /** 빈 골대 다수 의견 (최근 30분). null = 답 없음 */
+  free_hoop: boolean | null;
 }
 
 export interface CourtWithLive extends Court {
@@ -82,6 +84,7 @@ export function sampleCourts(now: Date): CourtWithLive[] {
     confidence: headcount ? confidence : 0,
     conditions: [],
     plans_by_hour: plans,
+    free_hoop: id === "s2" ? true : null,
   });
 
   return [

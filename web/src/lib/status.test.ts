@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courtStatus, freshness, freshnessText, gameState, sortPriority } from "./status";
+import { asksFreeHoop, courtStatus, freshness, freshnessText, gameState, sortPriority } from "./status";
 
 const now = new Date("2027-04-10T19:00:00+09:00");
 const ago = (min: number) => new Date(now.getTime() - min * 60_000);
@@ -77,5 +77,34 @@ describe("sortPriority", () => {
     const none = courtStatus(null, 2, now);
     expect(sortPriority(one)).toBeLessThan(sortPriority(game));
     expect(sortPriority(game)).toBeLessThan(sortPriority(none));
+  });
+});
+
+describe("빈 골대", () => {
+  it("6명 이상 + 빈 골대 있음 → 게임 중(빈 골대 있음)", () => {
+    expect(gameState(11, 4, true)).toBe("game");
+    const s = courtStatus({ headcount: "10+", reportedAt: new Date(), freeHoop: true }, 4, new Date());
+    expect(s).toMatchObject({ state: "game", freeHoop: true });
+  });
+
+  it("다 쓰는 중이면 10명 넘을 때 대기 (골대가 많아도)", () => {
+    expect(gameState(11, 4, false)).toBe("wait");
+    expect(gameState(8, 4, false)).toBe("game");
+  });
+
+  it("답이 없으면 기존 규칙: 골대 여러 개면 대기가 안 뜬다", () => {
+    expect(gameState(11, 4)).toBe("game");
+    expect(gameState(11, 1)).toBe("wait");
+  });
+
+  it("5명 이하는 빈 골대와 관계없다", () => {
+    expect(gameState(5, 4, false)).toBe("one_more");
+    expect(gameState(3, 4, true)).toBe("shoot");
+  });
+
+  it("골대 2개 이상 + 6명 이상일 때만 묻는다", () => {
+    expect(asksFreeHoop(2, "6-10")).toBe(true);
+    expect(asksFreeHoop(4, "4-5")).toBe(false);
+    expect(asksFreeHoop(1, "10+")).toBe(false);
   });
 });
