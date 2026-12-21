@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>탭인 화면 시안 v1</title>
+<style>
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-4Regular.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2) format('woff2');font-weight:500}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-6SemiBold.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-7Bold.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-8ExtraBold.woff2) format('woff2');font-weight:800}
+
+:root{
+  /* 기본 (토스식 라이트) */
+  --bg:#F2F4F6; --surface:#FFFFFF; --fill:#F2F4F6; --line:#E5E8EB;
+  --t1:#191F28; --t2:#4E5968; --t3:#8B95A1; --t4:#B0B8C1;
+  /* 브랜드: 농구공 주황을 한 톤 눌러서 */
+  --brand:#F08A4B; --brand-press:#E07A3B; --brand-deep:#C9652C; --brand-tint:#FFF3EB;
+  /* 게임 상태 */
+  --s-empty:#C4CAD1; --s-shoot:#7FA7E8; --s-one:#F08A4B; --s-game:#2BB673; --s-wait:#EF5A5A;
+  --kakao:#FEE500;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Paperlogy,sans-serif;background:#E9ECEF;color:var(--t1);padding:56px 64px 72px;width:1460px;-webkit-font-smoothing:antialiased;letter-spacing:-0.2px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:36px}
+.page-head h1{font-size:34px;font-weight:800;letter-spacing:-0.8px}
+.page-head h1 span{color:var(--brand)}
+.page-head p{color:var(--t2);font-size:15px;margin-top:8px}
+.tokens{display:flex;gap:18px;align-items:center;font-size:12px;color:var(--t2)}
+.tok{display:flex;align-items:center;gap:6px}
+.tok i{width:16px;height:16px;border-radius:5px;display:inline-block}
+
+.grid{display:grid;grid-template-columns:repeat(3,390px);gap:56px 64px;justify-content:center}
+.cap{font-size:14px;font-weight:700;color:var(--t2);margin:0 0 12px 6px}
+.cap b{color:var(--brand);margin-right:6px}
+.phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;background:var(--surface);box-shadow:0 0 0 10px #fff,0 0 0 11px #DADDE1,0 24px 48px rgba(25,31,40,.14)}
+
+/* 상태바 */
+.sb{height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-size:15px;font-weight:700;position:relative;z-index:5}
+.sb .ic{display:flex;gap:5px;align-items:center}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--t1);z-index:20}
+
+/* 공통 */
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;font-size:13px;font-weight:700}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.c-one{background:var(--brand-tint);color:var(--brand-deep)} .c-one .dot{background:var(--s-one)}
+.c-game{background:#E8F7EF;color:#1E8E58} .c-game .dot{background:var(--s-game)}
+.c-shoot{background:#EDF3FD;color:#4A78C4} .c-shoot .dot{background:var(--s-shoot)}
+.c-wait{background:#FDEDED;color:#D04545} .c-wait .dot{background:var(--s-wait)}
+.c-empty{background:var(--fill);color:var(--t3)} .c-empty .dot{background:var(--s-empty)}
+.fresh{font-size:13px;color:var(--t3);font-weight:500}
+.btn{height:56px;border-radius:16px;border:0;font-family:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn-p{background:var(--brand);color:#fff}
+.btn-s{background:var(--fill);color:var(--t1)}
+.btn-k{background:var(--kakao);color:#191919}
+
+/* 지도 */
+.map{position:absolute;inset:0;background:#EEF0F2;overflow:hidden}
+.map svg{position:absolute;inset:0}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
+.pin .p{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.pin .lb{position:absolute;bottom:calc(100% + 6px);white-space:nowrap;background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.pin.one .p{width:34px;height:34px;background:var(--s-one)}
+.pin.one::before{content:"";position:absolute;width:58px;height:58px;border-radius:50%;background:var(--s-one);opacity:.18}
+.pin.one .lb{color:var(--brand-deep)}
+.pin.game .p{background:var(--s-game)} .pin.game .lb{color:#1E8E58}
+.pin.shoot .p{background:var(--s-shoot)}
+.pin.wait .p{background:var(--s-wait)} .pin.wait .lb{color:#D04545}
+.pin.empty .p{background:var(--s-empty)}
+.pin.stale{opacity:.45}
+.pin .plan{position:absolute;top:-8px;left:16px;background:var(--t1);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:2px 5px;white-space:nowrap}
+.me{position:absolute;width:18px;height:18px;border-radius:50%;background:#3182F6;border:3px solid #fff;box-shadow:0 0 0 10px rgba(49,130,246,.15);transform:translate(-50%,-50%);z-index:2}
+
+/* 홈 */
+.topbar{position:absolute;top:47px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:4}
+.logo{font-weight:800;font-size:22px;letter-spacing:-0.6px;color:var(--t1)}
+.logo b{color:var(--brand)}
+.loc{background:#fff;border-radius:20px;height:38px;padding:0 14px;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.filters{position:absolute;top:98px;left:0;right:0;display:flex;gap:8px;padding:0 16px;z-index:4;overflow:hidden}
+.f{height:36px;padding:0 14px;border-radius:18px;background:#fff;font-size:14px;font-weight:600;color:var(--t2);display:flex;align-items:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.f.on{background:var(--t1);color:#fff}
+.locbtn{position:absolute;right:16px;bottom:262px;width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:4}
+.cards{position:absolute;left:16px;bottom:104px;display:flex;gap:10px;z-index:4}
+.card{width:300px;background:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 4px 18px rgba(0,0,0,.10)}
+.card .r1{display:flex;justify-content:space-between;align-items:center}
+.card h3{font-size:19px;font-weight:700;margin:12px 0 6px;letter-spacing:-0.4px}
+.card .meta{font-size:14px;color:var(--t2);font-weight:500}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:90px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;z-index:6}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--t4);width:80px}
+.tab.on{color:var(--t1)}
+.tab.center{margin-top:-28px}
+.tapbtn{width:60px;height:60px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(240,138,75,.4);border:4px solid #fff}
+.tab.center span{color:var(--brand-deep);font-weight:700}
+
+/* 바텀시트 */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.28);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;z-index:5;padding:10px 22px 0}
+.handle{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+.sh-head{display:flex;justify-content:space-between;align-items:flex-start}
+.sh-head h2{font-size:22px;font-weight:800;letter-spacing:-0.6px}
+.sh-head .sub{font-size:14px;color:var(--t3);margin-top:6px;font-weight:500}
+.sh-icons{display:flex;gap:6px}
+.icb{width:38px;height:38px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center}
+.status{background:var(--brand-tint);border-radius:20px;padding:20px;margin-top:20px}
+.status .big{font-size:24px;font-weight:800;color:var(--brand-deep);letter-spacing:-0.6px}
+.status .row{display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:var(--t2);font-weight:500}
+.sec{font-size:15px;font-weight:700;margin:24px 0 12px;display:flex;justify-content:space-between;align-items:baseline}
+.sec small{font-size:13px;color:var(--t3);font-weight:500}
+.chart{display:flex;align-items:flex-end;gap:8px;height:96px;position:relative;padding-bottom:22px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.bar .v{font-size:12px;font-weight:700;color:var(--t2);margin-bottom:4px}
+.bar .b{width:100%;border-radius:8px 8px 4px 4px;background:#E7EAEE}
+.bar.now .b{background:var(--brand)}
+.bar.now .v{color:var(--brand-deep)}
+.bar.off .b{background:repeating-linear-gradient(-45deg,#F2F4F6 0 4px,#E5E8EB 4px 8px)}
+.bar .h{position:absolute;bottom:-20px;font-size:11px;color:var(--t3);font-weight:500}
+.bar.now .h{color:var(--brand-deep);font-weight:700}
+.offtag{position:absolute;right:0;top:-2px;font-size:11px;color:var(--t3);font-weight:600}
+.info{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.info span{background:var(--fill);border-radius:10px;padding:7px 10px;font-size:13px;color:var(--t2);font-weight:600}
+.sticky{display:flex;gap:8px;padding:16px 0 42px}
+.sticky .btn-s{flex:0 0 38%}
+
+/* 체크인 */
+.pad{padding:0 24px}
+.nav{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.q-court{font-size:14px;color:var(--t3);font-weight:600;margin-top:18px}
+.q{font-size:28px;font-weight:800;line-height:1.32;letter-spacing:-0.8px;margin-top:8px}
+.q-sub{font-size:15px;color:var(--t2);margin-top:10px;font-weight:500}
+.opts{margin-top:32px;display:flex;flex-direction:column;gap:10px}
+.opt{height:68px;border-radius:18px;background:var(--fill);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.opt .n{font-size:19px;font-weight:700}
+.opt .h{font-size:14px;color:var(--t3);font-weight:600}
+.opt.sel{background:var(--brand-tint);box-shadow:inset 0 0 0 2px var(--brand)}
+.opt.sel .h{color:var(--brand-deep)}
+.textlink{text-align:center;font-size:14px;color:var(--t3);font-weight:600;margin-top:22px;text-decoration:underline;text-underline-offset:3px}
+
+/* 완료 */
+.done-top{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:36px}
+.check{width:64px;height:64px;border-radius:50%;background:var(--brand-tint);display:flex;align-items:center;justify-content:center}
+.done-lb{font-size:15px;color:var(--brand-deep);font-weight:700;margin-top:16px}
+.done-big{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.28;margin-top:8px}
+.done-big em{font-style:normal;color:var(--brand)}
+.done-sub{font-size:15px;color:var(--t2);margin-top:10px;font-weight:500}
+.bubble{background:var(--fill);border-radius:18px;padding:16px 18px;margin:30px 0 12px;font-size:15px;line-height:1.5;font-weight:500;color:var(--t1);position:relative}
+.bubble small{display:block;font-size:12px;color:var(--t3);margin-bottom:6px;font-weight:600}
+.timerow{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.timerow .l{font-size:15px;font-weight:600}
+.timerow .l small{display:block;font-size:13px;color:var(--t3);font-weight:500;margin-top:3px}
+.mini{height:36px;padding:0 13px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:700;display:inline-flex;align-items:center}
+.mini.o{background:var(--brand-tint);color:var(--brand-deep)}
+.fb{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.fb .t{font-size:15px;color:var(--t2);font-weight:600}
+.thumbs{display:flex;gap:8px}
+.thumbs span{width:44px;height:36px;border-radius:10px;background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:17px}
+
+/* 내 기록 */
+.ptitle{font-size:26px;font-weight:800;letter-spacing:-0.7px;padding:14px 24px 18px}
+.gray{background:var(--bg);position:absolute;inset:0}
+.box{background:#fff;border-radius:22px;margin:0 16px 12px;padding:22px}
+.stat{font-size:15px;color:var(--t2);font-weight:600}
+.stat b{display:block;font-size:30px;color:var(--t1);font-weight:800;margin-top:4px;letter-spacing:-0.8px}
+.stat b em{font-style:normal;color:var(--brand)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;margin-top:14px}
+.cal .d{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--t4);font-weight:600;gap:4px}
+.cal .d i{width:18px;height:18px;border-radius:50%;background:var(--fill)}
+.cal .d.y i{background:var(--brand)}
+.cal .d.t{color:var(--t1)}
+.cal .d.t i{box-shadow:inset 0 0 0 2px var(--t1)}
+.cal .d.f{visibility:hidden}
+.lh{font-size:17px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between}
+.lh small{font-size:14px;color:var(--t3);font-weight:600}
+.li{display:flex;justify-content:space-between;align-items:center;padding:13px 0}
+.li .nm{font-size:16px;font-weight:600}
+.li .nm small{display:block;font-size:13px;color:var(--t3);font-weight:500;margin-top:3px}
+.alert{display:flex;gap:14px;align-items:center}
+.alert .ai{width:44px;height:44px;border-radius:14px;background:var(--brand-tint);display:flex;align-items:center;justify-content:center;flex:none}
+.alert .tx{font-size:15px;font-weight:700;line-height:1.4}
+.alert .tx small{display:block;font-size:13px;color:var(--t3);font-weight:500}
+
+/* 랜딩 */
+.url{height:44px;margin:0 12px;border-radius:12px;background:var(--fill);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:var(--t2);font-weight:600}
+.lhead{display:flex;justify-content:space-between;align-items:center;padding:18px 24px 6px}
+.lhead .lk{font-size:14px;font-weight:700;color:var(--t2)}
+.hero{margin:10px 16px 0;border-radius:24px;background:var(--brand-tint);padding:26px 22px}
+.hero .cn{font-size:15px;color:var(--t2);font-weight:600}
+.hero .big{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.25;margin-top:8px;color:var(--t1)}
+.hero .big em{font-style:normal;color:var(--brand-deep)}
+.hero .row{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px;color:var(--t2);font-weight:600}
+.live{display:inline-flex;align-items:center;gap:5px;color:var(--brand-deep)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.minimap{margin:12px 16px 0;height:150px;border-radius:20px;overflow:hidden;position:relative;background:#EEF0F2}
+.minimap .go{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:12px;height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.minimap .dist{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:12px;height:36px;padding:0 12px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--t2);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.foot{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 16px 40px;border-top:1px solid var(--line)}
+.foot .hint{text-align:center;font-size:13px;color:var(--t3);font-weight:600;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <div>
+    <h1>탭인 <span>TAPIN</span> 화면 시안 v1</h1>
+    <p>토스식 미니멀 · Paperlogy · 농구공 주황을 한 톤 누른 브랜드 컬러</p>
+  </div>
+  <div class="tokens">
+    <div class="tok"><i style="background:var(--brand)"></i>Brand #F08A4B</div>
+    <div class="tok"><i style="background:var(--brand-tint);box-shadow:inset 0 0 0 1px #F3D9C7"></i>Tint #FFF3EB</div>
+    <div class="tok"><i style="background:var(--s-shoot)"></i>슛</div>
+    <div class="tok"><i style="background:var(--s-one)"></i>1명 더!</div>
+    <div class="tok"><i style="background:var(--s-game)"></i>게임 중</div>
+    <div class="tok"><i style="background:var(--s-wait)"></i>대기</div>
+    <div class="tok"><i style="background:var(--s-empty)"></i>비어 있음</div>
+  </div>
+</div>
+
+<template id="mapsvg">
+  <svg width="390" height="844" viewBox="0 0 390 844" xmlns="http://www.w3.org/2000/svg">
+    <rect width="390" height="844" fill="#EEF0F2"/>
+    <path d="M40 300 q60 -40 130 -10 t120 40 v120 q-70 30 -140 10 t-110 -30z" fill="#DDEFE2"/>
+    <path d="M230 560 h130 v120 h-130z" fill="#DDEFE2" rx="18"/>
+    <rect x="-20" y="200" width="440" height="22" fill="#fff"/>
+    <rect x="-20" y="470" width="440" height="16" fill="#fff"/>
+    <rect x="-20" y="690" width="440" height="22" fill="#fff"/>
+    <rect x="200" y="-20" width="20" height="900" fill="#fff"/>
+    <rect x="70" y="-20" width="12" height="900" fill="#fff"/>
+    <rect x="320" y="-20" width="14" height="900" fill="#fff"/>
+    <path d="M-20 620 L420 380" stroke="#fff" stroke-width="14"/>
+    <g fill="#E3E6E9">
+      <rect x="92" y="90" width="96" height="96" rx="10"/><rect x="232" y="90" width="76" height="96" rx="10"/>
+      <rect x="10" y="90" width="50" height="96" rx="10"/><rect x="345" y="90" width="60" height="96" rx="10"/>
+      <rect x="232" y="236" width="76" height="70" rx="10"/><rect x="345" y="236" width="60" height="120" rx="10"/>
+      <rect x="92" y="500" width="96" height="80" rx="10"/><rect x="10" y="500" width="50" height="80" rx="10"/>
+      <rect x="92" y="720" width="96" height="110" rx="10"/><rect x="232" y="720" width="76" height="110" rx="10"/>
+      <rect x="10" y="720" width="50" height="110" rx="10"/><rect x="345" y="720" width="60" height="110" rx="10"/>
+    </g>
+    <text x="70" y="420" font-family="Paperlogy" font-size="11" fill="#7FB08E" font-weight="600">이문체육공원</text>
+    <text x="252" y="625" font-family="Paperlogy" font-size="11" fill="#7FB08E" font-weight="600">회기어린이공원</text>
+    <text x="226" y="800" font-family="Paperlogy" font-size="10" fill="#A3ABB5" font-weight="600" transform="rotate(-90 226 800)">이문로</text>
+  </svg>
+</template>
+
+<div class="grid">
+
+<!-- 1. 홈 -->
+<div>
+  <div class="cap"><b>01</b>홈 · 지도</div>
+  <div class="phone">
+    <div class="map" data-map></div>
+    <div class="sb"><span>9:41</span><span class="ic">●●● ▲ ▮</span></div>
+    <div class="topbar">
+      <div class="logo">tap<b>in</b></div>
+      <div class="loc">회기·이문동 <svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="#4E5968" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
+    </div>
+    <div class="filters">
+      <div class="f">지금 사람 있음</div><div class="f on">1명 더!</div><div class="f">조명 있음</div><div class="f">풀코트</div>
+    </div>
+    <div class="pin one" style="left:165px;top:370px"><span class="lb">1명 더!</span><span class="p"></span></div>
+    <div class="pin game" style="left:300px;top:250px"><span class="lb">게임 중</span><span class="p"></span></div>
+    <div class="pin shoot" style="left:345px;top:470px"><span class="p"></span></div>
+    <div class="pin wait" style="left:45px;top:240px"><span class="lb">대기</span><span class="p"></span></div>
+    <div class="pin empty stale" style="left:140px;top:540px"><span class="p"></span><span class="plan">19시 4</span></div>
+    <div class="me" style="left:215px;top:440px"></div>
+    <div class="locbtn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#191F28" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6" stroke="#191F28" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="2" fill="#191F28"/></svg></div>
+    <div class="cards">
+      <div class="card">
+        <div class="r1"><span class="chip c-one"><span class="dot"></span>1명 더 오면 3:3</span><span class="fresh">8분 전</span></div>
+        <h3>이문체육공원 코트</h3>
+        <div class="meta">도보 6분 · 골대 2 · 22시 소등</div>
+      </div>
+      <div class="card">
+        <div class="r1"><span class="chip c-game"><span class="dot"></span>게임 중</span><span class="fresh">3분 전</span></div>
+        <h3>외대 앞 농구장</h3>
+        <div class="meta">도보 11분 · 골대 4</div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" fill="#191F28"/></svg>지도</div>
+      <div class="tab center"><div class="tapbtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 013 0V11"/><path d="M12 10.5V9a1.5 1.5 0 013 0v2"/><path d="M15 10.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-4.6-2.2L4 15.5a1.6 1.6 0 012.4-2L9 15"/></svg></div><span>탭인</span></div>
+      <div class="tab"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#B0B8C1"/><rect x="8" y="12" width="2.4" height="5" rx="1" fill="#fff"/><rect x="11.8" y="9" width="2.4" height="8" rx="1" fill="#fff"/><rect x="15.6" y="13" width="2.4" height="4" rx="1" fill="#fff" opacity="0"/></svg>내 기록</div>
+    </div>
+    <div class="home-ind"></div>
+  </div>
+</div>
+
+<!-- 2. 바텀시트 -->
+<div>
+  <div class="cap"><b>02</b>코트 바텀시트</div>
+  <div class="phone">
+    <div class="map" data-map></div>
+    <div class="sb"><span>9:41</span><span class="ic">●●● ▲ ▮</span></div>
+    <div class="pin one" style="left:165px;top:250px"><span class="lb">1명 더!</span><span class="p"></span></div>
+    <div class="dim" style="background:rgba(0,0,0,.18)"></div>
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="sh-head">
+        <div><h2>이문체육공원 코트</h2><div class="sub">도보 6분 · 동대문구 이문동</div></div>
+        <div class="sh-icons">
+          <div class="icb"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z" fill="#F08A4B"/></svg></div>
+          <div class="icb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/></svg></div>
+        </div>
+      </div>
+      <div class="status">
+        <div class="big">1명만 더 오면 3:3</div>
+        <div class="row"><span>약 5명 · 골대 2개</span><span>8분 전 제보</span></div>
+      </div>
+      <div class="sec">오늘 갈 예정 <small>지금 19시대</small></div>
+      <div class="chart" data-chart='[["17",1],["18",2],["19",4,"now"],["20",3],["21",1],["22",0,"off"],["23",0,"off"]]'><span class="offtag">22시 소등</span></div>
+      <div class="sec" style="margin-top:22px">코트 정보</div>
+      <div class="info"><span>반코트</span><span>골대 2</span><span>조명 · 22시 소등</span><span>우레탄</span><span>즐겜</span><span>화장실</span></div>
+      <div class="sticky">
+        <button class="btn btn-s">탭인</button>
+        <button class="btn btn-p">갈게요</button>
+      </div>
+    </div>
+    <div class="home-ind"></div>
+  </div>
+</div>
+
+<!-- 3. 인원 선택 -->
+<div>
+  <div class="cap"><b>03</b>탭인 · 인원 선택</div>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span class="ic">●●● ▲ ▮</span></div>
+    <div class="nav">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="#191F28" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span style="font-size:14px;color:var(--t3);font-weight:600">1 / 2</span>
+    </div>
+    <div class="pad">
+      <div class="q-court">이문체육공원 코트</div>
+      <div class="q">지금 코트에<br>몇 명 있어요?</div>
+      <div class="q-sub">나 포함해서 대충 세도 괜찮아요</div>
+      <div class="opts">
+        <div class="opt"><span class="n">나 혼자</span><span class="h">슛 연습</span></div>
+        <div class="opt"><span class="n">2~3명</span><span class="h">2:2 정도</span></div>
+        <div class="opt sel"><span class="n">4~5명</span><span class="h">1명 더 오면 3:3</span></div>
+        <div class="opt"><span class="n">6~10명</span><span class="h">게임 중</span></div>
+        <div class="opt"><span class="n">10명 넘게</span><span class="h">대기 있음</span></div>
+      </div>
+      <div class="textlink">이 코트가 아니에요</div>
+    </div>
+    <div class="home-ind"></div>
+  </div>
+</div>
+
+<!-- 4. 완료 -->
+<div>
+  <div class="cap"><b>04</b>탭인 완료 · 친구 부르기</div>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span class="ic">●●● ▲ ▮</span></div>
+    <div class="nav"><span></span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <div class="pad">
+      <div class="done-top">
+        <div class="check"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#F08A4B" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="done-lb">탭인 완료</div>
+        <div class="done-big"><em>1명만</em> 오면<br>3:3 할 수 있어요</div>
+        <div class="done-sub">이문체육공원 코트 · 약 5명</div>
+      </div>
+      <div class="bubble"><small>보낼 메시지</small>지금 이문체육공원 5명,<br>1명만 오면 3:3. 올 사람? 🏀</div>
+      <button class="btn btn-k"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 6l-.9 3.3c-.1.3.3.6.6.4l3.9-2.6c.4 0 .8.1 1.2.1 5 0 9-3.1 9-7s-4-7.2-9-7.2z" fill="#191919"/></svg>카톡으로 친구 부르기</button>
+      <div class="timerow">
+        <div class="l">90분 뒤 자동 종료<small>21:12까지 코트에 있는 걸로 보여요</small></div>
+        <div style="display:flex;gap:6px"><span class="mini o">+60분</span><span class="mini">나가요</span></div>
+      </div>
+      <div class="fb"><span class="t">지도 정보랑 맞았나요?</span><div class="thumbs"><span>👍</span><span>👎</span></div></div>
+    </div>
+    <div class="home-ind"></div>
+  </div>
+</div>
+
+<!-- 5. 내 기록 -->
+<div>
+  <div class="cap"><b>05</b>내 기록</div>
+  <div class="phone">
+    <div class="gray"></div>
+    <div style="position:relative">
+      <div class="sb"><span>9:41</span><span class="ic">●●● ▲ ▮</span></div>
+      <div class="ptitle">내 기록</div>
+      <div class="box">
+        <div class="stat">12월에 코트에<b><em>6번</em> 나갔어요</b></div>
+        <div class="cal" data-cal></div>
+      </div>
+      <div class="box" style="padding:20px 22px 8px">
+        <div class="lh">즐겨찾기 코트 <small>편집</small></div>
+        <div class="li"><div class="nm">이문체육공원 코트<small>8분 전</small></div><span class="chip c-one"><span class="dot"></span>1명 더!</span></div>
+        <div class="li"><div class="nm">외대 앞 농구장<small>3분 전</small></div><span class="chip c-game"><span class="dot"></span>게임 중</span></div>
+      </div>
+      <div class="box">
+        <div class="alert">
+          <div class="ai"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zM10 19a2 2 0 004 0" fill="#F08A4B"/></svg></div>
+          <div class="tx" style="flex:1">'1명 더!' 되면 알려드릴게요<small>즐겨찾기 코트 알림</small></div>
+          <span class="mini" style="background:var(--kakao);color:#191919">켜기</span>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" fill="#B0B8C1"/></svg>지도</div>
+      <div class="tab center"><div class="tapbtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 013 0V11"/><path d="M12 10.5V9a1.5 1.5 0 013 0v2"/><path d="M15 10.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-4.6-2.2L4 15.5a1.6 1.6 0 012.4-2L9 15"/></svg></div><span>탭인</span></div>
+      <div class="tab on"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="#191F28"/><rect x="8" y="12" width="2.4" height="5" rx="1" fill="#fff"/><rect x="11.8" y="9" width="2.4" height="8" rx="1" fill="#fff"/></svg>내 기록</div>
+    </div>
+    <div class="home-ind"></div>
+  </div>
+</div>
+
+<!-- 6. 공유 랜딩 -->
+<div>
+  <div class="cap"><b>06</b>공유 링크 랜딩 (앱 없는 친구)</div>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span class="ic">●●● ▲ ▮</span></div>
+    <div class="url"><svg width="12" height="12" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="#8B95A1"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#8B95A1" stroke-width="2.4" fill="none"/></svg>tapin.kr</div>
+    <div class="lhead"><div class="logo" style="font-size:20px">tap<b>in</b></div><span class="lk">다른 코트 보기</span></div>
+    <div class="hero">
+      <div class="cn">이문체육공원 코트</div>
+      <div class="big"><em>1명만</em> 오면<br>3:3 할 수 있어요</div>
+      <div class="row"><span class="live"><i></i>실시간</span><span>약 5명 · 3분 전 제보</span></div>
+    </div>
+    <div class="minimap">
+      <svg width="358" height="150" viewBox="60 260 358 150"><rect x="60" y="260" width="358" height="150" fill="#EEF0F2"/><path d="M40 300 q60 -40 130 -10 t120 40 v120 q-70 30 -140 10 t-110 -30z" fill="#DDEFE2"/><rect x="0" y="380" width="500" height="14" fill="#fff"/><rect x="200" y="240" width="18" height="200" fill="#fff"/><path d="M-20 520 L460 300" stroke="#fff" stroke-width="12"/></svg>
+      <div class="pin one" style="left:130px;top:72px"><span class="p"></span></div>
+      <div class="dist">내 위치에서 480m</div>
+      <div class="go"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z" fill="#191F28"/></svg>길찾기</div>
+    </div>
+    <div class="pad">
+      <div class="sec">오늘 갈 예정 <small>19시대 4명</small></div>
+      <div class="chart" data-chart='[["17",1],["18",2],["19",4,"now"],["20",3],["21",1],["22",0,"off"],["23",0,"off"]]'><span class="offtag">22시 소등</span></div>
+    </div>
+    <div class="foot">
+      <div class="hint">가입 없이 바로 돼요</div>
+      <button class="btn btn-p">나도 갈게요</button>
+    </div>
+    <div class="home-ind"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const tpl=document.getElementById('mapsvg').innerHTML;
+document.querySelectorAll('[data-map]').forEach(m=>m.innerHTML=tpl);
+document.querySelectorAll('[data-chart]').forEach(c=>{
+  const d=JSON.parse(c.dataset.chart),max=4;
+  d.forEach(([h,v,k])=>{
+    const b=document.createElement('div');b.className='bar'+(k?' '+k:'');
+    const hh=k==='off'?62:Math.max(8,v/max*62);
+    b.innerHTML=(v&&k!=='off'?`<span class="v">${v}</span>`:'')+`<span class="b" style="height:${hh}px"></span><span class="h">${h}시</span>`;
+    c.appendChild(b);
+  });
+});
+const cal=document.querySelector('[data-cal]');
+['일','월','화','수','목','금','토'].forEach(w=>cal.insertAdjacentHTML('beforeend',`<div class="d" style="color:var(--t3)">${w}</div>`));
+const yes=[2,5,9,12,16,19],today=21;
+for(let i=0;i<2;i++)cal.insertAdjacentHTML('beforeend','<div class="d f"><i></i></div>');
+for(let d=1;d<=26;d++)cal.insertAdjacentHTML('beforeend',`<div class="d${yes.includes(d)?' y':''}${d===today?' t':''}"><i></i>${d}</div>`);
+</script>
+</body>
+</html>
