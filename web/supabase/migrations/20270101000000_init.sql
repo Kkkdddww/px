@@ -76,6 +76,16 @@ create table public.feedback (
   unique (checkin_id, user_id)
 );
 
+-- 접근 권한 (GRANT) ----------------------------------------------------------
+-- 최근 Supabase 프로젝트는 SQL로 만든 테이블을 anon/authenticated에 자동으로 열지 않는다.
+-- 테이블 단위 권한을 먼저 주고, 행 단위는 아래 RLS가 다시 거른다.
+grant usage on schema public to anon, authenticated;
+grant select on public.courts to anon, authenticated;
+grant select on public.checkins, public.device_trust to authenticated;
+grant select, insert, delete on public.plans to authenticated;
+grant insert on public.feedback to authenticated;
+-- court_secrets에는 아무 권한도 주지 않는다.
+
 -- 보안 규칙(RLS) -------------------------------------------------------------
 alter table public.courts        enable row level security;
 alter table public.court_secrets enable row level security; -- 정책 없음 = 아무도 못 읽음
