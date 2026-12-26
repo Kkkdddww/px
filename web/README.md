@@ -42,7 +42,7 @@ npm test           # 상태 규칙 테스트
 ### 1. Supabase
 1. supabase.com에서 프로젝트 생성 (리전: Northeast Asia (Seoul)).
 2. SQL Editor에서 `supabase/migrations/20270101000000_init.sql` 실행. 샘플이 필요하면 `supabase/seed.sql`도.
-   이어서 `supabase/migrations/` 안의 나머지 파일을 **이름 순서대로** 실행한다 (`20270102000000_free_hoop.sql` — 빈 골대 답, `20270103000000_cards.sql` — 농구 카드). 한 번 실행한 파일은 다시 실행하지 않는다.
+   이어서 `supabase/migrations/` 안의 나머지 파일을 **이름 순서대로** 실행한다 (`20270102000000_free_hoop.sql` — 빈 골대 답, `20270103000000_cards.sql` — 농구 카드, `20270104000000_fix_save_card.sql` — 카드 저장 고치기). 한 번 실행한 파일은 다시 실행하지 않는다.
 3. **Authentication > Sign In / Providers > Anonymous Sign-Ins 켜기** (가입 없이 쓰는 데 필요).
 4. Project Settings > API의 URL과 anon key를 `.env.local`에 넣는다 (`.env.example` 참고).
 
@@ -61,6 +61,7 @@ npm test           # 상태 규칙 테스트
 
 - 이 Next.js 버전은 Cache Components가 켜져 있다. 현재 시각(`new Date()`)이나 동적 주소 값은 Suspense 안이나 `useEffect`에서 읽어야 빌드가 된다. 자세한 건 `AGENTS.md`.
 - 탭인 기록(`checkins`)은 직접 읽을 수 없고 `court_live()`로 코트 단위로만 나온다. 그래서 실시간 반영(4주차)은 테이블 구독이 아니라 Realtime Broadcast나 주기적 새로고침으로 한다.
+- SQL 함수 안에서도 `update`·`delete`에는 꼭 `where`를 붙인다. Supabase가 앱에서 온 요청에서 `where` 없는 것을 막는다.
 - 농구 카드 테이블(`cards`)은 직접 읽고 쓸 수 없고 함수로만 다룬다. 5명이 안 되는 동네는 인원수만 나간다.
 - 카드는 익명 계정에 묶여서 **만든 브라우저에서만** 고치고 지울 수 있다. 카카오 로그인을 붙이면 풀린다.
 - 문제 있는 카드 숨기기 (SQL Editor): `update cards set hidden = true where slug = '카드 주소 끝 12글자';`
