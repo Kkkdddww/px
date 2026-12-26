@@ -1,10 +1,24 @@
 // 매치: 목록, 신청, 끝난 뒤 투표, 프로필. SQL: 20270105000000_matches.sql
-import { LEVEL_INFO, type Division, type Level } from "./card";
+import { cardTitle, LEVEL_INFO, LEVELS, type Division, type Level, type Position, type Stats } from "./card";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
 export type MatchStatus = "open" | "confirmed" | "done" | "canceled";
 export type MatchLevel = "any" | "beginner" | "amateur" | "semipro";
 export type Gender = "all" | "female" | "male";
+
+export interface Venue {
+  id: string;
+  name: string;
+  /** 영등포구 */
+  area: string;
+  address: string;
+  photo_url: string | null;
+  /** 28m × 15m */
+  size: string;
+  facilities: Facility[];
+  /** 가는 길, 주차 */
+  guide: string;
+}
 
 export interface Match {
   id: string;
@@ -22,10 +36,17 @@ export interface Match {
   area: string;
   left: number;
   /** 아직 장소를 정하지 않았으면 null */
-  venue: { id: string; name: string; address: string; photo_url: string | null } | null;
+  venue: Venue | null;
 }
 
+export interface LevelCount {
+  level: Level;
+  division: Division;
+  count: number;
+}
 export interface MyMatch extends Match {
+  /** 신청한 사람 중 레벨을 아는 사람들 */
+  levels: LevelCount[];
   me: {
     name: string;
     status: "waiting" | "sent" | "paid" | "refund";
@@ -42,22 +63,27 @@ export interface AfterMatch {
   wins: number;
   losses: number;
   people: { id: string; name: string }[];
-  vote: { mvp: string | null; likes: string[] } | null;
+  vote: { mvp: string | null; praises: Record<string, PraiseKey[]> } | null;
   nth: number;
-  likes: number | null;
+  /** 내가 받은 칭찬. 투표가 끝나야 나온다. */
+  praises: Praises | null;
   mvp: string[] | null;
 }
 
+export interface PastMatch {
+  id: string;
+  starts_at: string;
+  place: string;
+  wins: number;
+  losses: number;
+  mvp: boolean;
+  praises: Praises;
+}
 export interface Profile {
   name: string | null;
   level: { level: Level; division: Division } | null;
-  played: number;
-  /** 5번 뛰기 전에는 null */
-  win_rate: number | null;
-  mvps: number;
-  likes: number;
   upcoming: (Match & { my_status: "waiting" | "sent" | "paid" })[];
-  past: { id: string; starts_at: string; place: string; wins: number; losses: number; mvp: boolean }[];
+  past: PastMatch[];
 }
 
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
@@ -90,14 +116,105 @@ export async function loadAfter(id: string): Promise<AfterMatch> {
   if (!supabase || !(await supabase.auth.getSession()).data.session) throw new Error("not_attended");
   return rpc("match_after", { p_id: id });
 }
-export const sendVote = (id: string, mvp: string | null, likes: string[]) =>
-  rpc<null>("match_vote", { p_id: id, p_mvp: mvp, p_likes: likes });
+export const sendVote = (id: string, mvp: string | null, praises: Record<string, PraiseKey[]>) =>
+  rpc<null>("match_vote", { p_id: id, p_mvp: mvp, p_praises: praises });
 
 /** 처음 온 사람에게 계정을 만들지 않도록, 이미 기록이 있을 수 있는 브라우저에서만 묻는다. */
 export async function loadProfile(): Promise<Profile | null> {
   const supabase = getSupabase();
   if (!supabase || !(await supabase.auth.getSession()).data.session) return null;
   return rpc("my_profile");
+}
+
+// ───────────── 체육관 정보 ─────────────
+
+export const FACILITIES = {
+  parking_free: "무료 주차",
+  parking_paid: "유료 주차",
+  no_parking: "주차 안 돼요",
+  shower: "샤워실",
+  toilet: "화장실",
+  changing: "탈의실",
+  locker: "사물함",
+  water: "정수기",
+  drinks: "음료 판매",
+  shoes: "농구화 대여",
+  ball: "농구공 있음",
+  cooling: "냉난방",
+} as const;
+export type Facility = keyof typeof FACILITIES;
+
+/** 신청한 사람들의 수준별 비율과 평균 레벨. 아는 사람이 없으면 null */
+export function levelShare(rows: LevelCount[]) {
+  const total = rows.reduce((a, r) => a + r.count, 0);
+  if (!total) return null;
+  // 입문 2부 0점 ~ 선수 출신 1부 7점
+  const points = rows.reduce((a, r) => a + (LEVELS.indexOf(r.level) * 2 + (2 - r.division)) * r.count, 0);
+  const avg = Math.round(points / total);
+  return {
+    total,
+    average: { level: LEVELS[Math.floor(avg / 2)], division: (avg % 2 ? 1 : 2) as Division },
+    share: LEVELS.map((level) => ({
+      level,
+      percent: Math.round((rows.filter((r) => r.level === level).reduce((a, r) => a + r.count, 0) / total) * 100),
+    })),
+  };
+}
+
+// ───────────── 칭찬 ─────────────
+
+/** 앞의 다섯은 능력치(슛, 드리블, 패스, 수비, 체력)로 쌓인다. 순서는 card.ts의 STATS와 같다. */
+export const SKILL_PRAISES = ["shot", "dribble", "pass", "defense", "stamina"] as const;
+export const HEART_PRAISES = ["again", "manner", "mood", "unselfish", "care"] as const;
+export type PraiseKey = (typeof SKILL_PRAISES)[number] | (typeof HEART_PRAISES)[number];
+export type Praises = Partial<Record<PraiseKey, number>>;
+export const PRAISE_TEXT: Record<PraiseKey, string> = {
+  shot: "슛이 좋아요",
+  dribble: "드리블이 좋아요",
+  pass: "패스를 잘 줘요",
+  defense: "수비를 잘해요",
+  stamina: "끝까지 뛰어요",
+  again: "또 같이 뛰고 싶어요",
+  manner: "매너가 좋아요",
+  mood: "분위기를 좋게 만들어요",
+  unselfish: "욕심내지 않아요",
+  care: "처음 온 사람을 챙겨요",
+};
+
+/** 지난 매치를 모아 프로필 숫자로 만든다. */
+export function sumUp(past: PastMatch[]) {
+  const count = (k: PraiseKey) => past.reduce((a, m) => a + (m.praises[k] ?? 0), 0);
+  const wins = past.reduce((a, m) => a + m.wins, 0);
+  const games = wins + past.reduce((a, m) => a + m.losses, 0);
+  const stats = SKILL_PRAISES.map(count) as Stats;
+  const hearts = HEART_PRAISES.map((key) => ({ key, count: count(key) })).sort((a, b) => b.count - a.count);
+  return {
+    played: past.length,
+    mvps: past.filter((m) => m.mvp).length,
+    /** 5번 뛰기 전에는 우연이 커서 보여 주지 않는다 */
+    winRate: past.length >= 5 && games ? Math.round((wins / games) * 100) : null,
+    stats,
+    hearts,
+    praises: stats.reduce((a, b) => a + b, 0) + hearts.reduce((a, h) => a + h.count, 0),
+  };
+}
+
+export const STYLE_MIN = 5;
+/** 받은 능력치 칭찬으로 정하는 별명. 5번 받기 전에는 null */
+export const playStyle = (stats: Stats, position: Position = "SG") =>
+  stats.reduce((a, b) => a + b, 0) >= STYLE_MIN ? cardTitle({ stats, position }) : null;
+
+/** 석 달짜리 시즌. 12~2월은 12월이 있는 해의 겨울 시즌 */
+export function seasonOf(at: string | number) {
+  const d = kst(at);
+  const month = d.getUTCMonth();
+  const q = Math.floor(((month + 1) % 12) / 3); // 겨울 0, 봄 1, 여름 2, 가을 3
+  const year = d.getUTCFullYear() - (q === 0 && month < 2 ? 1 : 0);
+  const first = q === 0 ? 11 : q * 3 - 1;
+  const from = Date.UTC(year, first, 1) - 9 * 3600_000;
+  const to = Date.UTC(year, first + 3, 1) - 9 * 3600_000;
+  const dot = (t: number) => dayKey(t).replaceAll("-", ".");
+  return { name: `${year} ${["겨울", "봄", "여름", "가을"][q]} 시즌`, from, to, range: `${dot(from)} – ${dot(to - 1)}` };
 }
 
 // ───────────── 글자로 바꾸기 (시각은 모두 한국 시간) ─────────────

@@ -2,18 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { claimMatch, clock, errorText, loadAfter, loadMatches, placeText, sendVote, shortDay, type AfterMatch, type Match } from "@/lib/match";
-import { cta, ctaGray, Failed, Loading, Notice, Row, Rows, StepPage, useToast, VenuePhoto } from "./MatchUi";
+import { claimMatch, clock, errorText, HEART_PRAISES, loadAfter, loadMatches, placeText, PRAISE_TEXT, sendVote, shortDay, SKILL_PRAISES, type AfterMatch, type Match, type PraiseKey } from "@/lib/match";
+import { Chip, cta, ctaGray, Failed, Loading, Notice, Row, Rows, StepPage, useToast, VenuePhoto } from "./MatchUi";
+import { Sheet } from "./Sheet";
 
 const h1 = "text-[28px] leading-tight font-extrabold tracking-[-0.9px]";
-type Step = "mvp" | "likes" | "result";
+const PRAISE_KEYS = [...SKILL_PRAISES, ...HEART_PRAISES];
+type Step = "mvp" | "praise" | "result";
 
 export function MatchAfter({ id }: { id: string }) {
   const [data, setData] = useState<AfterMatch | string | null>(null);
   const [next, setNext] = useState<Match | null>(null);
   const [step, setStep] = useState<Step>("mvp");
   const [mvp, setMvp] = useState<string | null>(null);
-  const [likes, setLikes] = useState<string[]>([]);
+  const [praises, setPraises] = useState<Record<string, PraiseKey[]>>({});
+  const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { toast, say } = useToast();
 
@@ -27,7 +30,7 @@ export function MatchAfter({ id }: { id: string }) {
       const after = await loadAfter(id);
       setData(after);
       setMvp(after.vote?.mvp ?? null);
-      setLikes(after.vote?.likes ?? []);
+      setPraises(after.vote?.praises ?? {});
       setStep(after.closed || after.vote || !after.people.length ? "result" : "mvp");
       loadMatches().then((l) => setNext(l.find((m) => !m.joined && m.left > 0) ?? null)).catch(() => {});
     };
@@ -66,8 +69,8 @@ export function MatchAfter({ id }: { id: string }) {
   const send = async () => {
     setBusy(true);
     try {
-      await sendVote(id, mvp, likes);
-      setData({ ...data, vote: { mvp, likes } });
+      await sendVote(id, mvp, praises);
+      setData({ ...data, vote: { mvp, praises } });
       setStep("result");
       scrollTo(0, 0);
     } catch (e) {
@@ -78,48 +81,88 @@ export function MatchAfter({ id }: { id: string }) {
     }
   };
 
-  if (step !== "result") {
-    const one = step === "mvp";
-    const picked = (p: string) => (one ? mvp === p : likes.includes(p));
+  if (step === "mvp")
     return (
       <StepPage
         back={`/match/${id}`}
         foot={
-          one ? (
-            <button type="button" onClick={() => { setStep("likes"); scrollTo(0, 0); }} className={mvp ? cta : ctaGray}>
-              {mvp ? "다음" : "건너뛰기"}
-            </button>
-          ) : (
-            <button type="button" disabled={busy} onClick={send} className={cta}>
-              보내기
-            </button>
-          )
+          <button type="button" onClick={() => { setStep("praise"); scrollTo(0, 0); }} className={mvp ? cta : ctaGray}>
+            {mvp ? "다음" : "건너뛰기"}
+          </button>
         }
       >
-        <h1 className={h1}>
-          {one ? <>오늘 누가<br />제일 잘했나요?</> : <>누구랑 또<br />뛰고 싶나요?</>}
-        </h1>
-        <p className="mt-2 text-[16px] font-medium text-[#6B7684]">{one ? "한 명만 골라 주세요" : "여러 명 골라도 돼요. 누가 골랐는지는 안 보여요."}</p>
+        <h1 className={h1}>오늘 누가<br />제일 잘했나요?</h1>
+        <p className="mt-2 text-[16px] font-medium text-[#6B7684]">한 명만 골라 주세요</p>
         <ul className="mt-5 divide-y divide-line">
           {data.people.map((p) => (
             <li key={p.id}>
-              <button
-                type="button"
-                aria-pressed={picked(p.id)}
-                onClick={() => (one ? setMvp(mvp === p.id ? null : p.id) : setLikes(picked(p.id) ? likes.filter((x) => x !== p.id) : [...likes, p.id]))}
-                className="flex h-[54px] w-full items-center justify-between text-[17px] font-bold"
-              >
+              <button type="button" aria-pressed={mvp === p.id} onClick={() => setMvp(mvp === p.id ? null : p.id)} className="flex h-[54px] w-full items-center justify-between text-[17px] font-bold">
                 {p.name}
-                <Check on={picked(p.id)} />
+                <Check on={mvp === p.id} />
               </button>
             </li>
           ))}
         </ul>
+      </StepPage>
+    );
+
+  if (step === "praise") {
+    const person = data.people.find((p) => p.id === open);
+    const mine = person ? (praises[person.id] ?? []) : [];
+    const chips = (keys: readonly PraiseKey[]) => (
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {keys.map((k) => (
+          <Chip key={k} on={mine.includes(k)} onClick={() => setPraises({ ...praises, [person!.id]: mine.includes(k) ? mine.filter((x) => x !== k) : [...mine, k] })}>
+            {PRAISE_TEXT[k]}
+          </Chip>
+        ))}
+      </div>
+    );
+    return (
+      <StepPage
+        back={`/match/${id}`}
+        foot={
+          <button type="button" disabled={busy} onClick={send} className={cta}>
+            보내기
+          </button>
+        }
+      >
+        <h1 className={h1}>칭찬하고 싶은<br />사람이 있나요?</h1>
+        <p className="mt-2 text-[16px] font-medium text-[#6B7684]">받은 칭찬은 그 사람의 능력치로 쌓여요. 누가 보냈는지는 안 보여요.</p>
+        <ul className="mt-5 divide-y divide-line">
+          {data.people.map((p) => {
+            const got = praises[p.id] ?? [];
+            return (
+              <li key={p.id}>
+                <button type="button" onClick={() => setOpen(p.id)} className="flex min-h-[60px] w-full items-center justify-between gap-4 py-2.5 text-left">
+                  <span>
+                    <span className="block text-[17px] font-bold">{p.name}</span>
+                    {got.length > 0 && <span className="block text-[14px] font-medium text-[#6B7684]">{got.map((k) => PRAISE_TEXT[k]).join(", ")}</span>}
+                  </span>
+                  <span className={`shrink-0 text-[15px] font-bold ${got.length ? "text-[#B4531D]" : "text-[#6B7684]"}`}>{got.length ? `칭찬 ${got.length}` : "칭찬하기"}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {person && (
+          <Sheet label={`${person.name} 칭찬하기`} onClose={() => setOpen(null)}>
+            <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">{person.name}님은 어땠나요?</h2>
+            <h3 className="mt-5 text-[15px] font-bold text-[#6B7684]">농구</h3>
+            {chips(SKILL_PRAISES)}
+            <h3 className="mt-5 text-[15px] font-bold text-[#6B7684]">사람</h3>
+            {chips(HEART_PRAISES)}
+            <button type="button" onClick={() => setOpen(null)} className={`mt-7 ${cta}`}>
+              다 골랐어요
+            </button>
+          </Sheet>
+        )}
         {toast}
       </StepPage>
     );
   }
 
+  const got = data.praises && PRAISE_KEYS.filter((k) => data.praises![k]);
   const later = "투표가 끝나면 나와요";
   return (
     <StepPage back="/profile" foot={<Link href={next ? `/match/${next.id}` : "/match"} className={cta}>{next ? "다음 매치 신청하기" : "매치 보기"}</Link>}>
@@ -132,10 +175,26 @@ export function MatchAfter({ id }: { id: string }) {
       <div className="mt-7">
         <Rows>
           <Row label="뛴 매치">{data.nth}번째</Row>
-          <Row label="또 뛰고 싶대요">{data.likes === null ? <Wait>{later}</Wait> : `${data.likes}명`}</Row>
           <Row label="오늘의 MVP">{data.mvp === null ? <Wait>{later}</Wait> : data.mvp.length ? data.mvp.join(", ") : <Wait>표가 모자라요</Wait>}</Row>
         </Rows>
       </div>
+      <section className="mt-8">
+        <h2 className="text-[19px] font-extrabold tracking-[-0.5px]">오늘 받은 칭찬</h2>
+        {got === null ? (
+          <p className="mt-2 text-[16px] font-medium text-[#6B7684]">{later}</p>
+        ) : got.length ? (
+          <ul className="mt-2">
+            {got.map((k) => (
+              <li key={k} className="flex h-11 items-center justify-between text-[16px] font-semibold">
+                {PRAISE_TEXT[k]}
+                <Count>{data.praises![k]}번</Count>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-[16px] font-medium text-[#6B7684]">이번에는 없었어요. 다음 매치에서 받아 봐요.</p>
+        )}
+      </section>
       {!data.closed && data.people.length > 0 && (
         <button type="button" onClick={() => setStep("mvp")} className="mt-3 -ml-2 p-2 text-[15px] font-semibold text-[#6B7684] underline underline-offset-4">
           {data.vote ? "투표 고치기" : "투표하기"}
@@ -159,6 +218,9 @@ export function MatchAfter({ id }: { id: string }) {
   );
 }
 
+export const Count = ({ children }: { children: React.ReactNode }) => (
+  <span className="flex h-7 items-center rounded-full bg-fill px-3 text-[14px] font-bold text-t2">{children}</span>
+);
 const Wait = ({ children }: { children: React.ReactNode }) => <span className="font-medium text-[#6B7684]">{children}</span>;
 
 export function Check({ on }: { on: boolean }) {

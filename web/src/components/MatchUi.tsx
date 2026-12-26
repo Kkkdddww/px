@@ -65,14 +65,15 @@ export function StepPage({ back, foot, children }: { back: string; foot?: React.
 }
 
 /** 로고와 메뉴가 있는 화면. 넓은 화면에서는 메뉴가 위에 있다. */
-export function TabPage({ active, title, action, children }: { active: "match" | "me"; title: string; action?: React.ReactNode; children: React.ReactNode }) {
+export function TabPage({ active, title, action, gray = false, children }: { active: "match" | "me"; title: string; gray?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
   const nav = (href: string, label: string, on: boolean) => (
     <Link href={href} aria-current={on ? "page" : undefined} className={`p-2 ${on ? "" : "text-[#6B7684]"}`}>
       {label}
     </Link>
   );
   return (
-    <main className="mx-auto min-h-dvh max-w-[760px] bg-white px-5 pt-[max(16px,env(safe-area-inset-top))] pb-28">
+    <main className={`min-h-dvh pt-[max(16px,env(safe-area-inset-top))] pb-28 ${gray ? "bg-bg" : "bg-white"}`}>
+      <div className="mx-auto max-w-[760px] px-5">
       <h1 className="sr-only">{title}</h1>
       <header className="flex h-11 items-center justify-between">
         <Logo />
@@ -84,10 +85,24 @@ export function TabPage({ active, title, action, children }: { active: "match" |
         <div className="md:hidden">{action}</div>
       </header>
       {children}
+      </div>
       <div className="md:hidden">
         <TabBar active={active} />
       </div>
     </main>
+  );
+}
+
+export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`h-11 rounded-full border px-4 text-[15px] font-bold ${on ? "border-brand bg-brand-tint text-[#B4531D]" : "border-line bg-white text-t2"}`}
+    >
+      {children}
+    </button>
   );
 }
 

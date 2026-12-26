@@ -99,8 +99,12 @@ function MatchRow({ match: m }: { match: Item }) {
         <p className="mt-0.5 text-[17px] leading-snug font-bold break-keep">{placeText(m)}</p>
         <p className="text-[14px] font-medium text-[#6B7684]">5대5 · {MATCH_LEVELS[m.level]}</p>
       </div>
-      <p className={`shrink-0 text-[15px] font-bold ${m.joined ? "text-t1" : m.left > 0 && m.left <= 3 ? "text-[#B4531D]" : "text-t2"}`}>
-        {m.joined ? "신청함" : full ? "마감" : `${m.left}자리 남음`}
+      <p
+        className={`flex h-9 shrink-0 items-center rounded-full px-3.5 text-[14px] font-bold ${
+          m.joined ? "bg-t1 text-white" : full ? "bg-fill text-t2" : m.left <= 3 ? "bg-brand text-white" : "bg-brand-tint text-[#B4531D]"
+        }`}
+      >
+        {m.joined ? "신청함" : full ? "마감" : m.left <= 3 ? `${m.left}자리 남음` : "신청 가능"}
       </p>
     </Link>
   );

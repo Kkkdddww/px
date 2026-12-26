@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { nextGame, noticeText, pairs, record, shuffleTeams, smsLink, type Game } from "./admin";
-import { canRefund, clock, dayKey, holdText, lengthText, longDay, nextDays, phoneText, shortDay, teamCount, teamsText, timeText, type Match } from "./match";
+import { canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, playStyle, seasonOf, shortDay, sumUp, teamCount, teamsText, timeText, type Match, type PastMatch } from "./match";
 
 const at = (s: string) => Date.parse(`${s}+09:00`);
 const match = { id: "abc", starts_at: "2027-01-23T18:00:00+09:00", fee: 10000, area: "영등포구", venue: null, note: "", status: "open" } as Match;
@@ -52,4 +52,29 @@ it("안내 문자는 매치 상태에 맞춘다", () => {
   expect(noticeText({ ...match, status: "canceled", fee: 0 }, "https://x")).not.toContain("돌려");
   expect(noticeText({ ...match, status: "confirmed" }, "https://x")).toContain("확정됐어요");
   expect(smsLink("01012345678", "안녕 & 또")).toBe("sms:01012345678?&body=%EC%95%88%EB%85%95%20%26%20%EB%98%90");
+});
+
+it("신청한 사람의 레벨을 비율과 평균으로 보여 준다", () => {
+  expect(levelShare([])).toBeNull();
+  const r = levelShare([{ level: "beginner", division: 1, count: 1 }, { level: "amateur", division: 1, count: 2 }, { level: "semipro", division: 2, count: 1 }])!;
+  expect(r.share.map((s) => s.percent)).toEqual([25, 50, 25, 0]);
+  expect(r.average).toEqual({ level: "amateur", division: 1 });
+  expect(levelShare([{ level: "player", division: 1, count: 3 }])!.average).toEqual({ level: "player", division: 1 });
+});
+
+it("칭찬과 승패를 쌓는다", () => {
+  const past = (praises: PastMatch["praises"], mvp = false) => ({ id: "a", starts_at: match.starts_at, place: "", wins: 2, losses: 1, mvp, praises }) as PastMatch;
+  const four = [past({ shot: 2, again: 3 }, true), past({ pass: 3, shot: 1, manner: 4 }), past({}), past({})];
+  const r = sumUp(four);
+  expect([r.played, r.mvps, r.winRate, r.praises, r.stats]).toEqual([4, 1, null, 13, [3, 0, 3, 0, 0]]);
+  expect(r.hearts[0]).toEqual({ key: "manner", count: 4 });
+  expect(sumUp([...four, past({})]).winRate).toBe(67);
+  expect([playStyle(r.stats), playStyle([1, 1, 1, 1, 0])]).toEqual(["외곽 슈터", null]);
+});
+
+it("12월부터 2월까지는 한 겨울 시즌", () => {
+  const winter = { name: "2026 겨울 시즌", range: "2026.12.01 – 2027.02.28" };
+  for (const d of ["2026-12-01T00:00:00", "2027-01-15T12:00:00", "2027-02-28T23:59:00"]) expect(seasonOf(at(d))).toMatchObject(winter);
+  expect(seasonOf(at("2027-03-01T00:00:00")).name).toBe("2027 봄 시즌");
+  expect(seasonOf(at("2026-11-30T23:59:00")).range).toBe("2026.09.01 – 2026.11.30");
 });

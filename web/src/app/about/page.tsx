@@ -133,7 +133,7 @@ export default function Page() {
           </div>
           <dl className="grid gap-3">
             <Rule title="혼자 와도 팀이 있어요">15명이 와서 세 팀으로 나눠요. 두 팀이 뛰고 한 팀은 쉬어요.</Rule>
-            <Rule title="뛴 만큼 쌓여요">이긴 경기와 MVP가 내 프로필에 남아요. 같이 뛴 사람이 또 뛰고 싶다고 골라 주기도 해요.</Rule>
+            <Rule title="뛴 만큼 쌓여요">이긴 경기와 MVP가 내 프로필에 남아요. 같이 뛴 사람이 칭찬하면 내 능력치가 올라요.</Rule>
             <div className="rounded-[22px] bg-white/8 p-6">
               <dt className="text-[20px] font-extrabold tracking-[-0.4px]">수준이 맞는 사람끼리 뛰어요</dt>
               <dd className="mt-3 flex flex-wrap gap-2">

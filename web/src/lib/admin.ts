@@ -1,16 +1,9 @@
 // 매치 관리 (운영자만). 서버의 admin_ 함수가 한 번 더 확인한다.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Division, Level } from "./card";
-import type { Gender, Match, MatchLevel } from "./match";
+import type { Gender, Match, MatchLevel, Venue } from "./match";
 import { clock, feeText, placeText, shortDay, teamCount } from "./match";
 
-export interface Venue {
-  id: string;
-  name: string;
-  area: string;
-  address: string;
-  photo_url: string | null;
-}
 export interface Account {
   bank: string;
   number: string;
@@ -97,8 +90,7 @@ export const setSignup = (id: string, status: "sent" | "paid" | "canceled") => r
 export const addSignup = (id: string, name: string, phone: string) => rpc<null>("admin_add_signup", { p_id: id, p_name: name, p_phone: phone });
 export const savePeople = (id: string, people: Pick<Signup, "id" | "attended" | "team">[]) => rpc<null>("admin_save_people", { p_id: id, p: people });
 export const saveGames = (id: string, games: Game[]) => rpc<null>("admin_save_games", { p_id: id, p: games });
-export const saveVenue = (v: Omit<Venue, "id"> & { id: string | null }) =>
-  rpc<string>("admin_save_venue", { p_id: v.id, p_name: v.name, p_area: v.area, p_address: v.address, p_photo_url: v.photo_url });
+export const saveVenue = ({ id, ...p }: Omit<Venue, "id"> & { id: string | null }) => rpc<string>("admin_save_venue", { p_id: id, p });
 export const saveAccount = (a: Account) => rpc<null>("admin_save_account", { p_bank: a.bank, p_number: a.number, p_holder: a.holder });
 export const setLevel = (signup: string, level: Level, division: Division) =>
   rpc<null>("admin_set_level", { p_signup: signup, p_level: level, p_division: division });

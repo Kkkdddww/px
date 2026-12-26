@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { loadHome, saveAccount, saveVenue, uploadPhoto, type Account, type AdminHomeData, type Venue } from "@/lib/admin";
-import { cta, ctaGray, Failed, field, Loading, StepPage, sub, useToast, VenuePhoto } from "../MatchUi";
+import { loadHome, saveAccount, saveVenue, uploadPhoto, type Account, type AdminHomeData } from "@/lib/admin";
+import { FACILITIES, type Facility, type Venue } from "@/lib/match";
+import { Chip, cta, ctaGray, Failed, field, Loading, StepPage, sub, useToast, VenuePhoto } from "../MatchUi";
 import { Sheet } from "../Sheet";
 
 type Draft = Omit<Venue, "id"> & { id: string | null };
-const EMPTY: Draft = { id: null, name: "", area: "", address: "", photo_url: null };
+const EMPTY: Draft = { id: null, name: "", area: "", address: "", photo_url: null, size: "", facilities: [], guide: "" };
 
 export function AdminSettings() {
   const [home, setHome] = useState<AdminHomeData | "failed" | null>(null);
@@ -131,6 +132,27 @@ export function AdminSettings() {
             <label className="mt-4 block text-[15px] font-bold">
               주소
               <input maxLength={100} value={venue.address} onChange={(e) => setVenue({ ...venue, address: e.target.value })} className={field} />
+            </label>
+            <label className="mt-4 block text-[15px] font-bold">
+              코트 크기
+              <input maxLength={30} placeholder="28m × 15m" value={venue.size} onChange={(e) => setVenue({ ...venue, size: e.target.value })} className={field} />
+            </label>
+            <fieldset className="mt-5">
+              <legend className="text-[15px] font-bold">있는 것만 눌러 주세요</legend>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {(Object.keys(FACILITIES) as Facility[]).map((f) => {
+                  const on = venue.facilities.includes(f);
+                  return (
+                    <Chip key={f} on={on} onClick={() => setVenue({ ...venue, facilities: on ? venue.facilities.filter((x) => x !== f) : [...venue.facilities, f] })}>
+                      {FACILITIES[f]}
+                    </Chip>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <label className="mt-5 block text-[15px] font-bold">
+              가는 길과 주차
+              <textarea maxLength={600} rows={4} placeholder={"2번 출구에서 5분 걸어요.\n주차는 건물 뒤에 해요."} value={venue.guide} onChange={(e) => setVenue({ ...venue, guide: e.target.value })} className="mt-2 w-full rounded-2xl bg-fill p-4 text-[16px] font-medium outline-brand placeholder:text-t4" />
             </label>
             <button type="submit" disabled={busy} className={`mt-6 ${cta}`}>
               저장
