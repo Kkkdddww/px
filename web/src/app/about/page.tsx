@@ -127,6 +127,9 @@ export default function Page() {
             <p className={`${body} mt-5 text-t4`}>
               사람이 모이면 탭인이 코트를 잡고 매치를 열 거예요. 팀이 없어도, 아는 사람이 없어도 시간 맞춰 오기만 하면 되게요.
             </p>
+            <Link href="/match" className="mt-7 inline-flex h-14 items-center rounded-2xl bg-white px-8 text-[17px] font-bold text-t1">
+              언제 뛸지 고르기
+            </Link>
           </div>
           <dl className="grid gap-3">
             <Rule title="혼자 와도 팀이 있어요">15명이 와서 세 팀으로 나눠요. 두 팀이 뛰고 한 팀은 쉬어요.</Rule>
@@ -167,7 +170,7 @@ export default function Page() {
             <Ask q="돈을 내야 하나요?">카드 만들기와 지도는 무료예요. 나중에 매치가 열리면 코트 빌리는 값이 들어서 참가비가 있을 수 있어요.</Ask>
             <Ask q="앱을 깔아야 하나요?">아니요. 이 사이트에서 가입 없이 바로 만들어요.</Ask>
             <Ask q="내 카드는 누가 보나요?">내가 링크를 보낸 사람만 봐요. 공개하기를 켜야 첫 화면과 지도에 나와요. 언제든 끄거나 지울 수 있어요.</Ask>
-            <Ask q="매치는 언제 열리나요?">아직 날짜를 정하지 않았어요. 농구인이 많이 모인 동네부터 열 생각이라, 카드가 모일수록 빨라져요.</Ask>
+            <Ask q="매치는 언제 열리나요?">아직 날짜를 정하지 않았어요. 매치 화면에서 뛰고 싶은 요일을 골라 주세요. 많이 모인 시간부터 열어요.</Ask>
           </div>
         </div>
       </section>

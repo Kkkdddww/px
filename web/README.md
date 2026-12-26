@@ -27,6 +27,7 @@ npm test           # 상태 규칙 테스트
 | `src/components/PlayerCard.tsx`, `CardBack.tsx` | 카드 앞면·작은 카드·오각형, 뒷면(QR) |
 | `/`, `/card/new`, `/me`, `/p/{주소}` | 첫 화면, 카드 만들기, 내 카드, 받은 카드 |
 | `/about` | 탭인 소개 |
+| `/match` | 이번 주 매치: 요일별 후보와 "열리면 갈래요" |
 | `/map`, `/courts` | 농구인 지도, 코트 지도 |
 | `/og/card/{주소}` | 카톡 미리보기 그림 (`home`은 첫 화면용) |
 | `/og/story/{주소}` | 스토리용 세로 이미지 1080×1920 |
@@ -45,9 +46,16 @@ npm test           # 상태 규칙 테스트
 ### 1. Supabase
 1. supabase.com에서 프로젝트 생성 (리전: Northeast Asia (Seoul)).
 2. SQL Editor에서 `supabase/migrations/20270101000000_init.sql` 실행. 샘플이 필요하면 `supabase/seed.sql`도.
-   이어서 `supabase/migrations/` 안의 나머지 파일을 **이름 순서대로** 실행한다 (`20270102000000_free_hoop.sql` — 빈 골대 답, `20270103000000_cards.sql` — 농구 카드, `20270104000000_fix_save_card.sql` — 카드 저장 고치기). 한 번 실행한 파일은 다시 실행하지 않는다.
+   이어서 `supabase/migrations/` 안의 나머지 파일을 **이름 순서대로** 실행한다 (`20270102000000_free_hoop.sql` — 빈 골대 답, `20270103000000_cards.sql` — 농구 카드, `20270104000000_fix_save_card.sql` — 카드 저장 고치기, `20270105000000_match_week.sql` — 이번 주 매치). 한 번 실행한 파일은 다시 실행하지 않는다.
 3. **Authentication > Sign In / Providers > Anonymous Sign-Ins 켜기** (가입 없이 쓰는 데 필요).
 4. Project Settings > API의 URL과 anon key를 `.env.local`에 넣는다 (`.env.example` 참고).
+
+#### 매치 시간 고치기
+Table Editor > `match_slots`에서 고친다. 바로 화면에 나온다.
+- 후보 시간 바꾸기: `starts`, `ends`, `area`. 후보에서 빼기: `status`를 `off`로.
+- 하루에 두 개 넣기: 새 줄 추가. `id`는 영어 소문자와 숫자 (`sat-2`), `weekday`는 월요일 1 ~ 일요일 7.
+- **매치 열기**: `match_date`, `venue`, `fee`, `apply_url`(신청 폼 주소)을 채우고 `status`를 `open`으로. 날짜가 지나면 저절로 후보로 돌아간다.
+- 줄 선 사람은 `match_waits`에 있다.
 
 ### 2. 카카오맵
 1. developers.kakao.com > 애플리케이션 추가.

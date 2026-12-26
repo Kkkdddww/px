@@ -35,6 +35,9 @@ export function Landing() {
           <Link href="/about" className="hidden p-2 sm:block">
             탭인 소개
           </Link>
+          <Link href="/match" className="p-2">
+            매치
+          </Link>
           <Link href="/map" className="p-2">
             농구인 지도
           </Link>

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isFirstEdition, regionText, type Card } from "@/lib/card";
 import { deleteCard, isSampleMode, loadMyCard, setCardOptions } from "@/lib/cards";
+import { takeDay } from "@/lib/match";
 import { preloadKakao, shareCard } from "@/lib/kakaoShare";
 import { Entrance } from "./Entrance";
 import { FlipCard } from "./FlipCard";
@@ -14,6 +16,7 @@ import { TabBar } from "./TabBar";
 import { Toggle } from "./Toggle";
 
 export function MyCard() {
+  const router = useRouter();
   const [card, setCard] = useState<Card | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -167,7 +170,15 @@ export function MyCard() {
       </section>
 
       {entering && (
-        <Entrance card={card} onClose={() => setEntering(false)} onShare={share} onStory={() => setStory(true)} />
+        <Entrance
+          card={card}
+          onClose={() => {
+            setEntering(false);
+            // 매치에 줄 서려고 카드를 만들었으면 그 요일로 돌아간다.
+            const day = takeDay();
+            if (day) router.push(`/match?d=${day}`);
+          }}
+          onShare={share} onStory={() => setStory(true)} />
       )}
       {story && <StorySheet card={card} onClose={() => setStory(false)} />}
       {asking && (
