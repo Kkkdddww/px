@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/og/[slug]": ["./assets/og/*.ttf"],
     "/og/card/[slug]": ["./assets/og/*.ttf"],
+    "/og/story/[slug]": ["./assets/og/*.ttf"],
   },
   turbopack: {
     rules: {

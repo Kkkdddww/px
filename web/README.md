@@ -28,6 +28,8 @@ npm test           # 상태 규칙 테스트
 | `/`, `/card/new`, `/me`, `/p/{주소}` | 첫 화면, 카드 만들기, 내 카드, 받은 카드 |
 | `/map`, `/courts` | 농구인 지도, 코트 지도 |
 | `/og/card/{주소}` | 카톡 미리보기 그림 (`home`은 첫 화면용) |
+| `/og/story/{주소}` | 스토리용 세로 이미지 1080×1920 |
+| `src/components/Entrance.tsx` | 선수 입장 연출 (처음 만들었을 때 `/me?new=1`) |
 | `src/components/Home.tsx` | 코트 지도(`/courts`): 필터, 핀, 하단 카드 |
 | `src/components/CourtMap.tsx` | 카카오맵 (키 없으면 간이 지도) |
 | `src/lib/geo.ts`, `src/lib/tapin.ts` | 탭인 시 위치 1회 받기, 서버 `tapin()` 호출 (현장 확인은 서버가 판정, 좌표 저장 안 함) |

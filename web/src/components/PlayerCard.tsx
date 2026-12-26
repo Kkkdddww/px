@@ -54,6 +54,7 @@ export function Radar({
       })}
       {stats && (
         <polygon
+          className="radar-shape"
           points={radarPolygon(cx, cy, (i) => (r * stats[i]) / 5)}
           fill={shape}
           stroke={shape}
@@ -65,7 +66,7 @@ export function Radar({
         dot &&
         STATS.map((s, i) => {
           const [x, y] = radarPoint(cx, cy, (r * stats[i]) / 5, i);
-          return <circle key={s} cx={x} cy={y} r="5" fill={dot} />;
+          return <circle key={s} className="radar-dot" cx={x} cy={y} r="5" fill={dot} />;
         })}
       {stats &&
         labels &&

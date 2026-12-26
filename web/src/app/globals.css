@@ -78,3 +78,49 @@ body {
   outline-offset: 2px;
   border-radius: 8px;
 }
+
+/* 선수 입장 (components/Entrance.tsx). 합쳐서 4.3초 */
+@keyframes enter-line {
+  0% { opacity: 0; transform: translateY(28px) scale(0.94); }
+  25%, 78% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
+@keyframes enter-flood { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes enter-number {
+  0% { opacity: 0; transform: scale(3.4); }
+  60% { opacity: 1; transform: scale(0.94); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes enter-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translate(-9px, 7px); }
+  45% { transform: translate(8px, -6px); }
+  70% { transform: translate(-4px, 3px); }
+}
+@keyframes enter-name { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes enter-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes enter-card {
+  0% { opacity: 0; transform: perspective(1200px) rotateY(-200deg) scale(0.6); }
+  15% { opacity: 1; }
+  75% { transform: perspective(1200px) rotateY(12deg) scale(1.04); }
+  100% { opacity: 1; transform: perspective(1200px) rotateY(0) scale(1); }
+}
+@keyframes enter-grow { from { transform: scale(0); } to { transform: scale(1); } }
+
+.enter-stage { animation: enter-shake 0.3s 1.62s linear; }
+.enter-line { animation: enter-line 0.8s ease-out both; }
+.enter-flood { animation: enter-flood 0.32s 1.6s ease-out both; }
+.enter-number { animation: enter-number 0.28s 1.45s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+.enter-name { animation: enter-name 0.3s 2.1s ease-out both; }
+.enter-dark { animation: enter-fade 0.25s 3s linear both; }
+.enter-card { animation: enter-card 0.75s 3.1s ease-out both; backface-visibility: hidden; }
+.enter-card .radar-shape {
+  transform-origin: 175px 270px;
+  animation: enter-grow 0.5s 3.65s cubic-bezier(0.2, 1.5, 0.5, 1) both;
+}
+.enter-card .radar-dot { animation: enter-fade 0.2s 4.05s linear both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-stage { display: none; }
+  .enter-card, .enter-card * { animation: none; }
+}
