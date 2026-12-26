@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { MatchWeek } from "@/components/MatchWeek";
+import { MatchList } from "@/components/MatchList";
 
-const title = "이번 주 매치 · 탭인";
-const description = "언제 뛰고 싶어요? 많이 모인 시간부터 농구 매치를 열어요.";
+const title = "농구 매치 · 탭인";
+const description = "혼자 와도 돼요. 날짜를 고르고 바로 신청하세요.";
 
 export const metadata: Metadata = {
   title,
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <MatchWeek />;
+  return <MatchList />;
 }

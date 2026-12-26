@@ -30,8 +30,8 @@ export function TabBar({ active }: { active: Tab }) {
       {item("map", "/map", "지도", <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" fill="currentColor" />)}
       {item(
         "me",
-        "/me",
-        "내 카드",
+        "/profile",
+        "프로필",
         <>
           <rect x="5" y="2.500" width="14" height="19" rx="3" fill="currentColor" />
           <path d="M12 7.500l3.600 2.600-1.400 4.200H9.800L8.400 10.100z" fill="#fff" />

@@ -125,15 +125,15 @@ export default function Page() {
               농구 매치예요
             </h2>
             <p className={`${body} mt-5 text-t4`}>
-              사람이 모이면 탭인이 코트를 잡고 매치를 열 거예요. 팀이 없어도, 아는 사람이 없어도 시간 맞춰 오기만 하면 되게요.
+              탭인이 코트를 잡고 매치를 열 거예요. 팀이 없어도, 아는 사람이 없어도 시간 맞춰 오기만 하면 되게요.
             </p>
             <Link href="/match" className="mt-7 inline-flex h-14 items-center rounded-2xl bg-white px-8 text-[17px] font-bold text-t1">
-              언제 뛸지 고르기
+              매치 보기
             </Link>
           </div>
           <dl className="grid gap-3">
             <Rule title="혼자 와도 팀이 있어요">15명이 와서 세 팀으로 나눠요. 두 팀이 뛰고 한 팀은 쉬어요.</Rule>
-            <Rule title="쉬는 팀이 기록해요">득점을 다른 팀이 세어 주니까 더 믿을 수 있어요. 기록은 내 카드에 쌓여요.</Rule>
+            <Rule title="뛴 만큼 쌓여요">이긴 경기와 MVP가 내 프로필에 남아요. 같이 뛴 사람이 또 뛰고 싶다고 골라 주기도 해요.</Rule>
             <div className="rounded-[22px] bg-white/8 p-6">
               <dt className="text-[20px] font-extrabold tracking-[-0.4px]">수준이 맞는 사람끼리 뛰어요</dt>
               <dd className="mt-3 flex flex-wrap gap-2">
@@ -167,10 +167,10 @@ export default function Page() {
           <h2 className={h2}>궁금한 게 있나요?</h2>
           <div className="mt-8 grid gap-3">
             <Ask q="농구를 못해도 되나요?">그럼요. 이제 막 시작한 사람을 위한 ‘입문 2부’도 있어요. 실력 말고 해 본 걸로 골라요.</Ask>
-            <Ask q="돈을 내야 하나요?">카드 만들기와 지도는 무료예요. 나중에 매치가 열리면 코트 빌리는 값이 들어서 참가비가 있을 수 있어요.</Ask>
+            <Ask q="돈을 내야 하나요?">카드 만들기와 지도는 무료예요. 매치는 코트 빌리는 값이 들어서 참가비가 있을 수 있어요.</Ask>
             <Ask q="앱을 깔아야 하나요?">아니요. 이 사이트에서 가입 없이 바로 만들어요.</Ask>
             <Ask q="내 카드는 누가 보나요?">내가 링크를 보낸 사람만 봐요. 공개하기를 켜야 첫 화면과 지도에 나와요. 언제든 끄거나 지울 수 있어요.</Ask>
-            <Ask q="매치는 언제 열리나요?">아직 날짜를 정하지 않았어요. 매치 화면에서 뛰고 싶은 요일을 골라 주세요. 많이 모인 시간부터 열어요.</Ask>
+            <Ask q="매치는 언제 열리나요?">매치 화면에 날짜와 장소가 올라와요. 비어 있으면 아직 준비하고 있는 거예요.</Ask>
           </div>
         </div>
       </section>
