@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo() {
   return (
-    <Link href="/" aria-label="탭인 첫 화면" className={`text-[22px] font-extrabold tracking-[-0.6px] ${light ? "text-white" : ""}`}>
-      tap<span className={light ? "" : "text-brand"}>in</span>
+    <Link href="/" aria-label="탭인 첫 화면" className="text-[22px] font-extrabold tracking-[-0.6px]">
+      tap<span className="text-brand">in</span>
     </Link>
   );
 }

@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandRing } from "@/components/BrandRing";
 import { CardCta } from "@/components/CardCta";
-import { CourtPhoto } from "@/components/CourtPhoto";
-import { Logo } from "@/components/MapToggle";
-import { PlayerCard } from "@/components/PlayerCard";
+import { MiniCard, PlayerCard } from "@/components/PlayerCard";
 import { EXAMPLE_CARDS, LEVEL_INFO, LEVELS } from "@/lib/card";
 
 const title = "탭인 소개 · 처음 보는 사이도 같이 뛰는 농구";
@@ -26,23 +24,17 @@ export default function Page() {
   return (
     <main className="overflow-x-clip bg-white text-t1">
       {/* 첫 장면 */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#3f66b4] to-[#25385f] text-white">
-        <div className="absolute inset-0 -z-10 md:left-[44%]">
-          <CourtPhoto
-            sizes="(min-width: 768px) 56vw, 100vw"
-            alt="저녁 하늘 아래 아파트 단지 농구 코트에서 공이 그물을 막 지나고 있어요"
-            className="h-full w-full object-cover object-bottom md:[mask-image:linear-gradient(90deg,transparent,#000_32%)]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#1b3570]/55 via-transparent via-60% to-transparent md:hidden" />
-        </div>
-        <div className={`${wrap} flex min-h-[max(660px,min(100svh,900px))] flex-col md:min-h-[min(100svh,860px)]`}>
-          <header className="flex items-center justify-between pt-[max(18px,env(safe-area-inset-top))]">
-            <Logo light />
-            <Link href="/map" className="-mr-2 p-2 text-[15px] font-bold">
-              농구인 지도
-            </Link>
-          </header>
-          <div className="pt-10 pb-14 md:my-auto md:pt-0">
+      <section className="bg-brand">
+        <header className={`${wrap} flex items-center justify-between pt-[max(18px,env(safe-area-inset-top))]`}>
+          <Link href="/" aria-label="탭인 첫 화면" className="text-[24px] font-extrabold tracking-[-0.6px]">
+            tap<span className="text-white">in</span>
+          </Link>
+          <Link href="/map" className="-mr-2 p-2 text-[15px] font-bold">
+            농구인 지도
+          </Link>
+        </header>
+        <div className={`${wrap} grid items-center gap-2 pt-10 pb-12 md:grid-cols-[1fr_1.05fr] md:pt-4 md:pb-10`}>
+          <div>
             <h1 className="text-[46px] leading-[1.2] font-extrabold tracking-[-2px] sm:text-[68px]">
               들어와요,
               <br />
@@ -50,8 +42,9 @@ export default function Page() {
               <br className="hidden md:block" /> 비었어요
             </h1>
             <p className={`${body} mt-4 font-bold`}>처음 보는 사이도 같이 뛰는 농구, 탭인</p>
-            <CardCta className="mt-7 bg-white text-t1" />
+            <CardCta className="mt-7 bg-t1 text-white" />
           </div>
+          <BrandRing className="mx-auto w-full max-w-[460px] md:max-w-none" />
         </div>
       </section>
 
@@ -180,8 +173,16 @@ export default function Page() {
       </section>
 
       {/* 마지막 */}
-      <section className="bg-brand pt-10 pb-20 text-center md:pt-14 md:pb-28">
-        <BrandRing className="mx-auto w-full max-w-[520px] px-6" />
+      <section className="bg-brand py-20 text-center md:py-28">
+        <div className="mx-auto flex max-w-[360px] items-end justify-center gap-2.5 px-6" aria-hidden>
+          <div className="flex-1">
+            <MiniCard card={EXAMPLE_CARDS[2]} />
+          </div>
+          <div className="flex aspect-[106/142] flex-1 -translate-y-5 items-center justify-center rounded-[16px] bg-white text-[52px] font-extrabold text-brand">?</div>
+          <div className="flex-1">
+            <MiniCard card={EXAMPLE_CARDS[3]} />
+          </div>
+        </div>
         <h2 className={`${h2} mt-8 px-6`}>이제 한 자리 남았어요</h2>
         <CardCta className="mt-7 bg-t1 text-white" />
       </section>

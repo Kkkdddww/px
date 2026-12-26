@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { EXAMPLE_CARDS, FIRST_EDITION, type Card } from "@/lib/card";
 import { loadMyCard, loadPeople, loadRecentCards } from "@/lib/cards";
-import { CourtPhoto } from "./CourtPhoto";
 import { Logo } from "./MapToggle";
 import { PlayerCard, Radar } from "./PlayerCard";
 
@@ -29,14 +28,9 @@ export function Landing() {
   const side = real ? others : EXAMPLE_CARDS;
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col overflow-clip bg-sky text-white">
-      {/* 하늘에서 시작해 골대로 끝나는 배경 */}
-      <div className="absolute inset-x-0 bottom-0 -z-10" aria-hidden>
-        <CourtPhoto className="h-auto w-full [mask-image:linear-gradient(transparent,#000_45%)]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#1b2f5c]/30 via-50% to-t1/65" />
-      </div>
+    <main className="flex min-h-dvh flex-col overflow-x-clip bg-bg">
       <header className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-5 pt-[max(16px,env(safe-area-inset-top))]">
-        <Logo light />
+        <Logo />
         <nav className="-mr-2 flex text-[15px] font-bold">
           <Link href="/about" className="hidden p-2 sm:block">
             탭인 소개
@@ -58,7 +52,7 @@ export function Landing() {
         카드 한 장은 있어야죠
       </h1>
 
-      <div className="mt-9 flex items-center text-t1 justify-center gap-3.5 sm:gap-6">
+      <div className="mt-9 flex items-center justify-center gap-3.5 sm:gap-6">
         <SideCard card={side[2]} className="hidden lg:block" />
         <SideCard card={side[0]} />
         <div className="w-[262px] shrink-0 sm:w-[290px]">
@@ -74,7 +68,7 @@ export function Landing() {
         <SideCard card={side[3]} className="hidden lg:block" />
       </div>
 
-      <div className="mt-8 px-5 text-center [text-shadow:0_1px_10px_rgba(20,34,68,.75)]">
+      <div className="mt-8 px-5 text-center">
         {mine ? (
           <p className="text-[17px] font-bold">
             <Link href="/map" className="underline underline-offset-4">
@@ -86,10 +80,10 @@ export function Landing() {
             <p className="text-[17px] font-bold">처음 1,000명은 1기 카드를 받아요</p>
           )
         )}
-        {!real && <p className="mt-1.5 text-sm font-medium">옆에 있는 카드는 예시예요</p>}
+        {!real && <p className="mt-1.5 text-sm font-medium text-[#6B7684]">옆에 있는 카드는 예시예요</p>}
       </div>
 
-      <footer className="mt-auto flex justify-center gap-5 px-5 pt-[58vw] pb-[max(24px,env(safe-area-inset-bottom))] text-[13px] font-semibold">
+      <footer className="mt-auto flex justify-center gap-5 px-5 pt-12 pb-[max(24px,env(safe-area-inset-bottom))] text-[13px] font-medium text-[#6B7684]">
         <Link href="/about">탭인 소개</Link>
         <Link href="/courts">코트 지도</Link>
         <Link href="/privacy">개인정보 처리방침</Link>
