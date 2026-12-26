@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   // OG 이미지용 한글 글꼴(서버에서 파일로 읽음)을 배포에 포함한다.
   outputFileTracingIncludes: {
     "/og/[slug]": ["./assets/og/*.ttf"],
+    "/og/card/[slug]": ["./assets/og/*.ttf"],
   },
   turbopack: {
     rules: {

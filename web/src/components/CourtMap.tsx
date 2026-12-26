@@ -19,7 +19,7 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-const KAKAO_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
+export const KAKAO_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
 
 export function CourtMap(props: Props) {
   return KAKAO_KEY ? <KakaoMap {...props} appKey={KAKAO_KEY} /> : <FallbackMap {...props} />;
@@ -35,7 +35,7 @@ declare global {
 }
 
 let sdkPromise: Promise<any> | null = null;
-function loadKakao(appKey: string): Promise<any> {
+export function loadKakao(appKey: string): Promise<any> {
   if (sdkPromise) return sdkPromise;
   sdkPromise = new Promise((resolve, reject) => {
     const s = document.createElement("script");
