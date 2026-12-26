@@ -124,3 +124,17 @@ body {
   .enter-stage { display: none; }
   .enter-card, .enter-card * { animation: none; }
 }
+
+/* 소개 페이지: 흰 카드가 빈자리로 들어온다 (components/BrandRing.tsx) */
+@keyframes ring-in {
+  from { opacity: 0; transform: translate(170px, -230px) rotate(16deg); }
+  to { opacity: 1; transform: none; }
+}
+.ring-in {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-in 0.9s 0.35s cubic-bezier(0.2, 1.1, 0.35, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-in { animation: none; }
+}

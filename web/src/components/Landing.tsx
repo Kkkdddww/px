@@ -32,6 +32,9 @@ export function Landing() {
       <header className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-5 pt-[max(16px,env(safe-area-inset-top))]">
         <Logo />
         <nav className="-mr-2 flex text-[15px] font-bold">
+          <Link href="/about" className="hidden p-2 sm:block">
+            탭인 소개
+          </Link>
           <Link href="/map" className="p-2">
             농구인 지도
           </Link>
@@ -81,6 +84,7 @@ export function Landing() {
       </div>
 
       <footer className="mt-auto flex justify-center gap-5 px-5 pt-12 pb-[max(24px,env(safe-area-inset-bottom))] text-[13px] font-medium text-[#6B7684]">
+        <Link href="/about">탭인 소개</Link>
         <Link href="/courts">코트 지도</Link>
         <Link href="/privacy">개인정보 처리방침</Link>
       </footer>

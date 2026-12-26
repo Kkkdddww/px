@@ -26,6 +26,7 @@ npm test           # 상태 규칙 테스트
 | `src/lib/regions.data.ts` | 전국 시군구 이름과 대표 좌표 |
 | `src/components/PlayerCard.tsx`, `CardBack.tsx` | 카드 앞면·작은 카드·오각형, 뒷면(QR) |
 | `/`, `/card/new`, `/me`, `/p/{주소}` | 첫 화면, 카드 만들기, 내 카드, 받은 카드 |
+| `/about` | 탭인 소개 |
 | `/map`, `/courts` | 농구인 지도, 코트 지도 |
 | `/og/card/{주소}` | 카톡 미리보기 그림 (`home`은 첫 화면용) |
 | `/og/story/{주소}` | 스토리용 세로 이미지 1080×1920 |
