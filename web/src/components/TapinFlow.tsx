@@ -151,7 +151,7 @@ export function TapinFlow({ slug, qrKey }: { slug?: string | null; qrKey?: strin
   return (
     <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-white">
       <nav className="flex h-[52px] items-center justify-between px-[18px] pt-[env(safe-area-inset-top)]">
-        <Link href="/" aria-label="지도로" className="-ml-1 p-1">
+        <Link href="/courts" aria-label="지도로" className="-ml-1 p-1">
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" stroke="#191F28" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
@@ -218,7 +218,7 @@ function Body({
           )}
           <Bottom>
             <Primary onClick={() => locate(null)}>다시 시도</Primary>
-            <Secondary href="/">지도에서 갈게요 누르기</Secondary>
+            <Secondary href="/courts">지도에서 갈게요 누르기</Secondary>
           </Bottom>
         </>
       );
@@ -350,7 +350,7 @@ function Body({
           {step.text.includes("\n") && <Sub>{step.text.split("\n").slice(1).join(" ")}</Sub>}
           <Bottom>
             {step.retry && <Primary onClick={step.retry}>다시 시도</Primary>}
-            <Secondary href="/">지도로 돌아가기</Secondary>
+            <Secondary href="/courts">지도로 돌아가기</Secondary>
           </Bottom>
         </>
       );
@@ -451,7 +451,7 @@ function Done({
         <KakaoButton onClick={kakao} />
         <div className="flex">
           <Secondary onClick={other}>다른 앱으로 공유</Secondary>
-          <Secondary href="/">지도로 돌아가기</Secondary>
+          <Secondary href="/courts">지도로 돌아가기</Secondary>
         </div>
       </Bottom>
     </>

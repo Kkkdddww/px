@@ -1,5 +1,8 @@
-import { ComingSoon } from "@/components/ComingSoon";
+import type { Metadata } from "next";
+import { MyCard } from "@/components/MyCard";
+
+export const metadata: Metadata = { title: "내 카드 · 탭인" };
 
 export default function Page() {
-  return <ComingSoon title="내 기록" week="6주차" tab="me" />;
+  return <MyCard />;
 }

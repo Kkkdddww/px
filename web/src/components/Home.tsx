@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CourtMap, type MapCourt } from "./CourtMap";
 import { CourtSheet } from "./CourtSheet";
+import { Logo, MapToggle } from "./MapToggle";
 import { StatusChip } from "./StatusChip";
 import { TabBar } from "./TabBar";
 import { liveStatus, loadCourts, type CourtWithLive, type DataSource } from "@/lib/courts";
@@ -162,12 +164,14 @@ export function Home({ openSlug }: { openSlug?: string } = {}) {
       <CourtMap courts={mapCourts} selectedId={selectedId} onSelect={open} />
 
       <header className="absolute inset-x-4 top-[max(12px,env(safe-area-inset-top))] z-20 flex items-center justify-between">
-        <h1 className="text-[22px] font-extrabold tracking-[-0.6px]">
-          tap<span className="text-brand">in</span>
-        </h1>
-        <span className="flex h-[38px] items-center gap-1 rounded-[20px] bg-white px-3.5 text-sm font-bold shadow-[0_2px_10px_rgba(0,0,0,.08)]">
-          회기·이문동
-        </span>
+        <Logo />
+        <MapToggle active="courts" />
+        <Link
+          href="/tapin"
+          className="flex h-[38px] items-center rounded-[20px] bg-brand px-3.5 text-sm font-bold text-white shadow-[0_2px_10px_rgba(0,0,0,.08)]"
+        >
+          탭인
+        </Link>
       </header>
 
       <div className="absolute inset-x-0 top-[calc(max(12px,env(safe-area-inset-top))+50px)] z-20 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">

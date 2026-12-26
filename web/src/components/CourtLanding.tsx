@@ -61,7 +61,7 @@ export function CourtLanding({ slug }: { slug: string }) {
         <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
           <p className="text-[22px] font-extrabold">코트를 찾지 못했어요</p>
           <p className="mt-2 text-[15px] font-medium text-t2">주소가 바뀌었거나 없어진 코트예요.</p>
-          <Link href="/" className="mt-8 rounded-2xl bg-brand px-6 py-4 text-[16px] font-bold text-white">
+          <Link href="/courts" className="mt-8 rounded-2xl bg-brand px-6 py-4 text-[16px] font-bold text-white">
             지도에서 코트 찾기
           </Link>
         </div>
@@ -198,7 +198,7 @@ export function CourtLanding({ slug }: { slug: string }) {
         <Link href={`/tapin?c=${court.slug}`} className="h-12 content-center rounded-2xl text-center text-[15px] font-bold text-t2">
           지금 코트에 있어요 · 탭인
         </Link>
-        <Link href="/" className="text-center text-sm font-semibold text-t3 underline underline-offset-[3px]">
+        <Link href="/courts" className="text-center text-sm font-semibold text-t3 underline underline-offset-[3px]">
           다른 코트도 보기
         </Link>
         {court.is_sample && <p className="mt-2 text-center text-xs font-medium text-t4">샘플 코트예요. 실제 코트가 아니에요.</p>}
@@ -220,7 +220,7 @@ function Shell({ slug, children }: { slug?: string; children: React.ReactNode })
         <Link href="/" className="text-[20px] font-extrabold tracking-[-0.6px]">
           tap<span className="text-brand">in</span>
         </Link>
-        <Link href={slug ? `/?c=${slug}` : "/"} className="text-sm font-bold text-t2">
+        <Link href={slug ? `/courts?c=${slug}` : "/courts"} className="text-sm font-bold text-t2">
           지도 보기
         </Link>
       </header>

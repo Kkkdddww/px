@@ -1,6 +1,8 @@
 // 카카오톡 공유. 카카오 JavaScript 키(NEXT_PUBLIC_KAKAO_MAP_KEY와 같은 키)와 등록된 도메인에서만 동작한다.
 // 안 되면(키 없음·SDK 실패·PC) 휴대폰 공유 창 → 링크 복사 순으로 대신한다.
 
+import { cardHeadline, cardSummary, cardVersion, type Card } from "./card";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global {
   interface Window {
@@ -50,6 +52,8 @@ export interface ShareInput {
   url: string;
   /** 절대 경로, 1200×630 */
   imageUrl: string;
+  /** 말풍선 아래 버튼 글씨 */
+  button?: string;
 }
 
 export type ShareResult = "kakao" | "native" | "copied" | "failed";
@@ -68,7 +72,7 @@ export async function shareToKakao(input: ShareInput): Promise<ShareResult> {
         imageHeight: 630,
         link,
       },
-      buttons: [{ title: "코트 보기", link }],
+      buttons: [{ title: input.button ?? "코트 보기", link }],
     });
     return "kakao";
   } catch (e) {
@@ -89,6 +93,17 @@ export async function shareOther(input: Pick<ShareInput, "message" | "url">): Pr
   } catch {
     return "failed"; // 공유 창을 닫은 경우 포함
   }
+}
+
+/** 카드 공유. 카드 내용이 바뀌면 이미지 주소도 바뀐다. */
+export function shareCard(card: Card): Promise<ShareResult> {
+  return shareToKakao({
+    message: cardHeadline(card),
+    description: cardSummary(card),
+    url: `${location.origin}/p/${card.slug}`,
+    imageUrl: `${location.origin}/og/card/${card.slug}?v=${cardVersion(card)}`,
+    button: "카드 보기",
+  });
 }
 
 /** 공유용 주소들. 카카오는 이미지 주소별로 캐시하므로 분 단위로 바꿔 최신 상태가 보이게 한다. */
