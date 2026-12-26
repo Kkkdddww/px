@@ -1,6 +1,4 @@
 // 카드 공유 미리보기 이미지 1200×630. /og/card/home은 첫 화면용.
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { connection } from "next/server";
 import {
@@ -9,23 +7,15 @@ import {
   EXAMPLE_CARDS,
   levelText,
   POSITION_LABEL,
-  radarPoint,
-  radarPolygon,
   serialText,
-  STATS,
 } from "@/lib/card";
 import { loadCard } from "@/lib/cards";
-
-const fonts = Promise.all([
-  readFile(join(process.cwd(), "assets/og/Paperlogy-8ExtraBold-ksx.ttf")),
-  readFile(join(process.cwd(), "assets/og/Paperlogy-5Medium-ksx.ttf")),
-]);
+import { OgRadar, ogFonts } from "@/lib/ogCard";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   await connection();
   const { slug } = await params;
   const card = slug === "home" ? null : await loadCard(slug).catch(() => null);
-  const [bold, medium] = await fonts;
 
   const t = cardTheme(card ?? { ...EXAMPLE_CARDS[0], stats: [5, 3, 3, 2, 2], white: false });
   const [cx, cy, r] = [840, 325, 190];
@@ -34,31 +24,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: t.bg, color: t.ink, fontFamily: "Paperlogy", fontWeight: 800 }}>
-        <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", left: 0, top: 0 }}>
+        <OgRadar card={card} theme={t} width={1200} height={630} cx={cx} cy={cy} r={r}>
           <circle cx={cx} cy={cy - 10} r="292" fill="none" stroke={t.ink} strokeOpacity=".15" strokeWidth="4" />
-          {[1, 2, 3, 4, 5].map((k) => (
-            <polygon key={k} points={radarPolygon(cx, cy, () => (r * k) / 5)} fill="none" stroke={t.ink} strokeOpacity={k === 5 ? 0.4 : 0.2} strokeWidth={k === 5 ? 3 : 2} />
-          ))}
-          {card && (
-            <polygon points={radarPolygon(cx, cy, (i) => (r * card.stats[i]) / 5)} fill={t.shape} stroke={t.shape} strokeWidth="12" strokeLinejoin="round" />
-          )}
-          {card &&
-            STATS.map((s, i) => {
-              const [x, y] = radarPoint(cx, cy, (r * card.stats[i]) / 5, i);
-              return <circle key={s} cx={x} cy={y} r="9" fill={t.dot} />;
-            })}
-        </svg>
-        {card ? (
-          STATS.map((s, i) => {
-            const [x, y] = radarPoint(cx, cy, r + 52, i);
-            return (
-              <div key={s} style={{ position: "absolute", left: x - 70, top: y - 38, width: 140, display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.1 }}>
-                <div style={{ display: "flex", fontSize: 26 }}>{s}</div>
-                <div style={{ display: "flex", fontSize: 42 }}>{card.stats[i]}</div>
-              </div>
-            );
-          })
-        ) : (
+        </OgRadar>
+        {!card && (
           <div style={{ position: "absolute", left: cx - 100, top: cy - 120, width: 200, display: "flex", justifyContent: "center", fontSize: 190, lineHeight: 1.2, color: "#fff" }}>?</div>
         )}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 0 60px 72px", width: 600 }}>
@@ -97,10 +66,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     {
       width: 1200,
       height: 630,
-      fonts: [
-        { name: "Paperlogy", data: bold, weight: 800, style: "normal" },
-        { name: "Paperlogy", data: medium, weight: 500, style: "normal" },
-      ],
+      fonts: await ogFonts(),
       headers: { "Cache-Control": "public, max-age=300, s-maxage=300" },
     },
   );

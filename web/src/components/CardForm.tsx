@@ -159,7 +159,8 @@ export function CardForm() {
     try {
       await saveCard(input);
       sessionStorage.removeItem(DRAFT_KEY);
-      router.replace("/me");
+      // 처음 만든 카드만 입장 연출을 보여 준다.
+      router.replace(hasCard ? "/me" : "/me?new=1");
     } catch (e) {
       console.error("카드 저장 실패:", e);
       const text = String(e);

@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import { isFirstEdition, regionText, type Card } from "@/lib/card";
 import { deleteCard, isSampleMode, loadMyCard, setCardOptions } from "@/lib/cards";
 import { preloadKakao, shareCard } from "@/lib/kakaoShare";
+import { Entrance } from "./Entrance";
 import { FlipCard } from "./FlipCard";
 import { KakaoButton } from "./KakaoButton";
+import { StorySheet } from "./StorySheet";
 import { Sheet } from "./Sheet";
 import { TabBar } from "./TabBar";
 import { Toggle } from "./Toggle";
@@ -15,6 +17,8 @@ export function MyCard() {
   const [card, setCard] = useState<Card | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [flipped, setFlipped] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const [story, setStory] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -22,7 +26,14 @@ export function MyCard() {
   useEffect(() => {
     preloadKakao();
     loadMyCard()
-      .then(setCard)
+      .then((c) => {
+        setCard(c);
+        if (c && new URLSearchParams(location.search).get("new") === "1") {
+          setEntering(true);
+          // 새로 고치거나 뒤로 와도 다시 나오지 않게 주소에서 뺀다.
+          window.history.replaceState(null, "", "/me");
+        }
+      })
       .catch((e: unknown) => {
         console.error("내 카드 불러오기 실패:", e);
         setFailed(true);
@@ -106,6 +117,12 @@ export function MyCard() {
           </button>
           <KakaoButton onClick={share}>친구한테 보내기</KakaoButton>
         </div>
+        <button type="button" onClick={() => setStory(true)} className="mt-2.5 h-14 w-full rounded-2xl bg-[#333D4B] text-[17px] font-bold text-white">
+          스토리에 올리기
+        </button>
+        <button type="button" onClick={() => setEntering(true)} className="mx-auto mt-2 block p-2 text-[15px] font-semibold text-t4 underline underline-offset-4">
+          선수 입장 다시 보기
+        </button>
       </section>
 
       <section className="grid gap-3 px-5 pt-5">
@@ -149,6 +166,10 @@ export function MyCard() {
         </p>
       </section>
 
+      {entering && (
+        <Entrance card={card} onClose={() => setEntering(false)} onShare={share} onStory={() => setStory(true)} />
+      )}
+      {story && <StorySheet card={card} onClose={() => setStory(false)} />}
       {asking && (
         <Sheet label="카드 지우기" onClose={() => setAsking(false)}>
           <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">카드를 지울까요?</h2>
