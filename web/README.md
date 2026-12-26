@@ -27,6 +27,10 @@ npm test           # 상태 규칙 테스트
 | `src/components/PlayerCard.tsx`, `CardBack.tsx` | 카드 앞면·작은 카드·오각형, 뒷면(QR) |
 | `/`, `/card/new`, `/me`, `/p/{주소}` | 첫 화면, 카드 만들기, 내 카드, 받은 카드 |
 | `/about` | 탭인 소개 |
+| `/match`, `/match/{주소}` | 매치 목록, 상세와 입금 안내 (`/apply` 신청, `/after` 끝난 뒤 투표와 결과) |
+| `/profile` | 내 프로필: 시즌별 플레이 스타일, 받은 칭찬, 승률, MVP, 지난 매치 |
+| `/admin` | 매치 관리 (운영자만): 올리기, 입금 확인, 출석·팀, 이긴 팀, 계좌와 체육관 |
+| `src/lib/match.ts`, `src/lib/admin.ts` | 매치 불러오기와 글자 규칙, 운영자 함수와 팀 나누기 |
 | `/map`, `/courts` | 농구인 지도, 코트 지도 |
 | `/og/card/{주소}` | 카톡 미리보기 그림 (`home`은 첫 화면용) |
 | `/og/story/{주소}` | 스토리용 세로 이미지 1080×1920 |
@@ -45,9 +49,21 @@ npm test           # 상태 규칙 테스트
 ### 1. Supabase
 1. supabase.com에서 프로젝트 생성 (리전: Northeast Asia (Seoul)).
 2. SQL Editor에서 `supabase/migrations/20270101000000_init.sql` 실행. 샘플이 필요하면 `supabase/seed.sql`도.
-   이어서 `supabase/migrations/` 안의 나머지 파일을 **이름 순서대로** 실행한다 (`20270102000000_free_hoop.sql` — 빈 골대 답, `20270103000000_cards.sql` — 농구 카드, `20270104000000_fix_save_card.sql` — 카드 저장 고치기). 한 번 실행한 파일은 다시 실행하지 않는다.
+   이어서 `supabase/migrations/` 안의 나머지 파일을 **이름 순서대로** 실행한다 (`20270102000000_free_hoop.sql` — 빈 골대 답, `20270103000000_cards.sql` — 농구 카드, `20270104000000_fix_save_card.sql` — 카드 저장 고치기, `20270105000000_matches.sql` — 매치, `20270106000000_praise_and_venue_info.sql` — 칭찬과 체육관 정보). 한 번 실행한 파일은 다시 실행하지 않는다.
 3. **Authentication > Sign In / Providers > Anonymous Sign-Ins 켜기** (가입 없이 쓰는 데 필요).
 4. Project Settings > API의 URL과 anon key를 `.env.local`에 넣는다 (`.env.example` 참고).
+
+#### 운영자 만들기
+1. Authentication > Users > **Add user > Create new user**에서 이메일과 비밀번호를 넣고 **Auto Confirm User**를 켠다. 비밀번호는 다른 곳에서 쓰지 않는 긴 것으로.
+2. SQL Editor에서 `insert into admins select id from auth.users where email = '넣은 이메일';`
+3. `gotapin.kr/admin`에서 로그인하고 **계좌와 체육관**부터 넣는다. 계좌가 없으면 참가비가 있는 매치를 올릴 수 없다.
+
+#### 매치 규칙
+- 신청하면 그날 밤 12시까지 자리를 맡아 둔다. 밤 9시 뒤에 신청하면 다음 날 낮 12시까지. "보냈어요"를 누르면 운영자가 확인할 때까지 남는다.
+- 정한 인원(처음 값 8명)이 입금하기 전에는 코트를 결제하지 않는다. 결제한 뒤 확정한다.
+- 매치를 취소하거나 돈을 낸 사람이 빠지면 "돌려줄 돈"에 남는다. 송금은 직접 하고 "돌려줬어요"를 누른다.
+- 문자는 자동으로 나가지 않는다. 운영자 화면에서 문구와 번호를 복사해 보낸다.
+- 투표는 매치를 끝낸 뒤 24시간. MVP는 3표부터, 승률은 5번 뛴 뒤부터, 레벨 맞추기는 3번 뛴 뒤부터.
 
 ### 2. 카카오맵
 1. developers.kakao.com > 애플리케이션 추가.

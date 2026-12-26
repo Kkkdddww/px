@@ -167,7 +167,10 @@ export function MyCard() {
       </section>
 
       {entering && (
-        <Entrance card={card} onClose={() => setEntering(false)} onShare={share} onStory={() => setStory(true)} />
+        <Entrance
+          card={card}
+          onClose={() => setEntering(false)}
+          onShare={share} onStory={() => setStory(true)} />
       )}
       {story && <StorySheet card={card} onClose={() => setStory(false)} />}
       {asking && (
