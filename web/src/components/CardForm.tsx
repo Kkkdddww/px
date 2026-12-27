@@ -111,9 +111,7 @@ export function CardForm() {
       try {
         saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Draft | null;
       } catch {}
-      // 사전등록이나 지도에서 고른 동네로 채운다. 이미 고른 동네가 있으면 그대로 둔다.
-      const want = isRegion(wantSido, wantSigungu) ? { sido: wantSido, sigungu: wantSigungu } : {};
-      if (saved) return setDraft(fixLevels({ ...EMPTY, ...saved, ...(!saved.sigungu && want) }));
+      if (saved) return setDraft(fixLevels({ ...EMPTY, ...saved }));
       if (card)
         return setDraft({
           name: card.name,
@@ -129,7 +127,7 @@ export function CardForm() {
           level: card.level,
           division: card.division,
         });
-      setDraft({ ...EMPTY, ...want });
+      setDraft(isRegion(wantSido, wantSigungu) ? { ...EMPTY, sido: wantSido, sigungu: wantSigungu } : EMPTY);
     })();
     return () => {
       cancelled = true;
@@ -329,7 +327,10 @@ function Info({ draft: d, set }: { draft: Draft; set: (p: Partial<Draft>) => voi
         <Toggle label="카드에 몸무게 보여 주기" on={d.showWeight} onChange={(showWeight) => set({ showWeight })} />
       </div>
 
-      <p className="mt-7 mb-2 text-[15px] font-bold">주로 뛰는 동네</p>
+      <p className="mt-7 mb-2 text-[15px] font-bold">
+        사는 동네
+        <span className="mt-0.5 block font-medium text-[#6B7684]">카드에 적히고, 농구인 지도에 한 명으로 올라가요</span>
+      </p>
       <button type="button" onClick={() => setPicking(true)} className="flex h-14 w-full items-center justify-between rounded-2xl bg-fill px-4">
         <span className={d.sigungu ? "text-[17px] font-bold" : "text-[17px] font-medium text-t3"}>{d.sigungu ? regionText(d) : "동네 고르기"}</span>
         <span className="text-[15px] font-bold text-[#6B7684]">{d.sigungu ? "바꾸기" : "열기"}</span>

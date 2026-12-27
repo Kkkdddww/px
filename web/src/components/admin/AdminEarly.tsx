@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { dropEarly, loadEarlyRows, loadRegions, smsLink, type RegionRow } from "@/lib/admin";
-import { LEVEL_LABEL, levelText, regionText, type Level } from "@/lib/card";
-import { AREA_KEYS, AREA_NAMES, areasText, countBy, TIMES, timesText, topTimes, type AreaKey, type EarlyRow } from "@/lib/early";
+import { dropEarly, loadEarlyRows, smsLink } from "@/lib/admin";
+import { LEVEL_LABEL, levelText, type Level } from "@/lib/card";
+import { AREA_KEYS, AREA_NAMES, areasText, countBy, phaseOf, TIMES, timesText, type AreaKey, type EarlyRow } from "@/lib/early";
 import { phoneText } from "@/lib/match";
 import { ctaGray, Failed, Loading, Notice, StepPage, sub, useToast } from "../MatchUi";
 
@@ -16,16 +16,12 @@ const readSent = (): string[] => {
   }
 };
 
-/** 사전등록: 어느 동네와 시간에 사람이 많은지 보고 체육관을 알아본다. 매치를 열면 한 명씩 문자를 보낸다. */
+/** 사전등록: 어느 시간과 동네에 사람이 많은지 보고, 매치를 열면 한 명씩 문자를 보낸다. */
 export function AdminEarly() {
   const [rows, setRows] = useState<EarlyRow[] | "failed" | null>(null);
-  const [regions, setRegions] = useState<RegionRow[]>([]);
   useEffect(() => {
-    Promise.all([loadEarlyRows(), loadRegions()])
-      .then(([rows, regions]) => {
-        setRegions(regions);
-        setRows(rows);
-      })
+    loadEarlyRows()
+      .then(setRows)
       .catch((e: unknown) => {
         console.error("사전등록 불러오기 실패:", e);
         setRows("failed");
@@ -38,32 +34,24 @@ export function AdminEarly() {
         <Loading />
       ) : rows === "failed" ? (
         <Failed />
-      ) : (
-        <Regions list={regions} rows={rows} />
-      )}
-      {Array.isArray(rows) && (rows.length ? (
+      ) : rows.length ? (
         <Body
           rows={rows}
           drop={(id) => {
             setRows(rows.filter((r) => r.id !== id));
             // 쿠폰을 거두면 부른 사람의 친구 수도 바뀐다.
-            Promise.all([loadEarlyRows(), loadRegions()])
-              .then(([rows, regions]) => {
-                setRows(rows);
-                setRegions(regions);
-              })
-              .catch((e: unknown) => console.error("사전등록 다시 불러오기 실패:", e));
+            loadEarlyRows().then(setRows).catch((e: unknown) => console.error("사전등록 다시 불러오기 실패:", e));
           }}
         />
       ) : (
         <Notice title="아직 등록한 사람이 없어요" text="첫 화면이나 사전등록 링크를 친구에게 보내 보세요" />
-      ))}
+      )}
     </StepPage>
   );
 }
 
 function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) {
-  const [text, setText] = useState(() => `(광고) [탭인] 시즌 1 매치가 열렸어요!\n${location.origin}\n그만 받으려면 ‘그만’이라고 답장해 주세요.`);
+  const [text, setText] = useState(() => `(광고) [탭인] ${phaseOf(Date.now()) === "open" ? "시즌 1 매치" : "시즌 1 테스트 매치"}가 열렸어요!\n${location.origin}\n그만 받으려면 ‘그만’이라고 답장해 주세요.`);
   const [area, setArea] = useState<AreaKey | null>(null);
   const [sent, setSent] = useState(readSent);
   const [asking, setAsking] = useState<string | null>(null);
@@ -84,14 +72,13 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
     }
   };
   const known = rows.flatMap((r) => (r.level ? [[r.level.level]] : []));
-  const [test, setTest] = useState(false);
-  const people = rows.filter((r) => (!area || r.areas.includes(area)) && (!test || r.test));
+  const people = area ? rows.filter((r) => r.areas.includes(area)) : rows;
   const done = people.filter((r) => sent.includes(r.id)).length;
 
   return (
     <>
       <Counts title="시간" list={countBy(TIMES, rows.map((r) => r.times))} />
-      <Counts title="갈 수 있는 지역" list={countBy(AREA_NAMES, rows.map((r) => r.areas))} />
+      <Counts title="동네" list={countBy(AREA_NAMES, rows.map((r) => r.areas))} />
       {known.length > 0 && <Counts title={`레벨 (${known.length}명만 알아요)`} list={countBy<Level>(LEVEL_LABEL, known)} />}
 
       <section className="mt-9">
@@ -110,10 +97,6 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
               </option>
             ))}
           </select>
-        </label>
-        <label className="mt-3 flex min-h-11 items-center gap-3 text-[16px] font-semibold">
-          <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} className="h-[22px] w-[22px] shrink-0 accent-brand" />
-          테스트 경기에 오겠다는 사람만 ({rows.filter((r) => r.test).length}명)
         </label>
         <button type="button" onClick={() => copy(people.map((r) => r.phone).join("\n"), `번호 ${people.length}개를 복사했어요`)} className={`mt-4 ${ctaGray}`}>
           번호 {people.length}개 복사
@@ -146,9 +129,6 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
                 </span>
               </div>
               <p className={sub}>
-                {r.sido && r.sigungu && `${regionText({ sido: r.sido, sigungu: r.sigungu })}에서 뛰어요`}
-                {r.test && ", 테스트 경기 참가"}
-                {r.sigungu && <br />}
                 {timesText(r.times)}
                 <br />
                 {areasText(r.areas)}
@@ -177,50 +157,6 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
       </section>
       {toast}
     </>
-  );
-}
-
-/** 체육관을 먼저 알아볼 동네. 사람이 많은 순서로, 그 동네 사람이 많이 고른 시간도 같이 보여 준다. */
-function Regions({ list, rows }: { list: RegionRow[]; rows: EarlyRow[] }) {
-  const [all, setAll] = useState(false);
-  if (!list.length) return null;
-  return (
-    <section className="mt-8">
-      <div className="flex min-h-11 items-center justify-between">
-        <h2 className="text-[17px] font-bold">체육관을 먼저 알아볼 동네</h2>
-        {list.length > 5 && (
-          <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-mr-2 h-11 px-2 text-[15px] font-medium text-[#6B7684]">
-            {all ? "접기" : "모두 보기"}
-          </button>
-        )}
-      </div>
-      <ol>
-        {(all ? list : list.slice(0, 5)).map((r, i) => {
-          const times = topTimes(rows, r.sido, r.sigungu);
-          return (
-            <li key={`${r.sido} ${r.sigungu}`} className="flex gap-3 py-2.5">
-              <span className="w-5 shrink-0 text-[17px] leading-snug font-bold text-[#B4531D]">{i + 1}</span>
-              <div className="min-w-0 flex-1">
-                <p className="flex justify-between gap-4 text-[17px] leading-snug font-bold">
-                  {regionText(r)}
-                  <span className="shrink-0">{r.people}명</span>
-                </p>
-                <p className={`mt-0.5 ${sub}`}>
-                  사전등록 {r.early}명, 선수 등록 {r.players}명
-                  {times.length > 0 && (
-                    <>
-                      <br />
-                      {times.map((t) => `${t.name} ${t.count}명`).join(", ")}
-                    </>
-                  )}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <p className={`mt-1 ${sub}`}>둘 다 등록한 사람은 한 번만 셌어요</p>
-    </section>
   );
 }
 
