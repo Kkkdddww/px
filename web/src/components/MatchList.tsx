@@ -30,6 +30,7 @@ export function MatchList() {
       {state === null ? <Loading /> : state === "failed" ? <Failed /> : <Body {...state} />}
       {state !== null && (
         <footer className="mt-12 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-medium text-[#6B7684]">
+          <Link href="/courts">코트 지도</Link>
           <Link href="/about">탭인 소개</Link>
           <Link href="/card/new">농구 카드 만들기</Link>
           <Link href="/privacy">개인정보 처리방침</Link>

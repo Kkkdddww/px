@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-export type Tab = "match" | "court" | "me";
+export type Tab = "match" | "me";
 
-/** 팀 탭은 기능을 만들 때 넣는다. */
+/** 팀 탭은 기능을 만들 때 넣는다. 코트 지도는 첫 화면에서, 농구인 지도는 내 정보에서 들어간다. */
 export const TABS: { key: Tab; href: string; label: string; icon: React.ReactNode }[] = [
   {
     key: "match",
@@ -12,17 +12,6 @@ export const TABS: { key: Tab; href: string; label: string; icon: React.ReactNod
       <>
         <circle cx="12" cy="12" r="8.500" />
         <path d="M12 3.500v17M3.500 12h17M6 6c3.300 3.300 3.300 8.700 0 12M18 6c-3.300 3.300-3.300 8.700 0 12" />
-      </>
-    ),
-  },
-  {
-    key: "court",
-    href: "/courts",
-    label: "코트",
-    icon: (
-      <>
-        <path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11z" />
-        <circle cx="12" cy="10" r="2.300" />
       </>
     ),
   },

@@ -104,7 +104,7 @@ export function PeopleHome() {
           {mine ? "내 카드 보기" : "우리 동네에 나도 추가하기"}
         </Link>
       </section>
-      <TabBar active="court" />
+      <TabBar active="me" />
 
       {picked && (
         <RegionSheet
