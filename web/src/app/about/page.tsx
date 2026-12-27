@@ -8,11 +8,12 @@ import play from "../../../public/brand/play.jpg";
 import season from "../../../public/brand/season.jpg";
 import gym from "../../../public/brand/gym.jpg";
 
-const title = "탭인 소개 · 혼자 와도 되는 농구 매치";
+const title = "탭인 소개 | 혼자 와도 되는 농구 매치";
 const description = "탭인이 체육관을 빌리고 사람을 모아요. 한 자리만 신청하고 오세요.";
 const image = { url: "/brand/og.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" };
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title,
   description,
   openGraph: { title, description, url: "/about", siteName: "탭인", type: "website", images: [image] },

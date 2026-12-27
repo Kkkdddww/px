@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const paperlogy = localFont({
@@ -14,15 +15,16 @@ const paperlogy = localFont({
   display: "swap",
 });
 
-const DESCRIPTION = "혼자 와도 팀이 있는 농구 매치. 가까운 한 자리를 골라 바로 신청하세요.";
+const TITLE = "탭인 | 농구 매치 소셜 플랫폼";
+const DESCRIPTION = "혼자 와도 되는 5대5 농구 매치, 탭인. 날짜를 고르고 한 자리만 신청하면 체육관에서 같이 뛸 팀이 생겨요.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://gotapin.kr"),
-  title: "탭인 · 한 자리로 시작해, 한 시즌이 돼요",
+  metadataBase: new URL(SITE),
+  title: TITLE,
   description: DESCRIPTION,
   applicationName: "탭인",
   openGraph: {
-    title: "한 자리로 시작해, 한 시즌이 돼요",
+    title: TITLE,
     description: DESCRIPTION,
     siteName: "탭인",
     type: "website",

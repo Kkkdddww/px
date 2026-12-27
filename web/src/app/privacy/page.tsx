@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MIN_AGE } from "@/lib/match";
 import { ContactLine, DocPage, Part } from "@/components/DocPage";
 
-export const metadata: Metadata = { title: "개인정보 처리방침 · 탭인" };
+export const metadata: Metadata = { alternates: { canonical: "/privacy" }, title: "개인정보 처리방침 | 탭인" };
 
 export default function Page() {
   return (
@@ -24,7 +24,7 @@ export default function Page() {
         <li>매치 입금을 확인하고, 확정이나 취소, 환불을 문자와 전화로 알려 드려요</li>
         <li>사전등록한 사람에게 매치 소식을 문자로 보내고, 매치를 열 시간과 동네를 정해요. 친구를 부른 사람에게 쿠폰을 드려요</li>
         <li>로그인한 사람의 기록을 다른 휴대폰에서도 보여 줘요</li>
-        <li>시즌 탭에 뛴 기록을 보여 주고, 수준이 맞는 매치를 만들어요</li>
+        <li>MY 탭에 뛴 기록을 보여 주고, 수준이 맞는 매치를 만들어요</li>
         <li>코트에 지금 몇 명 있는지 보여 줘요</li>
       </Part>
       <Part title="누가 볼 수 있나요">
@@ -48,8 +48,8 @@ export default function Page() {
         </li>
         <li>
           로그인했다면{" "}
-          <Link href="/profile/info" className="font-bold text-t1 underline underline-offset-2">
-            내 정보
+          <Link href="/profile" className="font-bold text-t1 underline underline-offset-2">
+            MY 탭
           </Link>
           에서 탈퇴할 수 있어요. 카카오 회원번호와 닉네임, 처음에 고른 정보, 농구 카드, 코트 기록을 바로 지우고, 매치 신청 기록은 계정과의 연결을 끊어요
         </li>

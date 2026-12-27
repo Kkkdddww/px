@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { levelText, POSITION_LABEL, radarPoint, regionText, STATS, type Card, type LevelStep, type Stats } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
@@ -42,7 +41,7 @@ export function ProfilePage() {
   const state = useMine();
   if (state === null || state === "failed")
     return (
-      <TabPage active="me" title="내 시즌">
+      <TabPage active="me" title="MY">
         {state === null ? <Loading /> : <Failed />}
       </TabPage>
     );
@@ -76,14 +75,12 @@ function Season({ profile, card, now }: Mine) {
   const shown = sumUp(past);
   const style = playStyle(sumUp(all).stats, card?.position);
   const { name, level, position } = whoAmI(profile, card);
-  const who = [name, level && levelText(level), position].filter(Boolean).join(", ");
   const words = praiseList(past);
 
   return (
     <>
       <PhotoTop
         image={gym}
-        eyebrow={who || undefined}
         title={
           <>
             이번 {season.word},
@@ -92,18 +89,28 @@ function Season({ profile, card, now }: Mine) {
           </>
         }
         top={
-          <>
-            {all.length > past.length && (
-              <Link href="/profile/seasons" className="ml-auto py-2">
-                지난 시즌
-              </Link>
-            )}
-            <Link href="/profile/info" className={`py-2 ${all.length > past.length ? "" : "ml-auto"}`}>
-              내 정보
+          all.length > past.length && (
+            <Link href="/profile/seasons" className="ml-auto py-2">
+              지난 시즌
             </Link>
-          </>
+          )
         }
       />
+
+      {(name || level) && (
+        <div className="mt-5 flex items-center gap-3.5">
+          {level && <LevelBadge {...step(level)} className="w-[58px] shrink-0" />}
+          <div className="min-w-0 flex-1">
+            {name && <h2 className="truncate text-[20px] font-bold tracking-[-0.5px]">{name}</h2>}
+            <p className={sub}>{[level && levelText(level), position, card && regionText(card)].filter(Boolean).join(", ")}</p>
+          </div>
+          {(card || profile?.intro) && (
+            <Link href={card ? "/me" : "/start?next=/profile&edit=1"} className="-mr-2 flex h-11 shrink-0 items-center px-2 text-[16px] font-semibold text-[#6B7684]">
+              바꾸기
+            </Link>
+          )}
+        </div>
+      )}
 
       {!!profile?.upcoming.length && (
         <Section title="다가오는 매치">
@@ -182,12 +189,16 @@ function Season({ profile, card, now }: Mine) {
               매치 보기
             </Link>
           )}
-          <Link href={card ? "/me" : "/card/new"} className={`mt-2.5 ${ctaGray}`}>
-            {card ? "내 농구 카드 보기" : "농구 카드 만들기"}
-          </Link>
+          {!card && (
+            <Link href="/card/new" className={`mt-2.5 ${ctaGray}`}>
+              농구 카드 만들기
+            </Link>
+          )}
         </div>
       )}
       <LoginLine next="/profile">{past.length || profile?.upcoming.length || card ? "로그인하면 휴대폰을 바꿔도 시즌이 남아요" : "다른 휴대폰에서 뛴 적이 있나요?"}</LoginLine>
+      <Menu card={card} played={past.length > 0} coupons={coupons} />
+      <Account />
     </>
   );
 }
@@ -262,62 +273,36 @@ export function SeasonsPage() {
   );
 }
 
-export function InfoPage() {
-  const state = useMine();
-  if (state === null || state === "failed") return <StepPage back="/profile">{state === null ? <Loading /> : <Failed />}</StepPage>;
-  const { profile, card } = state;
-  const { name, level, position } = whoAmI(profile, card);
+/** 도움말과 다른 화면으로 가는 길 */
+function Menu({ card, played, coupons }: { card: Card | null; played: boolean; coupons: number }) {
   return (
-    <StepPage back="/profile">
-      <h1 className="text-[26px] leading-tight font-bold tracking-[-1px]">내 정보</h1>
-      {level && (
-        <div className="mt-5 flex items-center gap-4">
-          <LevelBadge {...step(level)} className="w-[84px]" />
-          <div>
-            <p className="text-[20px] font-bold tracking-[-0.5px]">{levelText(level)}</p>
-            <p className={sub}>{profile?.level ? "매치를 보고 맞춘 레벨이에요" : "직접 고른 레벨이에요"}</p>
-          </div>
-        </div>
-      )}
-      {name || card ? (
-        <dl className="mt-5">
-          {name && <Row label="이름">{name}</Row>}
-          {position && <Row label="포지션">{position}</Row>}
-          {card && <Row label="지역">{regionText(card)}</Row>}
-        </dl>
-      ) : (
-        <p className={`mt-3 ${sub}`}>매치를 신청하거나 농구 카드를 만들면 채워져요</p>
-      )}
-      <ul className="mt-6">
-        {!card && profile?.intro && <Go href="/start?next=/profile/info">이름, 포지션, 레벨 바꾸기</Go>}
-        <Go href={card ? "/me" : "/card/new"}>{card ? "내 농구 카드" : "농구 카드 만들기"}</Go>
-        <Go href="/coupons">내 쿠폰</Go>
-        <Go href="/level">레벨 안내</Go>
-        <Go href="/map">우리 동네 농구인</Go>
-        <Go href="/courts">야외 코트 지도</Go>
-        <Go href="/faq">자주 묻는 질문</Go>
-        <Go href="/refund">환불 규칙</Go>
-      </ul>
-      <Account />
-    </StepPage>
+    <ul className="mt-9">
+      {/* 쓸 쿠폰이 있으면 위에 쿠폰 모양으로 이미 보인다 */}
+      {!coupons && <Go href="/coupons">내 쿠폰</Go>}
+      {/* 뛴 적이 없으면 위에 만들기 버튼이 있다 */}
+      {card ? <Go href="/me">내 농구 카드</Go> : played && <Go href="/card/new">농구 카드 만들기</Go>}
+      <Go href="/level">레벨 안내</Go>
+      <Go href="/map">우리 동네 농구인</Go>
+      <Go href="/courts">야외 코트 지도</Go>
+      <Go href="/faq">자주 묻는 질문</Go>
+      <Go href="/refund">환불 규칙</Go>
+    </ul>
   );
 }
 
 function Account() {
-  const router = useRouter();
   const login = useLogin();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const { toast, say } = useToast();
   if (!login) return null;
-  if (!login.on)
-    return login.ready ? <LoginLine next="/profile/info">지금 기록은 이 브라우저에서만 보여요</LoginLine> : <p className={`mt-6 ${sub}`}>기록은 이 브라우저에서만 보여요</p>;
+  if (!login.on) return login.ready ? null : <p className={`mt-6 ${sub}`}>기록은 이 브라우저에서만 보여요</p>;
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
     try {
       await work();
-      router.replace("/profile");
+      location.replace("/profile"); // 이미 MY 화면이라 새로 열어야 앞 사람의 기록이 사라진다
     } catch (e) {
       console.error("계정 처리 실패:", e);
       const code = e instanceof Error ? e.message : "";

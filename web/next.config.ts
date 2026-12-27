@@ -5,7 +5,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // 매치 목록이 첫 화면이 됐다. 예전에 보낸 /match 링크도 열리게 한다.
-  redirects: async () => [{ source: "/match", destination: "/", permanent: false }],
+  redirects: async () => [
+    { source: "/match", destination: "/", permanent: false },
+    { source: "/profile/info", destination: "/profile", permanent: false }, // MY 한 화면으로 합쳤다
+  ],
   // 카카오톡·메신저 미리보기 봇은 JS를 실행하지 않는다 → 메타 태그를 <head>에 바로 넣는다.
   htmlLimitedBots:
     /kakaotalk-scrap|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|TelegramBot|bingbot/i,

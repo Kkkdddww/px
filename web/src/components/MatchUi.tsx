@@ -2,7 +2,9 @@
 
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { cameFromInside } from "@/lib/back";
 import { Logo } from "./MapToggle";
 import { TabBar, TABS, type Tab } from "./TabBar";
 
@@ -90,9 +92,20 @@ const BackIcon = () => (
     <path d="M15 4l-8 8 8 8" />
   </svg>
 );
+/** 들어온 화면으로 돌아간다. 링크로 바로 들어왔다면 href로 간다. */
 export function BackLink({ href, label = "뒤로" }: { href: string; label?: string }) {
+  const router = useRouter();
   return (
-    <Link href={href} aria-label={label} className={backBox}>
+    <Link
+      href={href}
+      aria-label={label}
+      className={backBox}
+      onNavigate={(e) => {
+        if (!cameFromInside()) return;
+        e.preventDefault();
+        router.back();
+      }}
+    >
       <BackIcon />
     </Link>
   );

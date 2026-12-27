@@ -4,7 +4,7 @@ import { ContactLine, DocPage } from "@/components/DocPage";
 import { MIN_AGE } from "@/lib/match";
 import { COUPON, COUPON_RULE } from "@/lib/early";
 
-export const metadata: Metadata = { title: "자주 묻는 질문 · 탭인", description: "혼자 가도 되는지, 참가비는 어떻게 내는지, 취소하면 어떻게 되는지 모았어요." };
+export const metadata: Metadata = { alternates: { canonical: "/faq" }, title: "자주 묻는 질문 | 탭인", description: "혼자 가도 되는지, 참가비는 어떻게 내는지, 취소하면 어떻게 되는지 모았어요." };
 
 const link = "font-bold text-t1 underline underline-offset-4";
 
@@ -45,7 +45,7 @@ const FAQ: [string, [string, React.ReactNode][]][] = [
     [
       ["뭘 가져가면 되나요?", "실내에서 신을 깨끗한 농구화와 마실 물을 가져와 주세요. 체육관마다 다른 점은 매치 화면에 적어 둬요."],
       ["한마디는 누가 남겼는지 보이나요?", "아니요. 받은 한마디와 개수만 보여요."],
-      ["내 시즌이 안 보여요", "로그인하지 않았다면 신청했던 브라우저에서만 보여요. 그 브라우저의 시즌 탭에서 카카오로 로그인하면 다른 휴대폰에서도 볼 수 있어요."],
+      ["내 시즌이 안 보여요", "로그인하지 않았다면 신청했던 브라우저에서만 보여요. 그 브라우저의 MY 탭에서 카카오로 로그인하면 다른 휴대폰에서도 볼 수 있어요."],
     ],
   ],
 ];
