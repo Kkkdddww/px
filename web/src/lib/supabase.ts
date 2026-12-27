@@ -7,7 +7,8 @@ export function getSupabase(): SupabaseClient | null {
   if (client !== undefined) return client;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  client = url && key ? createClient(url, key) : null;
+  // 카카오에서 돌아온 주소는 /login 화면에서만 처리한다 (lib/login.ts).
+  client = url && key ? createClient(url, key, { auth: { flowType: "pkce", detectSessionInUrl: false } }) : null;
   return client;
 }
 
