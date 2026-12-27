@@ -3,7 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { areasText, COUPON, COUPON_RULE, loadEarly, PHASE_TEXT, phaseOf, SCHEDULE, timesText, type EarlyHome } from "@/lib/early";
+import { areasText, COUPON, COUPON_RULE, loadEarly, PHASE_TEXT, phaseOf, timesText, type EarlyHome } from "@/lib/early";
 import type { Card } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
 import { preloadKakao } from "@/lib/kakaoShare";
@@ -19,7 +19,7 @@ import { SiteFooter } from "./SiteFooter";
 
 type Item = Match & { joined: boolean };
 
-/** 첫 화면: 가장 가까운 한 자리, 그 아래 2주 달력과 매치. 매치가 적으면 뛰는 방법을 이어서 보여 준다. */
+/** 첫 화면. 첫 매치를 올리기 전에는 사전등록만, 그 뒤에는 가장 가까운 한 자리와 2주 달력, 매치를 보여 준다. */
 export function MatchList() {
   const [state, setState] = useState<{ list: Item[]; early: EarlyHome; card: Card | null; now: number } | "failed" | null>(null);
 
@@ -53,16 +53,18 @@ export function MatchList() {
       }>
       {/* 불러오는 동안 아래 글이 보였다가 밀려나지 않게 자리를 둔다. 글은 검색 엔진도 읽도록 처음부터 넣는다. */}
       <div className={state === null ? "min-h-dvh" : ""}>{state === null ? <Loading /> : state === "failed" ? <Failed /> : <Body {...state} />}</div>
-      <About />
+      <About opened={state !== null && state !== "failed" && isOpened(state)} />
       <SiteFooter />
     </TabPage>
   );
 }
 
+// 첫 매치를 올린 뒤에는 매치가 없는 날에도 사전등록으로 돌아가지 않는다.
+const isOpened = ({ list, early }: { list: Item[]; early: EarlyHome }) => list.length > 0 || !!early.opened;
+
 function Body({ list, early, card, now }: { list: Item[]; early: EarlyHome; card: Card | null; now: number }) {
   const top = topMatch(list);
-  // 첫 매치를 올린 뒤에는 매치가 없는 날에도 사전등록으로 돌아가지 않는다.
-  const opened = list.length > 0 || !!early.opened;
+  const opened = isOpened({ list, early });
   return (
     <>
       {!opened ? (
@@ -93,7 +95,7 @@ function Body({ list, early, card, now }: { list: Item[]; early: EarlyHome; card
         </div>
       )}
       {opened && phaseOf(now) === "test" && <p className={`mt-3 ${sub}`}>2월은 테스트 매치예요. 3월에 정식으로 열어요.</p>}
-      <Days list={list} now={now} />
+      {opened && <Days list={list} now={now} />}
       {opened && (
         <Link href="/season" className="mt-6 flex min-h-11 items-center justify-between gap-4">
           <span className={sub}>{early.mine ? "새 매치가 열리면 문자로 알려 드려요" : list.length ? "맞는 시간이 없나요?" : "원하는 시간과 동네를 알려 주세요"}</span>
@@ -170,20 +172,6 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
         </>
       )}
       {count && <p className={`mt-3 ${mine ? "" : "text-center"} ${sub}`}>지금 {count}명이 기다리고 있어요</p>}
-      <h2 className="mt-9 text-[17px] font-bold">시즌 1은 이렇게 열려요</h2>
-      <ol className="mt-3 space-y-4">
-        {SCHEDULE.map((s) => (
-          <li key={s.key} aria-current={s.key === phase ? "step" : undefined} className="flex gap-3 text-[17px] leading-snug">
-            <span className={`w-8 shrink-0 font-bold ${s.key === phase ? "text-[#B4531D]" : "text-[#6B7684]"}`}>{s.when}</span>
-            <span>
-              <span className="font-semibold">{s.name}</span>
-              {s.key === phase && <span className="ml-2 text-[15px] font-bold text-[#B4531D]">지금</span>}
-              <span className={`mt-0.5 block ${sub}`}>{s.text}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <h2 className="mt-9 text-[17px] font-bold">매치 일정</h2>
       {toast}
     </section>
   );
@@ -280,24 +268,32 @@ const STEPS = [
   ["빌린 체육관에서 5대5로 뛰어요", "끝나면 기록과 한마디가 내 시즌에 쌓여요"],
 ];
 
-/** 처음 온 사람과 검색 엔진에게: 탭인이 무엇이고 어떻게 뛰는지 */
-function About() {
+/** 처음 온 사람과 검색 엔진에게: 탭인이 무엇인지. 뛰는 방법은 신청할 매치가 생긴 뒤에 보여 준다. */
+function About({ opened }: { opened: boolean }) {
   return (
     <section className="mt-9">
       <h2 className="text-[17px] font-bold">혼자 와도 되는 농구 매치</h2>
       <p className={`mt-1 text-pretty ${sub}`}>탭인은 농구 매치 소셜 플랫폼이에요. 체육관을 빌리고 사람을 모아서, 혼자 신청해도 같이 뛸 팀이 생겨요.</p>
-      <h2 className="mt-9 text-[17px] font-bold">매치는 이렇게 뛰어요</h2>
-      <ol className="mt-3 space-y-4">
-        {STEPS.map(([title, text], i) => (
-          <li key={title} className="flex gap-3">
-            <span className="w-4 shrink-0 text-[17px] leading-snug font-bold text-[#B4531D]">{i + 1}</span>
-            <span>
-              <span className="block text-[17px] leading-snug font-semibold">{title}</span>
-              <span className={`mt-0.5 block ${sub}`}>{text}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
+      {opened ? (
+        <>
+          <h2 className="mt-9 text-[17px] font-bold">매치는 이렇게 뛰어요</h2>
+          <ol className="mt-3 space-y-4">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="flex gap-3">
+                <span className="w-4 shrink-0 text-[17px] leading-snug font-bold text-[#B4531D]">{i + 1}</span>
+                <span>
+                  <span className="block text-[17px] leading-snug font-semibold">{title}</span>
+                  <span className={`mt-0.5 block ${sub}`}>{text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <Link href="/about" className="inline-flex h-11 items-center text-[16px] font-bold text-[#B4531D]">
+          탭인 소개 보기
+        </Link>
+      )}
     </section>
   );
 }
