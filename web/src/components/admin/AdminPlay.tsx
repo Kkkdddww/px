@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { finishTo } from "@/lib/back";
 import { loadAdminMatch, nextGame, pairs, record, saveGames, savePeople, setMatchStatus, shuffleTeams, TEAMS, type AdminMatchData, type Game, type Signup } from "@/lib/admin";
 import { clock, errorText, shortDay, teamCount } from "@/lib/match";
 import { cta, ctaGray, Failed, Loading, StepPage, sub, useToast } from "../MatchUi";
@@ -32,6 +33,8 @@ export function AdminPlay({ id }: { id: string }) {
         console.error("출석 불러오기 실패:", e);
         setMatch("failed");
       });
+    // 떠난 화면이 그대로 남아 있다가 다시 보일 수 있어서 버튼을 되돌린다.
+    return () => setBusy(false);
   }, [id]);
 
   const back = `/admin/${id}`;
@@ -126,7 +129,7 @@ export function AdminPlay({ id }: { id: string }) {
       await savePeople(id, people.map(({ id, attended, team }) => ({ id, attended, team })));
       await saveGames(id, games.filter((g) => g.winner !== null));
       if (match.status !== "done") await setMatchStatus(id, "done");
-      router.replace(back);
+      finishTo(router, back);
     } catch (e) {
       console.error("매치 끝내기 실패:", e);
       say(errorText(e));

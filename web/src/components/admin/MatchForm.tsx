@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { finishTo } from "@/lib/back";
 import { loadHome, saveMatch, type AdminHomeData, type MatchInput } from "@/lib/admin";
 import { clock, dayKey, errorText, GENDERS, MATCH_LEVELS } from "@/lib/match";
 import { cta, Failed, Loading, Rows, StepPage, sub, useToast } from "../MatchUi";
@@ -48,6 +49,8 @@ export function MatchForm({ id = null }: { id?: string | null }) {
         console.error("매치 양식 불러오기 실패:", e);
         setHome("failed");
       });
+    // 떠난 화면이 그대로 남아 있다가 다시 보일 수 있어서 버튼을 되돌린다.
+    return () => setBusy(false);
   }, [id]);
 
   if (home === "failed") return <StepPage back={back}><Failed /></StepPage>;
@@ -69,7 +72,7 @@ export function MatchForm({ id = null }: { id?: string | null }) {
     setBusy(true);
     try {
       const saved = await saveMatch(id, { ...rest, area: venue?.area ?? form.area.trim(), starts_at: `${date}T${time}:00+09:00` });
-      router.replace(`/admin/${saved}`);
+      finishTo(router, `/admin/${saved}`);
     } catch (err) {
       console.error("매치 올리기 실패:", err);
       say(errorText(err));

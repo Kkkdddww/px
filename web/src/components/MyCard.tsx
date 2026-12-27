@@ -10,6 +10,7 @@ import { preloadKakao, shareCard } from "@/lib/kakaoShare";
 import { Entrance } from "./Entrance";
 import { FlipCard } from "./FlipCard";
 import { KakaoButton } from "./KakaoButton";
+import { BackLink } from "./MatchUi";
 import { useLogin } from "./Login";
 import { StorySheet } from "./StorySheet";
 import { Sheet } from "./Sheet";
@@ -22,6 +23,8 @@ export function MyCard() {
   const [failed, setFailed] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [entering, setEntering] = useState(false);
+  /** 방금 만들거나 고친 카드. 뒤로 가면 작성 화면이 아니라 MY로 간다. */
+  const [made, setMade] = useState(false);
   /** 사전등록을 안 한 것이 확실할 때만 true */
   const [canJoin, setCanJoin] = useState(false);
   const [story, setStory] = useState(false);
@@ -37,10 +40,12 @@ export function MyCard() {
     loadMyCard()
       .then((c) => {
         setCard(c);
-        if (c && new URLSearchParams(location.search).get("new") === "1") {
+        const query = new URLSearchParams(location.search);
+        setMade(query.has("made") || query.has("new"));
+        if (c && query.get("new") === "1") {
           setEntering(true);
-          // 새로 고치거나 뒤로 와도 다시 나오지 않게 주소에서 뺀다.
-          window.history.replaceState(null, "", "/me");
+          // 새로 고치거나 뒤로 와도 다시 나오지 않게 주소를 바꾼다.
+          window.history.replaceState(null, "", "/me?made=1");
         }
       })
       .catch((e: unknown) => {
@@ -57,7 +62,10 @@ export function MyCard() {
 
   if (failed || !card)
     return (
-      <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col items-center justify-center bg-white px-6 pb-24 text-center">
+      <main className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col items-center justify-center bg-white px-6 pb-24 text-center">
+        <div className="absolute top-[max(8px,env(safe-area-inset-top))] left-5">
+          <BackLink href="/profile" up={made} />
+        </div>
         {failed ? (
           <>
             <h1 className="text-2xl font-extrabold">카드를 불러오지 못했어요</h1>
@@ -115,9 +123,10 @@ export function MyCard() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-[480px] bg-bg pb-28">
-      <section className="bg-t1 px-5 pt-[max(24px,env(safe-area-inset-top))] pb-6">
+      <section className="bg-t1 px-5 pt-[max(8px,env(safe-area-inset-top))] pb-6 text-white">
+        <BackLink href="/profile" up={made} />
         <h1 className="sr-only">내 카드</h1>
-        <div className="mx-auto max-w-[330px]">
+        <div className="mx-auto mt-2 max-w-[330px]">
           <FlipCard card={card} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
         </div>
         <div className="mt-5 grid grid-cols-[104px_1fr] gap-2.5">

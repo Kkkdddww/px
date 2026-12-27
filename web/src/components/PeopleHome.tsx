@@ -30,7 +30,7 @@ export function PeopleHome() {
       });
   }, []);
   return (
-    <TabPage active="me" title="농구인 지도">
+    <TabPage active="me" title="농구인 지도" back="/profile">
       {data === null ? <Loading /> : data === "failed" ? <Failed /> : <Body {...data} />}
     </TabPage>
   );
