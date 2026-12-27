@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { levelText, POSITION_LABEL, radarPoint, regionText, STATS, type Card, type Stats } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
+import { deleteAccount, logout, moveRecords } from "@/lib/login";
 import { bySeason, loadProfile, placeText, playStyle, PRAISE_TEXT, SKILL_PRAISES, seasonOf, shortDay, sumUp, timesText, whenText, type PastMatch, type Profile } from "@/lib/match";
 import smile from "../../public/brand/smile.jpg";
-import { Arrow, cta, ctaGray, Failed, ListRow, Loading, Notice, PhotoTop, Row, StepPage, sub, TabPage } from "./MatchUi";
+import { Arrow, cta, ctaGray, Failed, ListRow, Loading, Notice, PhotoTop, Row, StepPage, sub, TabPage, useToast } from "./MatchUi";
+import { LoginLine, useLogin } from "./Login";
 import { Radar } from "./PlayerCard";
+import { Sheet } from "./Sheet";
 
 const MY_STATUS = { waiting: "입금 전", sent: "입금 확인 중", paid: "신청했어요" } as const;
 
@@ -20,7 +24,9 @@ interface Mine {
 function useMine() {
   const [state, setState] = useState<Mine | "failed" | null>(null);
   useEffect(() => {
-    Promise.all([loadProfile(), loadMyCard()])
+    moveRecords() // 로그인할 때 못 옮긴 기록이 있으면 다시 옮긴다
+      .catch((e: unknown) => console.error("기록 옮기기 실패:", e))
+      .then(() => Promise.all([loadProfile(), loadMyCard()]))
       .then(([profile, card]) => setState({ profile, card, now: Date.now() }))
       .catch((e: unknown) => {
         console.error("시즌 불러오기 실패:", e);
@@ -160,6 +166,7 @@ function Season({ profile, card, now }: Mine) {
           </Link>
         </div>
       )}
+      <LoginLine next="/profile">{past.length || profile?.upcoming.length || card ? "로그인하면 휴대폰을 바꿔도 시즌이 남아요" : "다른 휴대폰에서 뛴 적이 있나요?"}</LoginLine>
     </>
   );
 }
@@ -260,8 +267,67 @@ export function InfoPage() {
         <Go href="/faq">자주 묻는 질문</Go>
         <Go href="/refund">환불 규칙</Go>
       </ul>
-      <p className={`mt-6 ${sub}`}>아직 로그인이 없어서 기록은 이 브라우저에서만 보여요</p>
+      <Account />
     </StepPage>
+  );
+}
+
+function Account() {
+  const router = useRouter();
+  const login = useLogin();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { toast, say } = useToast();
+  if (!login) return null;
+  if (!login.on)
+    return login.ready ? <LoginLine next="/profile/info">지금 기록은 이 브라우저에서만 보여요</LoginLine> : <p className={`mt-6 ${sub}`}>기록은 이 브라우저에서만 보여요</p>;
+
+  const run = async (work: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await work();
+      router.replace("/profile");
+    } catch (e) {
+      console.error("계정 처리 실패:", e);
+      const code = e instanceof Error ? e.message : "";
+      say(
+        code === "has_match"
+          ? "신청한 매치나 돌려받을 돈이 있어요. 끝난 뒤에 탈퇴할 수 있어요."
+          : code === "admin_account"
+            ? "운영자 계정은 여기서 탈퇴할 수 없어요"
+            : "처리하지 못했어요. 다시 시도해 주세요.",
+      );
+      setBusy(false);
+      setAsking(false);
+    }
+  };
+  return (
+    <div className="mt-6">
+      <p className={sub}>{login.name ? `카카오 ${login.name}님으로 로그인했어요` : "카카오로 로그인했어요"}</p>
+      <div className="flex gap-5 text-[15px] font-semibold text-t2">
+        <button type="button" disabled={busy} onClick={() => run(logout)} className="h-11">
+          로그아웃
+        </button>
+        <button type="button" disabled={busy} onClick={() => setAsking(true)} className="h-11">
+          탈퇴하기
+        </button>
+      </div>
+      {asking && (
+        <Sheet label="탈퇴하기" onClose={() => setAsking(false)}>
+          <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">탈퇴할까요?</h2>
+          <p className="mt-2 text-[16px] font-medium text-t2">농구 카드가 지워지고 내 시즌을 다시 볼 수 없어요. 되돌릴 수 없어요.</p>
+          <div className="mt-6 grid grid-cols-2 gap-2.5">
+            <button type="button" onClick={() => setAsking(false)} className={ctaGray}>
+              그대로 둘게요
+            </button>
+            <button type="button" disabled={busy} onClick={() => run(deleteAccount)} className="h-14 rounded-2xl bg-[#D04545] text-[17px] font-bold text-white disabled:opacity-50">
+              탈퇴할게요
+            </button>
+          </div>
+        </Sheet>
+      )}
+      {toast}
+    </div>
   );
 }
 

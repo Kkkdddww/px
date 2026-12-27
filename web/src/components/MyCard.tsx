@@ -8,6 +8,7 @@ import { preloadKakao, shareCard } from "@/lib/kakaoShare";
 import { Entrance } from "./Entrance";
 import { FlipCard } from "./FlipCard";
 import { KakaoButton } from "./KakaoButton";
+import { useLogin } from "./Login";
 import { StorySheet } from "./StorySheet";
 import { Sheet } from "./Sheet";
 import { TabBar } from "./TabBar";
@@ -15,6 +16,7 @@ import { Toggle } from "./Toggle";
 
 export function MyCard() {
   const [card, setCard] = useState<Card | null | undefined>(undefined);
+  const login = useLogin();
   const [failed, setFailed] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [entering, setEntering] = useState(false);
@@ -159,7 +161,7 @@ export function MyCard() {
         </div>
         <p className="px-1 text-[13px] leading-relaxed font-medium text-[#6B7684]">
           {isSampleMode() ? "연습 모드라서 이 브라우저에만 저장돼요. " : ""}
-          로그인이 없어서, 카드는 만든 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우기 전에 확인해 주세요.{" "}
+          {login?.on ? "카카오 계정에 저장돼 있어요. " : "카드는 만든 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우기 전에 확인해 주세요. "}
           <Link href="/privacy" className="underline underline-offset-2">
             개인정보 처리방침
           </Link>

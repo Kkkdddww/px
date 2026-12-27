@@ -47,7 +47,7 @@ export function MatchAfter({ id }: { id: string }) {
       not_attended: ["뛴 기록을 찾지 못했어요", "문자로 받은 링크로 들어와 주세요"],
       link_not_found: ["쓸 수 없는 링크예요", "문자로 받은 링크가 맞는지 확인해 주세요"],
       other_person: ["다른 사람의 링크예요", "이 브라우저에는 이미 내 기록이 있어요"],
-      login_required: ["로그인이 필요해요", "이 기록은 다른 계정에 있어요"],
+      login_required: ["로그인이 필요해요", "이 기록은 카카오 계정에 있어요"],
       invalid_id: ["쓸 수 없는 링크예요", ""],
     };
     const known = text[data] ?? (data.includes("uuid") ? text.link_not_found : null);
@@ -55,6 +55,11 @@ export function MatchAfter({ id }: { id: string }) {
       <StepPage back="/">
         {known ? (
           <Notice title={known[0]} text={known[1]}>
+            {known === text.login_required && (
+              <Link href={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} className={cta}>
+                로그인
+              </Link>
+            )}
             <Link href="/" className={ctaGray}>
               매치 보기
             </Link>

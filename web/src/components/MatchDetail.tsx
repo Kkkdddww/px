@@ -11,6 +11,7 @@ import { LEVEL_INFO, LEVELS, levelText } from "@/lib/card";
 import { Icon, type IconName } from "./Icon";
 import { KakaoButton } from "./KakaoButton";
 import { BackLink, cta, ctaGray, Failed, Loading, Notice, Row, Rows, StepPage, sub, useToast, VenuePhoto } from "./MatchUi";
+import { LoginLine } from "./Login";
 import { Sheet } from "./Sheet";
 
 const h1 = "text-[28px] leading-tight font-extrabold tracking-[-0.9px]";
@@ -151,6 +152,7 @@ export function MatchDetail({ id }: { id: string }) {
           </Rows>
         </div>
         <p className={`mt-4 ${sub}`}>매치가 열리지 않으면 전액 돌려드려요</p>
+        <LoginLine next={`/match/${id}`} className="mt-2">로그인하면 다른 휴대폰에서도 볼 수 있어요</LoginLine>
         <Cancel onClick={() => setAsking(true)} />
         {cancelSheet}
         {toast}
