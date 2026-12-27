@@ -283,7 +283,6 @@ function Menu({ card, played, coupons }: { card: Card | null; played: boolean; c
       {card ? <Go href="/me">내 농구 카드</Go> : played && <Go href="/card/new">농구 카드 만들기</Go>}
       <Go href="/level">레벨 안내</Go>
       <Go href="/map">우리 동네 농구인</Go>
-      <Go href="/news">공지사항</Go>
       <Go href="/faq">자주 묻는 질문</Go>
       <Go href="/refund">환불 규칙</Go>
     </ul>

@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { areasText, COUPON, COUPON_RULE, loadEarly, PHASE_TEXT, phaseOf, SCHEDULE, timesText, type EarlyHome } from "@/lib/early";
 import type { Card } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
-import { loadNews, type News } from "@/lib/news";
 import { preloadKakao } from "@/lib/kakaoShare";
 import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
 import gym from "../../public/brand/gym.jpg";
@@ -14,7 +13,7 @@ import play from "../../public/brand/play.jpg";
 import season from "../../public/brand/season.jpg";
 import { CouponLink } from "./Coupon";
 import { InviteButton, shareSeason } from "./EarlyForm";
-import { Arrow, cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
+import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
 import { useLogin } from "./Login";
 import { SiteFooter } from "./SiteFooter";
 
@@ -22,7 +21,7 @@ type Item = Match & { joined: boolean };
 
 /** 첫 화면: 가장 가까운 한 자리, 그 아래 2주 달력과 매치. 매치가 적으면 뛰는 방법을 이어서 보여 준다. */
 export function MatchList() {
-  const [state, setState] = useState<{ list: Item[]; early: EarlyHome; card: Card | null; news: News | null; now: number } | "failed" | null>(null);
+  const [state, setState] = useState<{ list: Item[]; early: EarlyHome; card: Card | null; now: number } | "failed" | null>(null);
 
   const login = useLogin();
 
@@ -36,15 +35,8 @@ export function MatchList() {
       console.error("농구 카드 불러오기 실패:", e);
       return null;
     });
-    const news = loadNews().then(
-      (all) => all.find((n) => n.top) ?? null,
-      (e: unknown) => {
-        console.error("공지사항 불러오기 실패:", e);
-        return null;
-      },
-    );
-    Promise.all([loadMatches(), early, card, news])
-      .then(([list, early, card, news]) => setState({ list, early, card, news, now: Date.now() }))
+    Promise.all([loadMatches(), early, card])
+      .then(([list, early, card]) => setState({ list, early, card, now: Date.now() }))
       .catch((e: unknown) => {
         console.error("매치 불러오기 실패:", e);
         setState("failed");
@@ -67,19 +59,12 @@ export function MatchList() {
   );
 }
 
-function Body({ list, early, card, news, now }: { list: Item[]; early: EarlyHome; card: Card | null; news: News | null; now: number }) {
+function Body({ list, early, card, now }: { list: Item[]; early: EarlyHome; card: Card | null; now: number }) {
   const top = topMatch(list);
   // 첫 매치를 올린 뒤에는 매치가 없는 날에도 사전등록으로 돌아가지 않는다.
   const opened = list.length > 0 || !!early.opened;
   return (
     <>
-      {news && (
-        <Link href="/news" className="flex min-h-11 items-center gap-2 text-[15px] font-semibold">
-          <span className="shrink-0 font-bold text-[#B4531D]">공지</span>
-          <span className="min-w-0 flex-1 truncate">{news.title}</span>
-          <Arrow />
-        </Link>
-      )}
       {!opened ? (
         <Season early={early} card={card} now={now} />
       ) : top ? (
