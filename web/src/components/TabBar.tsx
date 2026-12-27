@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export type Tab = "match" | "me";
 
-/** 팀 탭은 기능을 만들 때 넣는다. 코트 지도와 농구인 지도는 MY에서 들어간다. */
+/** 팀 탭은 기능을 만들 때 넣는다. 농구인 지도는 MY에서 들어간다. 야외 코트 지도는 메뉴에 넣지 않는다. */
 export const TABS: { key: Tab; href: string; label: string; icon: React.ReactNode }[] = [
   {
     key: "match",

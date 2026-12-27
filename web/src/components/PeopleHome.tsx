@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { POSITIONS, REGION_DETAIL_MIN, type Card } from "@/lib/card";
 import { isSampleMode, loadMyCard, loadPeople, loadRegionCards, type RegionCount } from "@/lib/cards";
 import { ALL_REGIONS, regionKey, SIDO, SIDO_CENTER } from "@/lib/regions";
-import { Logo, MapToggle } from "./MapToggle";
+import { Logo } from "./MapToggle";
 import { PeopleMap, type Spot } from "./PeopleMap";
 import { MiniCard } from "./PlayerCard";
 import { Sheet } from "./Sheet";
@@ -82,8 +82,6 @@ export function PeopleHome() {
       )}
       <header className="pointer-events-none absolute inset-x-4 top-[max(12px,env(safe-area-inset-top))] z-20 flex items-center justify-between [&>*]:pointer-events-auto">
         <Logo />
-        <MapToggle active="people" />
-        <span className="w-[52px]" />
       </header>
       {isSampleMode() && (
         <p className="absolute inset-x-4 top-[calc(max(12px,env(safe-area-inset-top))+56px)] z-20 rounded-xl bg-white/90 px-3 py-2 text-xs font-semibold text-t2">
