@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine, DocPage } from "@/components/DocPage";
+import { COUPON, COUPON_RULE } from "@/lib/early";
 
 export const metadata: Metadata = { title: "자주 묻는 질문 · 탭인", description: "혼자 가도 되는지, 참가비는 어떻게 내는지, 취소하면 어떻게 되는지 모았어요." };
 
@@ -24,6 +25,7 @@ const FAQ: [string, [string, React.ReactNode][]][] = [
       ["참가비는 왜 있나요?", "체육관을 빌리는 데 써요. 금액은 매치마다 적혀 있어요."],
       ["어떻게 내나요?", "신청하면 보낼 계좌가 나와요. 그날 밤 12시까지 보내 주세요. 밤 9시가 넘어서 신청했다면 다음 날 낮 12시까지예요."],
       ["돈을 보냈는데 아직 확인 중이래요", "운영자가 직접 확인해요. ‘보냈어요’를 눌렀다면 확인할 때까지 자리가 남아 있어요."],
+      ["친구 초대 쿠폰은 어떻게 받나요?", `사전등록하고 ‘친구 부르기’로 링크를 보내 주세요. 친구가 그 링크로 처음 등록하면 ${COUPON.amount} 쿠폰이 한 장 생겨요. ${COUPON_RULE} 쓸 수 있어요. 신청할 때 저절로 빠지고, 취소하면 다시 쓸 수 있어요. 돈으로 바꿔 드리지는 않고, 가짜 번호로 받은 쿠폰은 거둘 수 있어요.`],
       ["사람이 안 모이면요?", "매치마다 열리는 인원이 적혀 있어요. 그만큼 안 모여서 매치가 안 열리면 전액 돌려드려요."],
       [
         "취소하면 돌려받을 수 있나요?",

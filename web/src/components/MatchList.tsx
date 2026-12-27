@@ -3,11 +3,13 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { areasText, loadEarly, seasonText, timesText, type EarlyHome } from "@/lib/early";
+import { areasText, COUPON, COUPON_RULE, loadEarly, seasonText, timesText, type EarlyHome } from "@/lib/early";
 import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
+import gym from "../../public/brand/gym.jpg";
 import play from "../../public/brand/play.jpg";
-import smile from "../../public/brand/smile.jpg";
+import season from "../../public/brand/season.jpg";
 import { shareSeason } from "./EarlyForm";
+import { KakaoButton } from "./KakaoButton";
 import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
 import { useLogin } from "./Login";
 import { SiteFooter } from "./SiteFooter";
@@ -66,7 +68,7 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
         />
       ) : (
         <Hero
-          image={smile}
+          image={gym}
           title={
             <>
               한 자리로 시작해,
@@ -83,32 +85,40 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
           <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">{early.mine ? "바꾸기" : "열리면 알림 받기"}</span>
         </Link>
       )}
+      {list.length > 0 && early.mine && early.event && (early.friends ?? 0) < COUPON.max && <InviteLine code={early.code} />}
       {list.length < 3 && <HowTo />}
     </>
   );
 }
 
 /** 열린 매치가 없을 때: 시즌 1을 알리고 사전등록을 받는다. */
-function Season({ early: { mine, count }, now }: { early: EarlyHome; now: number }) {
+function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 }, now }: { early: EarlyHome; now: number }) {
   const { toast, say } = useToast();
   return (
     <section aria-label="시즌 1 사전등록">
-      <Hero tall image={smile} title="탭인 시즌 1 오픈" text={seasonText(now)} />
+      <Hero tall image={season} title="탭인 시즌 1 오픈" text={seasonText(now)} />
       {mine ? (
         <div className="mt-4">
-          <h2 className="text-[19px] font-bold tracking-[-0.4px]">사전등록했어요</h2>
-          <p className={`mt-0.5 ${sub}`}>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[19px] font-bold tracking-[-0.4px]">사전등록했어요</h2>
+            <Link href="/season" className="flex h-11 items-center text-[16px] font-semibold text-[#6B7684]">
+              바꾸기
+            </Link>
+          </div>
+          <p className={sub}>
             {timesText(mine.times)}
             <br />
             {areasText(mine.areas)}
           </p>
-          <div className="mt-1 flex gap-5 text-[16px] font-bold">
-            <button type="button" onClick={() => shareSeason(say)} className="h-11 text-[#B4531D]">
-              친구 부르기
-            </button>
-            <Link href="/season" className="flex h-11 items-center text-t2">
-              바꾸기
-            </Link>
+          {event && (
+            <p className="mt-6 text-[17px] font-bold">
+              {friends < COUPON.max ? `친구가 등록하면 ${COUPON.amount} 쿠폰을 드려요` : `쿠폰 ${COUPON.max}장을 모두 받았어요`}
+              <span className={`mt-0.5 block ${sub}`}>{COUPON_RULE}</span>
+            </p>
+          )}
+          {coupons > 0 && <p className="mt-2 text-[16px] font-bold text-[#B4531D]">지금 쿠폰 {coupons}장이 있어요</p>}
+          <div className="mt-4">
+            <KakaoButton onClick={() => shareSeason(say, code)}>친구 부르기</KakaoButton>
           </div>
         </div>
       ) : (
@@ -121,12 +131,26 @@ function Season({ early: { mine, count }, now }: { early: EarlyHome; now: number
           <Link href="/season" className={`mt-4 ${cta}`}>
             사전등록하기
           </Link>
+          {event && <p className={`mt-3 text-center ${sub}`}>등록하고 친구를 부르면 {COUPON.amount} 쿠폰도 드려요</p>}
         </>
       )}
       {count && <p className={`mt-3 ${mine ? "" : "text-center"} ${sub}`}>지금 {count}명이 기다리고 있어요</p>}
       <h2 className="mt-9 text-[17px] font-bold">매치 일정</h2>
       {toast}
     </section>
+  );
+}
+
+function InviteLine({ code }: { code?: string | null }) {
+  const { toast, say } = useToast();
+  return (
+    <>
+      <button type="button" onClick={() => shareSeason(say, code)} className="flex min-h-11 w-full items-center justify-between gap-4 text-left">
+        <span className={sub}>친구가 등록하면 {COUPON.amount} 쿠폰을 드려요</span>
+        <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">부르기</span>
+      </button>
+      {toast}
+    </>
   );
 }
 

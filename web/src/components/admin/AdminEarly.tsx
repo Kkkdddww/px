@@ -35,7 +35,14 @@ export function AdminEarly() {
       ) : rows === "failed" ? (
         <Failed />
       ) : rows.length ? (
-        <Body rows={rows} drop={(id) => setRows(rows.filter((r) => r.id !== id))} />
+        <Body
+          rows={rows}
+          drop={(id) => {
+            setRows(rows.filter((r) => r.id !== id));
+            // 쿠폰을 거두면 부른 사람의 친구 수도 바뀐다.
+            loadEarlyRows().then(setRows).catch((e: unknown) => console.error("사전등록 다시 불러오기 실패:", e));
+          }}
+        />
       ) : (
         <Notice title="아직 등록한 사람이 없어요" text="첫 화면이나 사전등록 링크를 친구에게 보내 보세요" />
       )}
@@ -54,9 +61,9 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
       localStorage.setItem(SENT_KEY, JSON.stringify(ids));
     } catch {}
   };
-  const remove = async (id: string) => {
+  const remove = async (id: string, fake = false) => {
     try {
-      await dropEarly(id);
+      await dropEarly(id, fake);
       drop(id);
     } catch (e) {
       console.error("사전등록 빼기 실패:", e);
@@ -113,7 +120,24 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
                 <br />
                 {areasText(r.areas)}
                 {r.level && `, ${levelText(r.level)}`}
+                {!!r.friends && (
+                  <>
+                    <br />
+                    친구 {r.friends}명을 불렀어요
+                  </>
+                )}
+                {r.by && (
+                  <>
+                    <br />
+                    {phoneText(r.by)} 초대로 왔어요
+                  </>
+                )}
               </p>
+              {asking === r.id && r.by && (
+                <button type="button" onClick={() => remove(r.id, true)} className="h-11 text-[16px] font-semibold text-[#D04545]">
+                  가짜 번호예요. 쿠폰도 거둘게요
+                </button>
+              )}
             </li>
           ))}
         </ul>

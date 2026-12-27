@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AREAS, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type TimeKey } from "@/lib/early";
+import { AREAS, COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type EarlyHome, type TimeKey } from "@/lib/early";
 import { shareToKakao } from "@/lib/kakaoShare";
 import { errorText, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
@@ -15,11 +15,11 @@ import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
 const h1 = "mt-1 text-[26px] leading-[1.32] font-bold tracking-[-1px]";
 const flip = <K,>(list: K[], key: K) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
-export async function shareSeason(say: (text: string) => void) {
+export async function shareSeason(say: (text: string) => void, code?: string | null) {
   const result = await shareToKakao({
     message: "탭인 시즌 1, 같이 농구할래요?",
     description: "원하는 시간과 동네를 고르면 매치가 열릴 때 알려 줘요",
-    url: `${location.origin}/season`,
+    url: inviteUrl(location.origin, code),
     imageUrl: `${location.origin}/brand/og.jpg`,
     button: "사전등록하기",
   });
@@ -38,9 +38,11 @@ export function EarlyForm() {
   const [adult, setAdult] = useState(false);
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [home, setHome] = useState<EarlyHome | null>(null);
   const { toast, say } = useToast();
 
   useEffect(() => {
+    keepInvite(location.search);
     loadEarly()
       .then(({ mine }) => {
         setHad(!!mine);
@@ -70,6 +72,8 @@ export function EarlyForm() {
     setBusy(true);
     try {
       await saveEarly({ phone: phoneDigits(phone), times, areas });
+      // 초대 코드는 등록해야 생긴다. 못 불러와도 등록은 끝났다.
+      setHome(await loadEarly().catch(() => null));
       go(3);
     } catch (e) {
       console.error("사전등록 실패:", e);
@@ -92,7 +96,7 @@ export function EarlyForm() {
   if (step === 3)
     return (
       <main className="relative flex min-h-dvh flex-col justify-end bg-black text-white">
-        <Image src={hands} alt="" fill preload placeholder="blur" sizes="100vw" className="object-cover object-[10%_50%]" />
+        <Image src={hands} alt="" fill preload placeholder="blur" sizes="100vw" className="object-cover object-[30%_50%]" />
         <span className="absolute inset-0 bg-linear-to-b from-black/10 from-30% to-black/85" />
         <div className="relative mx-auto w-full max-w-[560px] px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
           <h1 className="text-[30px] leading-[1.28] font-bold tracking-[-1px]">
@@ -101,8 +105,14 @@ export function EarlyForm() {
             시즌 1에서 만나요
           </h1>
           <p className="mt-2 text-[16px] font-semibold">매치가 열리면 {phoneText(phone)}로 알려 드려요</p>
-          <div className="mt-7 grid gap-1.5">
-            <KakaoButton onClick={() => shareSeason(say)}>같이 뛸 친구 부르기</KakaoButton>
+          {home?.event && (
+            <p className="mt-6 text-[16px] font-semibold">
+              친구가 등록하면 {COUPON.amount} 쿠폰을 드려요
+              <span className="mt-0.5 block text-[14px] font-medium text-white/80">{COUPON_RULE}</span>
+            </p>
+          )}
+          <div className={`${home?.event ? "mt-4" : "mt-7"} grid gap-1.5`}>
+            <KakaoButton onClick={() => shareSeason(say, home?.code)}>같이 뛸 친구 부르기</KakaoButton>
             <button type="button" onClick={() => router.replace("/")} className="h-12 text-[16px] font-semibold">
               처음 화면으로
             </button>

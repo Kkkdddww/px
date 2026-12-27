@@ -171,7 +171,7 @@ export function AdminMatch({ id }: { id: string }) {
             <a href={`tel:${person.phone}`} className={ctaGray}>
               전화하기
             </a>
-            <a href={smsLink(person.phone, person.status === "waiting" || person.status === "expired" ? payText(m, origin) : m.status === "done" ? resultText(m, person, origin) : "")} className={ctaGray}>
+            <a href={smsLink(person.phone, person.status === "waiting" || person.status === "expired" ? payText(m, origin, person.discount) : m.status === "done" ? resultText(m, person, origin) : "")} className={ctaGray}>
               문자 보내기
             </a>
           </div>
@@ -212,10 +212,11 @@ export function AdminMatch({ id }: { id: string }) {
   );
 
   function hint(s: Signup): string {
-    if (s.status === "sent") return "보냈어요를 눌렀어요";
-    if (s.status === "waiting") return s.hold_until ? `${holdText(s.hold_until, now)} 기다려요` : "";
+    const pay = s.discount ? `쿠폰 빼고 ${feeText(m!.fee - s.discount)} · ` : "";
+    if (s.status === "sent") return `${pay}보냈어요를 눌렀어요`;
+    if (s.status === "waiting") return s.hold_until ? `${pay}${holdText(s.hold_until, now)} 기다려요` : "";
     if (s.status === "expired") return "입금 기한이 지나서 자리가 풀렸어요";
-    if (s.status === "refund") return `${feeText(m.fee)} · ${s.late ? "환불 기한이 지나서 취소했어요" : "전액 환불"}`;
+    if (s.status === "refund") return `${feeText(m.fee - (s.discount ?? 0))} · ${s.late ? "환불 기한이 지나서 취소했어요" : "전액 환불"}`;
     return "";
   }
 }

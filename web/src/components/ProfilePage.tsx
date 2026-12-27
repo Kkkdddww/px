@@ -7,7 +7,7 @@ import { levelText, POSITION_LABEL, radarPoint, regionText, STATS, type Card, ty
 import { loadMyCard } from "@/lib/cards";
 import { deleteAccount, logout, moveRecords } from "@/lib/login";
 import { bySeason, INTRO_POSITIONS, loadProfile, placeText, playStyle, PRAISE_TEXT, SKILL_PRAISES, seasonOf, shortDay, sumUp, timesText, whenText, type PastMatch, type Profile } from "@/lib/match";
-import smile from "../../public/brand/smile.jpg";
+import gym from "../../public/brand/gym.jpg";
 import { Arrow, cta, ctaGray, Failed, ListRow, Loading, Notice, PhotoTop, Row, StepPage, sub, TabPage, useToast } from "./MatchUi";
 import { LevelBadge } from "./LevelBadge";
 import { LoginLine, useLogin } from "./Login";
@@ -80,7 +80,7 @@ function Season({ profile, card, now }: Mine) {
   return (
     <>
       <PhotoTop
-        image={smile}
+        image={gym}
         eyebrow={who || undefined}
         title={
           <>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { applyMatch, clock, errorText, loadMatch, phoneDigits, phoneText, placeText, shortDay, type MyMatch } from "@/lib/match";
+import { applyMatch, clock, errorText, feeText, loadMatch, phoneDigits, phoneText, placeText, shortDay, type MyMatch } from "@/lib/match";
 import { cta, Failed, field, Loading, StepPage, sub, useToast } from "./MatchUi";
 
 export function MatchApply({ id }: { id: string }) {
@@ -81,6 +81,11 @@ export function MatchApply({ id }: { id: string }) {
           <input value={phoneText(phone)} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="010-0000-0000" className={field} />
         </label>
         <p className={`mt-2.5 ${sub}`}>매치와 환불을 알릴 때만 써요</p>
+        {!!match.coupon && (
+          <p className="mt-6 text-[16px] font-bold text-[#B4531D]">
+            쿠폰 {feeText(match.coupon)}을 써서 {match.fee > match.coupon ? `${feeText(match.fee - match.coupon)}만 보내면 돼요` : "참가비가 없어요"}
+          </p>
+        )}
         {match.fee > 0 && <p className={`mt-6 ${sub}`}>매치 2일 전까지 취소하면 전액 돌려드려요. 그 뒤에는 환불이 어려울 수 있어요.</p>}
       </StepPage>
       {toast}

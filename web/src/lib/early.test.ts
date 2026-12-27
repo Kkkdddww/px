@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { AREAS, areasText, countBy, seasonText, TIMES, timesText } from "./early";
+import { inviteUrl, AREAS, areasText, countBy, seasonText, TIMES, timesText } from "./early";
 import { REGIONS } from "./regions";
 
 it("서울 25개 구가 한 번씩 들어 있다", () => {
@@ -18,4 +18,9 @@ it("많이 고른 것부터 센다", () => {
 it("첫 매치 때가 지나면 1월이라고 하지 않는다", () => {
   expect(seasonText(Date.parse("2027-01-20T12:00:00+09:00"))).toContain("1월 중순");
   expect(seasonText(Date.parse("2027-01-21T12:00:00+09:00"))).not.toContain("1월");
+});
+
+it("초대 링크에는 코드가 있을 때만 붙는다", () => {
+  expect(inviteUrl("https://gotapin.kr", "0123456789")).toBe("https://gotapin.kr/season?i=0123456789");
+  expect(inviteUrl("https://gotapin.kr", null)).toBe("https://gotapin.kr/season");
 });

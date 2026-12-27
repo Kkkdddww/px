@@ -19,12 +19,43 @@ export interface Early {
   times: TimeKey[];
   areas: AreaKey[];
 }
-export type EarlyRow = Early & { id: string; created_at: string; level: LevelStep | null };
+/** friends: 부른 친구 수, by: 부른 사람의 번호 */
+export type EarlyRow = Early & { id: string; created_at: string; level: LevelStep | null; friends?: number; by?: string | null };
 export interface EarlyHome {
   /** 20명이 되기 전에는 null */
   count: number | null;
   mine: Early | null;
+  /** 친구 초대 이벤트가 열려 있는지 */
+  event?: boolean;
+  /** 내 초대 링크에 붙는 코드 */
+  code?: string | null;
+  /** 친구를 불러서 받은 쿠폰 수 (쓴 것까지) */
+  friends?: number;
+  /** 지금 쓸 수 있는 쿠폰 수 */
+  coupons?: number;
 }
+
+/** 금액과 장수, 기한은 20270110000000_early.sql과 같아야 한다. */
+export const COUPON = { amount: "2,000원", max: 5, until: "3월 31일" } as const;
+export const COUPON_RULE = `최대 ${COUPON.max}장, 매치마다 한 장씩, ${COUPON.until}까지`;
+
+const INVITE_KEY = "tapin.invite";
+/** 친구 링크(/season?i=)로 들어왔으면 등록할 때까지 기억한다. */
+export function keepInvite(search: string) {
+  const code = new URLSearchParams(search).get("i");
+  if (!code || !/^[0-9a-f]{10}$/.test(code)) return;
+  try {
+    localStorage.setItem(INVITE_KEY, code);
+  } catch {}
+}
+function takeInvite(): string | null {
+  try {
+    return localStorage.getItem(INVITE_KEY);
+  } catch {
+    return null;
+  }
+}
+export const inviteUrl = (origin: string, code?: string | null) => `${origin}/season${code ? `?i=${code}` : ""}`;
 
 /** 첫 매치를 열기로 한 때가 지나면 날짜를 말하지 않는다. */
 export const seasonText = (now: number) =>
@@ -51,6 +82,10 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
 export const loadEarly = (): Promise<EarlyHome> => (getSupabase() ? rpc("early_home") : Promise.resolve({ count: null, mine: null }));
 export async function saveEarly(e: Early): Promise<void> {
   await ensureAnonymousSession();
-  await rpc<null>("save_early", { p_phone: e.phone, p_times: e.times, p_areas: e.areas });
+  const code = takeInvite();
+  await rpc<null>("save_early", { p_phone: e.phone, p_times: e.times, p_areas: e.areas, ...(code && { p_code: code }) });
+  try {
+    localStorage.removeItem(INVITE_KEY);
+  } catch {}
 }
 export const leaveEarly = () => rpc<null>("leave_early");
