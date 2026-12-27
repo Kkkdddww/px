@@ -15,7 +15,7 @@ import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
 const h1 = "text-[26px] leading-[1.32] font-bold tracking-[-1px]";
 const cut = (s: string) => [...s.trim()].slice(0, NAME_MAX).join("").trim();
 
-/** 처음 로그인한 사람에게 이름, 포지션, 수준을 하나씩 묻는다. 내 정보에서 바꿀 때도 쓴다. */
+/** 처음 로그인한 사람에게 이름, 포지션, 수준을 하나씩 묻는다. MY에서 바꿀 때(?edit=1)도 쓴다. */
 export function Intro() {
   const router = useRouter();
   const [next, setNext] = useState<string | null>(null);
@@ -25,10 +25,11 @@ export function Intro() {
   const [level, setLevel] = useState<LevelStep | null>(null);
   const [busy, setBusy] = useState(false);
   const { toast, say } = useToast();
-  const editing = next === "/profile/info";
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    const to = safeNext(new URLSearchParams(location.search).get("next"));
+    const query = new URLSearchParams(location.search);
+    const to = safeNext(query.get("next"));
     const load = async () => {
       const login = await loadLogin();
       if (!login.on) return router.replace(`/login?next=${encodeURIComponent(to)}`);
@@ -42,6 +43,7 @@ export function Intro() {
         const { level, division } = old.intro;
         setLevel(level && division ? (LEVEL_STEPS[levelIndex({ level, division })] ?? null) : null);
       }
+      setEditing(query.has("edit"));
       setNext(to);
     };
     load().catch((e: unknown) => {
@@ -112,7 +114,7 @@ export function Intro() {
       }}
     >
       <StepPage
-        back={step ? () => go(step - 1) : editing ? "/profile/info" : next}
+        back={step ? () => go(step - 1) : next}
         foot={foot}
         action={
           !editing && (

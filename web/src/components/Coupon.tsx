@@ -55,7 +55,7 @@ export function CouponPage() {
   }, []);
   const free = Array.isArray(list) ? list.filter((c) => c.state === "free").length : 0;
   return (
-    <StepPage back="/profile/info">
+    <StepPage back="/profile">
       <h1 className="text-[26px] leading-tight font-bold tracking-[-1px]">내 쿠폰{free > 0 && ` ${free}장`}</h1>
       {list === null ? (
         <Loading />

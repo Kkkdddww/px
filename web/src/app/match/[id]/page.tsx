@@ -6,11 +6,11 @@ import { clock, feeText, loadMatch, longDay, placeText } from "@/lib/match";
 /** 매치 주소 /match/{id}. 카톡 미리보기에 날짜와 장소가 나온다. */
 export async function generateMetadata({ params }: PageProps<"/match/[id]">): Promise<Metadata> {
   const m = await loadMatch((await params).id).catch(() => null);
-  if (!m) return { title: "농구 매치 · 탭인" };
+  if (!m) return { title: "농구 매치 | 탭인" };
   const title = `${longDay(m.starts_at)} ${clock(m.starts_at)} 농구 매치`;
   const description = `${placeText(m)} · ${feeText(m.fee)}`;
   return {
-    title: `${title} · 탭인`,
+    title: `${title} | 탭인`,
     description,
     openGraph: { title, description, url: `/match/${m.id}`, siteName: "탭인", type: "website", images: [{ url: "/brand/og.jpg", width: 1200, height: 630 }] },
   };

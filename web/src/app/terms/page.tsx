@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MIN_AGE } from "@/lib/match";
 import { ContactLine, DocPage, Part } from "@/components/DocPage";
 
-export const metadata: Metadata = { title: "이용약관 · 탭인" };
+export const metadata: Metadata = { alternates: { canonical: "/terms" }, title: "이용약관 | 탭인" };
 
 const link = "font-bold text-t1 underline underline-offset-2";
 

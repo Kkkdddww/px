@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ContactLine, DocPage, Part } from "@/components/DocPage";
 import { Row, Rows } from "@/components/MatchUi";
 
-export const metadata: Metadata = { title: "환불 규칙 · 탭인", description: "매치 2일 전까지 취소하면 참가비를 전액 돌려드려요." };
+export const metadata: Metadata = { alternates: { canonical: "/refund" }, title: "환불 규칙 | 탭인", description: "매치 2일 전까지 취소하면 참가비를 전액 돌려드려요." };
 
 export default function Page() {
   return (

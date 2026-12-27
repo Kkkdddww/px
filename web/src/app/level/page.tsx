@@ -3,7 +3,7 @@ import { DocPage, Part } from "@/components/DocPage";
 import { LevelBadge } from "@/components/LevelBadge";
 import { LEVEL_STEPS, LEVELS, levelText } from "@/lib/card";
 
-export const metadata: Metadata = { title: "레벨 안내 · 탭인" };
+export const metadata: Metadata = { alternates: { canonical: "/level" }, title: "레벨 안내 | 탭인" };
 
 export default function Page() {
   return (

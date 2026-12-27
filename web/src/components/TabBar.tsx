@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export type Tab = "match" | "me";
 
-/** 팀 탭은 기능을 만들 때 넣는다. 코트 지도와 농구인 지도는 내 정보에서 들어간다. */
+/** 팀 탭은 기능을 만들 때 넣는다. 코트 지도와 농구인 지도는 MY에서 들어간다. */
 export const TABS: { key: Tab; href: string; label: string; icon: React.ReactNode }[] = [
   {
     key: "match",
@@ -15,7 +15,7 @@ export const TABS: { key: Tab; href: string; label: string; icon: React.ReactNod
       </>
     ),
   },
-  { key: "me", href: "/profile", label: "시즌", icon: <path d="M5 20V5.500A2.500 2.500 0 0 1 7.500 3H19v14H7.500A2.500 2.500 0 0 0 5 19.500 2 2 0 0 0 7 21h12" /> },
+  { key: "me", href: "/profile", label: "MY", icon: <path d="M12 12.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9ZM4 21c.6-3.700 3.900-5.500 8-5.500s7.400 1.800 8 5.500" /> },
 ];
 
 export function TabBar({ active }: { active: Tab }) {
