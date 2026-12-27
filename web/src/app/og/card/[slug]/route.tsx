@@ -11,6 +11,7 @@ import {
 } from "@/lib/card";
 import { loadCard } from "@/lib/cards";
 import { OgRadar, ogFonts } from "@/lib/ogCard";
+import { TapinMark } from "@/components/TapinMark";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   await connection();
@@ -40,7 +41,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
               {serial && <div style={{ display: "flex", fontSize: 28, marginTop: 8, color: t.serial }}>{serial}</div>}
             </div>
           ) : (
-            <div style={{ display: "flex", fontSize: 44 }}>tapin</div>
+            <TapinMark width={150} color={t.ink} mono />
           )}
           {card ? (
             <div style={{ display: "flex", flexDirection: "column" }}>
@@ -60,7 +61,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
             </div>
           )}
         </div>
-        {card && <div style={{ position: "absolute", right: 56, top: 48, display: "flex", fontSize: 40 }}>tapin</div>}
+        {card && <div style={{ position: "absolute", right: 56, top: 44, display: "flex" }}><TapinMark width={136} color={t.ink} mono /></div>}
       </div>
     ),
     {

@@ -6,6 +6,7 @@ import { ImageResponse } from "next/og";
 import { connection } from "next/server";
 import { liveStatus, loadCourt } from "@/lib/courts";
 import { OG_BIG, STATE_INK, STATE_TINT, statusLine } from "@/lib/share";
+import { TapinMark } from "@/components/TapinMark";
 
 // 한글 2,350자(KS X 1001)만 남긴 Paperlogy. 목록 밖 글자는 기본 글꼴로 나온다.
 const fonts = Promise.all([
@@ -39,9 +40,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           fontFamily: "Paperlogy",
         }}
       >
-        <div style={{ display: "flex", fontSize: 44, fontWeight: 800, letterSpacing: -1.5, color: "#191F28" }}>
-          tap<span style={{ color: "#F08A4B" }}>in</span>
-        </div>
+        <TapinMark width={170} color="#191F28" />
         <div
           style={{
             display: "flex",

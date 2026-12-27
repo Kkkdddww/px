@@ -7,10 +7,11 @@ import hands from "../../../public/brand/hands.jpg";
 import play from "../../../public/brand/play.jpg";
 import season from "../../../public/brand/season.jpg";
 import gym from "../../../public/brand/gym.jpg";
+import { TapinMark } from "@/components/TapinMark";
 
 const title = "탭인 소개 | 혼자 와도 되는 농구 매치";
 const description = "탭인이 체육관을 빌리고 사람을 모아요. 한 자리만 신청하고 오세요.";
-const image = { url: "/brand/og.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" };
+const image = { url: "/brand/share.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" };
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
@@ -32,8 +33,8 @@ export default function Page() {
         top={
           <div className="flex items-center gap-1">
             <BackLink href="/" />
-            <Link href="/" aria-label="탭인 첫 화면" className="py-2 text-[22px] font-extrabold tracking-[-0.6px]">
-              tap<span className="text-brand">in</span>
+            <Link href="/" aria-label="탭인 첫 화면" className="flex h-11 items-center">
+              <TapinMark width={88} />
             </Link>
           </div>
         }
@@ -68,9 +69,7 @@ export default function Page() {
       </div>
 
       <section className="py-16 md:py-24">
-        <p className="text-[34px] leading-none font-extrabold tracking-[-1.4px]" aria-hidden>
-          tap<span className="text-brand">in</span>
-        </p>
+        <TapinMark width={124} />
         <h2 className={`${h2} mt-5`}>
           농구에서 탭인은
           <br />

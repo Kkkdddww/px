@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { cardTheme, cardTitle, levelText, POSITION_LABEL, regionText, serialText } from "@/lib/card";
 import { loadCard } from "@/lib/cards";
 import { OgRadar, ogFonts } from "@/lib/ogCard";
+import { TapinMark } from "@/components/TapinMark";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   await connection();
@@ -31,7 +32,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           {POSITION_LABEL[card.position]} · {card.height}cm
         </div>
         <div style={at({ right: 72, top: 262, flexDirection: "column", alignItems: "flex-end" })}>
-          <div style={{ display: "flex", fontSize: 64, lineHeight: 1.1 }}>tapin</div>
+          <TapinMark width={210} color={t.ink} mono />
           {serial && <div style={{ display: "flex", fontSize: 42, marginTop: 10, color: t.serial }}>{serial}</div>}
         </div>
         <div style={at({ left: 72, bottom: 266, flexDirection: "column" })}>

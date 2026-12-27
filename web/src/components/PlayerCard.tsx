@@ -10,6 +10,7 @@ import {
   type Card,
   type Stats,
 } from "@/lib/card";
+import { TapinMark } from "./TapinMark";
 
 /** 능력치 오각형. labels를 끄면 모양만 그린다. */
 export function Radar({
@@ -124,9 +125,7 @@ export function PlayerCard({ card, className = "" }: { card: Card; className?: s
         <text x="25" y="80" fontWeight="700" fontSize="14">
           {POSITION_LABEL[card.position]} · {card.height}cm
         </text>
-        <text x="326" y="49" textAnchor="end" fontSize="20">
-          tapin
-        </text>
+        <TapinMark x={262} y={29} width={64} color={t.ink} mono />
         {serial && (
           <text x="326" y="72" textAnchor="end" fontSize="15" fill={t.serial}>
             {serial}

@@ -12,6 +12,7 @@ import { CourtMap } from "./CourtMap";
 import { KakaoButton } from "./KakaoButton";
 import { PlanChart } from "./PlanChart";
 import { TimePicker } from "./TimePicker";
+import { TapinMark } from "./TapinMark";
 
 const CONDITION_LABEL: Record<string, string> = {
   wet: "바닥 젖음",
@@ -217,8 +218,8 @@ function Shell({ slug, children }: { slug?: string; children: React.ReactNode })
   return (
     <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-white">
       <header className="flex h-14 items-center justify-between px-5 pt-[env(safe-area-inset-top)]">
-        <Link href="/" className="text-[20px] font-extrabold tracking-[-0.6px]">
-          tap<span className="text-brand">in</span>
+        <Link href="/" aria-label="탭인 첫 화면" className="flex h-11 items-center">
+          <TapinMark width={82} />
         </Link>
         <Link href={slug ? `/courts?c=${slug}` : "/courts"} className="text-sm font-bold text-t2">
           지도 보기
