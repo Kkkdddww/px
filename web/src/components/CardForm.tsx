@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 import {
   changeStat,
   HEIGHT,
-  LEVEL_INFO,
-  LEVELS,
+  fixLevels,
+  levelText,
   NAME_MAX,
   pointsLeft,
   POSITION_LABEL,
@@ -29,6 +29,7 @@ import {
 import { loadMyCard, saveCard } from "@/lib/cards";
 import { isRegion } from "@/lib/regions";
 import { Radar } from "./PlayerCard";
+import { LevelList } from "./LevelList";
 import { RegionPicker } from "./RegionPicker";
 import { Toggle } from "./Toggle";
 
@@ -110,7 +111,7 @@ export function CardForm() {
       try {
         saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Draft | null;
       } catch {}
-      if (saved) return setDraft({ ...EMPTY, ...saved });
+      if (saved) return setDraft(fixLevels({ ...EMPTY, ...saved }));
       if (card)
         return setDraft({
           name: card.name,
@@ -236,7 +237,7 @@ export function CardForm() {
               ? "카드 만드는 중…"
               : !input
                 ? "하나를 골라 주세요"
-                : `${LEVEL_INFO[input.level].label} ${input.division}부로 할게요`}
+                : `${levelText(input)}로 할게요`}
           </NextButton>
         )}
       </div>
@@ -488,51 +489,16 @@ function StatStep({ stats, left, onChange }: { stats: Stats; left: number; onCha
 
 /* ---------------- 4. 수준 ---------------- */
 
-function LevelStep({ level, division, onChange }: { level: Level | null; division: Division | null; onChange: (l: Level, d: Division | null) => void }) {
+function LevelStep({ level, division, onChange }: { level: Level | null; division: Division | null; onChange: (l: Level, d: Division) => void }) {
   return (
     <>
       <H>
-        농구를 어느 정도
+        코트에서 나는
         <br />
-        했어요?
+        어떤 모습이에요?
       </H>
-      <p className="mt-1 text-[15px] font-medium text-[#6B7684]">실력 말고, 해 본 걸로 골라 주세요</p>
-      <div className="mt-6 grid gap-2.5">
-        {LEVELS.map((l) => {
-          const open = l === level;
-          const { label, divisions } = LEVEL_INFO[l];
-          return (
-            <div key={l} className="rounded-[20px] bg-fill">
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => !open && onChange(l, null)}
-                className="flex h-16 w-full items-center justify-between px-5"
-              >
-                <span className="text-[19px] font-extrabold">{label}</span>
-                {!open && <span className="text-[15px] font-medium text-[#6B7684]">1부 · 2부</span>}
-              </button>
-              {open && (
-                <div className="grid gap-2 px-2.5 pb-2.5">
-                  {([1, 2] as const).map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      aria-pressed={division === d}
-                      onClick={() => onChange(l, d)}
-                      className={`flex min-h-16 items-center gap-4 rounded-2xl px-4 text-left ${division === d ? "bg-brand-tint ring-2 ring-brand ring-inset" : "bg-white"}`}
-                    >
-                      <span className="shrink-0 text-[22px] font-extrabold">{d}부</span>
-                      <span className="text-[15px] font-bold">{divisions[d]}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-4 text-center text-[15px] font-medium text-[#6B7684]">1부가 더 높아요</p>
+      <p className="mt-1 mb-4 text-[15px] font-medium text-[#6B7684]">가장 가까운 걸 골라 주세요</p>
+      <LevelList value={level && division ? { level, division } : null} onChange={(s) => onChange(s.level, s.division)} />
     </>
   );
 }

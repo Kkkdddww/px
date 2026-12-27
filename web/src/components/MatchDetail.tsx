@@ -7,7 +7,7 @@ import {
   canRefund, clock, errorText, FACILITIES, feeText, GENDERS, holdText, leaveMatch, lengthText, levelShare, loadMatch, longDay, markSent, MATCH_LEVELS, placeText,
   shortDay, teamsText, timeText, type MyMatch,
 } from "@/lib/match";
-import { LEVEL_INFO, LEVELS, levelText } from "@/lib/card";
+import { LEVEL_LABEL, LEVELS, levelText } from "@/lib/card";
 import { Icon, type IconName } from "./Icon";
 import { KakaoButton } from "./KakaoButton";
 import { BackLink, cta, ctaGray, Failed, Loading, Notice, Row, Rows, StepPage, sub, useToast, VenuePhoto } from "./MatchUi";
@@ -264,7 +264,7 @@ export function MatchDetail({ id }: { id: string }) {
                           <span className="absolute inset-x-0 bottom-0 bg-brand" style={{ height: `${percent}%` }} />
                         </span>
                         <span className="mt-2.5 block text-[16px] font-extrabold">{levels ? `${percent}%` : "–"}</span>
-                        <span className="block text-[13px] font-medium text-[#6B7684]">{LEVEL_INFO[l].label}</span>
+                        <span className="block text-[13px] font-medium text-[#6B7684]">{LEVEL_LABEL[l]}</span>
                       </li>
                     );
                   })}

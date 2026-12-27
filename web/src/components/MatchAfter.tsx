@@ -281,7 +281,7 @@ export function MatchAfter({ id }: { id: string }) {
 const Wait = ({ children }: { children: React.ReactNode }) => <span className="font-medium text-[#6B7684]">{children}</span>;
 
 /** 고르면 주황 글자와 체크 표시가 된다 */
-function Pick({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+export function Pick({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <li>
       <button type="button" aria-pressed={on} onClick={onClick} className={`flex min-h-[54px] w-full items-center justify-between gap-4 py-2 text-left text-[19px] ${on ? "font-bold text-[#B4531D]" : "font-semibold"}`}>

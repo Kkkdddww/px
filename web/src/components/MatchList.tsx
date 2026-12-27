@@ -7,6 +7,7 @@ import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, p
 import play from "../../public/brand/play.jpg";
 import smile from "../../public/brand/smile.jpg";
 import { Failed, ListRow, Loading, sub, TabPage } from "./MatchUi";
+import { useLogin } from "./Login";
 import { SiteFooter } from "./SiteFooter";
 
 type Item = Match & { joined: boolean };
@@ -14,6 +15,8 @@ type Item = Match & { joined: boolean };
 /** 첫 화면: 가장 가까운 한 자리, 그 아래 2주 달력과 매치. 매치가 적으면 뛰는 방법을 이어서 보여 준다. */
 export function MatchList() {
   const [state, setState] = useState<{ list: Item[]; now: number } | "failed" | null>(null);
+
+  const login = useLogin();
 
   useEffect(() => {
     loadMatches()
@@ -25,7 +28,15 @@ export function MatchList() {
   }, []);
 
   return (
-    <TabPage active="match" title="농구 매치" action={<span className="text-[16px] font-semibold">서울</span>}>
+    <TabPage active="match" title="농구 매치" action={
+        login?.ready && !login.on ? (
+          <Link href="/login?next=/" className="-mr-2 flex h-11 items-center px-2 text-[16px] font-semibold">
+            로그인
+          </Link>
+        ) : (
+          <span className="text-[16px] font-semibold">서울</span>
+        )
+      }>
       {state === null ? <Loading /> : state === "failed" ? <Failed /> : <Body {...state} />}
       {state !== null && <SiteFooter />}
     </TabPage>

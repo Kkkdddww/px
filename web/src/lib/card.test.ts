@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardTheme, cardTitle, cardVersion, changeStat, EXAMPLE_CARDS, pointsLeft, serialText, topStat, type Stats } from "./card";
+import { fixLevels, LEVEL_STEPS, levelText, cardTheme, cardTitle, cardVersion, changeStat, EXAMPLE_CARDS, pointsLeft, serialText, topStat, type Stats } from "./card";
 import { REGIONS } from "./regions.data";
 import { nearestRegion } from "./regions";
 
@@ -61,4 +61,14 @@ describe("지역", () => {
     expect(nearestRegion(37.58, 127.05).sigungu).toBe("동대문구");
     expect(nearestRegion(35.16, 129.05).sido).toBe("부산");
   });
+});
+
+it("레벨은 10단계이고 예전 이름도 읽는다", () => {
+  expect(LEVEL_STEPS.map(levelText)).toEqual(["루키 2부", "루키 1부", "스타터 4부", "스타터 3부", "스타터 2부", "스타터 1부", "에이스 3부", "에이스 2부", "에이스 1부", "엘리트"]);
+  expect(fixLevels({ level: { level: "player", division: 2 }, list: [{ level: "amateur", division: 1, count: 2 }], me: null })).toEqual({
+    level: { level: "ace", division: 1 }, list: [{ level: "starter", division: 2, count: 2 }], me: null,
+  });
+  expect(fixLevels({ level: "beginner", fee: 0 })).toEqual({ level: "rookie", fee: 0 }); // 매치의 레벨에는 부가 없다
+  expect(fixLevels({ level: "any" })).toEqual({ level: "any" });
+  expect(fixLevels({ level: null, division: null })).toEqual({ level: null, division: null });
 });
