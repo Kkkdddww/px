@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
-/** 사업자등록을 하면 여기에 적는다: 상호, 대표, 사업자등록번호, 통신판매업 신고번호, 주소, 전화번호, 호스팅(Vercel). 비어 있으면 나오지 않는다. */
-const BUSINESS: string[] = [];
+/** 사업자등록을 하면 이어서 적는다: 상호, 사업자등록번호, 통신판매업 신고번호, 주소, 전화번호, 호스팅(Vercel) */
+const BUSINESS = ["탭인", "대표 강동우, 김선욱"];
 
 export function SiteFooter() {
   return (
@@ -26,7 +26,7 @@ export function SiteFooter() {
           </Item>
         </p>
       </nav>
-      {BUSINESS.length > 0 && <p className="mt-2 text-[13px] leading-relaxed">{BUSINESS.join(" | ")}</p>}
+      <p className="mt-2 text-[13px] leading-relaxed">{BUSINESS.join(" | ")}</p>
     </footer>
   );
 }
