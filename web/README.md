@@ -27,12 +27,13 @@ npm test           # 상태 규칙 테스트
 | `src/components/PlayerCard.tsx`, `CardBack.tsx` | 카드 앞면·작은 카드·오각형, 뒷면(QR) |
 | `/card/new`, `/me`, `/p/{주소}` | 카드 만들기, 내 카드, 받은 카드 |
 | `/about` | 탭인 소개 |
-| `public/brand/play.jpg`, `smile.jpg`, `hands.jpg`, `og.jpg` | Pexels 무료 사진(5384620, 5384621, 3755440)을 자른 것. 나중에 직접 찍은 사진으로 바꾼다 |
+| `public/brand/play.jpg`, `smile.jpg`, `hands.jpg`, `step.jpg`, `og.jpg` | Pexels 무료 사진(5384620, 5384621, 3755440, 5384573)을 자른 것. 나중에 직접 찍은 사진으로 바꾼다 |
 | `/`, `/match/{주소}` | 첫 화면(2주 달력과 매치 목록. `/match`는 여기로 옮겨 준다), 상세와 입금 안내 (`/apply` 신청, `/after` 끝난 뒤 투표와 결과) |
 | `/profile` | 시즌 탭: 이번 시즌 승패, 받은 한마디, 플레이 스타일, 뛴 매치 (`/seasons` 지난 시즌, `/info` 내 정보) |
 | `/admin` | 매치 관리 (운영자만): 올리기, 입금 확인, 출석·팀, 이긴 팀, 계좌와 체육관 |
 | `src/lib/match.ts`, `src/lib/admin.ts` | 매치 불러오기와 글자 규칙, 운영자 함수와 팀 나누기 |
-| `/map`, `/courts` | 농구인 지도, 코트 지도 |
+| `/map`, `/courts` | 농구인 지도, 코트 지도 (내 정보에서 들어간다) |
+| `/about`, `/faq`, `/refund`, `/terms`, `/privacy` | 소개, 자주 묻는 질문, 환불 규칙, 이용약관(초안), 개인정보. 맨 아래 링크와 사업자 정보는 `src/components/SiteFooter.tsx` |
 | `/og/card/{주소}` | 카톡 미리보기 그림 (`home`은 카드 만들기 화면용) |
 | `/og/story/{주소}` | 스토리용 세로 이미지 1080×1920 |
 | `src/components/Entrance.tsx` | 선수 입장 연출 (처음 만들었을 때 `/me?new=1`) |

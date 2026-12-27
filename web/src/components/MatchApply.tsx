@@ -52,7 +52,11 @@ export function MatchApply({ id }: { id: string }) {
         foot={
           <>
             <p className="mb-3 text-center text-[14px] font-medium text-[#6B7684]">
-              만 19세 이상이고, 환불 규칙과{" "}
+              만 19세 이상이고,{" "}
+              <Link href="/refund" target="_blank" className="underline underline-offset-2">
+                환불 규칙
+              </Link>
+              과{" "}
               <Link href="/privacy" target="_blank" className="underline underline-offset-2">
                 개인정보 수집
               </Link>

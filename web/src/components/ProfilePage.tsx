@@ -256,13 +256,10 @@ export function InfoPage() {
       <ul className="mt-6">
         <Go href={card ? "/me" : "/card/new"}>{card ? "내 농구 카드" : "농구 카드 만들기"}</Go>
         <Go href="/map">우리 동네 농구인</Go>
-        <Go href="/about">탭인 소개</Go>
-        <Go href="/privacy">개인정보 처리방침</Go>
+        <Go href="/courts">야외 코트 지도</Go>
+        <Go href="/faq">자주 묻는 질문</Go>
+        <Go href="/refund">환불 규칙</Go>
       </ul>
-      <dl className="mt-6">
-        <Row label="매치 2일 전까지 취소">전액 환불</Row>
-        <Row label="그 뒤에 취소">어려울 수 있어요</Row>
-      </dl>
       <p className={`mt-6 ${sub}`}>아직 로그인이 없어서 기록은 이 브라우저에서만 보여요</p>
     </StepPage>
   );
