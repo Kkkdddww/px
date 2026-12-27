@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { EarlyForm } from "@/components/EarlyForm";
+
+const title = "탭인 시즌 1 사전등록";
+const description = "원하는 시간과 동네를 고르면 농구 매치가 열릴 때 문자로 알려 드려요";
+export const metadata: Metadata = {
+  title: `${title} · 탭인`,
+  description,
+  openGraph: { title, description, images: [{ url: "/brand/og.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" }] },
+};
+
+export default function Page() {
+  return <EarlyForm />;
+}

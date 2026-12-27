@@ -1,0 +1,21 @@
+import { expect, it } from "vitest";
+import { AREAS, areasText, countBy, seasonText, TIMES, timesText } from "./early";
+import { REGIONS } from "./regions";
+
+it("서울 25개 구가 한 번씩 들어 있다", () => {
+  const gu = Object.values(AREAS).flatMap((s) => s.split(", "));
+  const all = REGIONS["서울"].map(([name]) => name);
+  expect(gu).toHaveLength(25);
+  for (const g of gu) expect(all.filter((name) => name === g || name === `${g}구`)).toHaveLength(1);
+});
+it("고른 순서와 상관없이 같은 차례로 적는다", () => {
+  expect(timesText(["sun_day", "weeknight"])).toBe("평일 저녁, 일요일 낮");
+  expect(areasText(["east", "west"])).toBe("마포 쪽, 성동 쪽");
+});
+it("많이 고른 것부터 센다", () => {
+  expect(countBy(TIMES, [["sat_day"], ["sat_day", "weeknight"]]).slice(0, 3).map((r) => [r.name, r.count])).toEqual([["토요일 낮", 2], ["평일 저녁", 1], ["토요일 저녁", 0]]);
+});
+it("첫 매치 때가 지나면 1월이라고 하지 않는다", () => {
+  expect(seasonText(Date.parse("2027-01-20T12:00:00+09:00"))).toContain("1월 중순");
+  expect(seasonText(Date.parse("2027-01-21T12:00:00+09:00"))).not.toContain("1월");
+});

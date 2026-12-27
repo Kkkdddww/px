@@ -1,6 +1,7 @@
 // 매치 관리 (운영자만). 서버의 admin_ 함수가 한 번 더 확인한다.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { fixLevels, type Division, type Level } from "./card";
+import type { EarlyRow } from "./early";
 import type { Gender, Match, MatchLevel, Venue } from "./match";
 import { clock, feeText, placeText, shortDay, teamCount } from "./match";
 
@@ -92,6 +93,8 @@ export const savePeople = (id: string, people: Pick<Signup, "id" | "attended" | 
 export const saveGames = (id: string, games: Game[]) => rpc<null>("admin_save_games", { p_id: id, p: games });
 export const saveVenue = ({ id, ...p }: Omit<Venue, "id"> & { id: string | null }) => rpc<string>("admin_save_venue", { p_id: id, p });
 export const saveAccount = (a: Account) => rpc<null>("admin_save_account", { p_bank: a.bank, p_number: a.number, p_holder: a.holder });
+export const loadEarlyRows = () => rpc<EarlyRow[]>("admin_early");
+export const dropEarly = (id: string) => rpc<null>("admin_drop_early", { p_id: id });
 export const setLevel = (signup: string, level: Level, division: Division) =>
   rpc<null>("admin_set_level", { p_signup: signup, p_level: level, p_division: division });
 
