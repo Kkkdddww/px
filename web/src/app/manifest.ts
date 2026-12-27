@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "탭인 · 농구 카드",
+    name: "탭인 · 농구 매치",
     short_name: "탭인",
-    description: "포지션과 능력치를 골라 내 농구 카드를 만들어 보세요.",
+    description: "혼자 와도 팀이 있는 농구 매치",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

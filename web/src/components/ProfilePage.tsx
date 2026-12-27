@@ -64,7 +64,7 @@ function Body({ profile, card }: { profile: Profile | null; card: Card | null })
             {card ? "내 카드 보기" : "농구 카드 만들기"}
           </Link>
           {!profile?.upcoming.length && (
-            <Link href="/match" className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white active:bg-brand-press">
+            <Link href="/" className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white active:bg-brand-press">
               매치 보기
             </Link>
           )}

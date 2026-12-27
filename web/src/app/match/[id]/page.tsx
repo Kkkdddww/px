@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/match/[id]">): Pr
   return {
     title: `${title} · 탭인`,
     description,
-    openGraph: { title, description, url: `/match/${m.id}`, siteName: "탭인", type: "website", images: [{ url: "/brand/about.png", width: 1200, height: 630 }] },
+    openGraph: { title, description, url: `/match/${m.id}`, siteName: "탭인", type: "website", images: [{ url: "/brand/og.jpg", width: 1200, height: 630 }] },
   };
 }
 

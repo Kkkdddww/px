@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { nextGame, noticeText, pairs, record, shuffleTeams, smsLink, type Game } from "./admin";
-import { canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, playStyle, seasonOf, shortDay, sumUp, teamCount, teamsText, timeText, type Match, type PastMatch } from "./match";
+import { canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, phoneText, playStyle, seasonOf, shortDay, splitHome, sumUp, teamCount, teamsText, timeText, whenText, type Match, type PastMatch } from "./match";
 
 const at = (s: string) => Date.parse(`${s}+09:00`);
 const match = { id: "abc", starts_at: "2027-01-23T18:00:00+09:00", fee: 10000, area: "영등포구", venue: null, note: "", status: "open" } as Match;
@@ -9,7 +9,24 @@ it("시각은 어느 나라에서 봐도 한국 시간으로 적는다", () => {
   expect([clock("2027-01-23T09:00:00Z"), dayKey("2027-01-22T15:00:00Z"), shortDay(match.starts_at), longDay(match.starts_at)]).toEqual(["18:00", "2027-01-23", "1월 23일 토", "1월 23일 토요일"]);
   expect([timeText(at("2027-01-23T18:00:00")), timeText(at("2027-01-23T10:30:00")), timeText(at("2027-01-23T12:00:00"))]).toEqual(["저녁 6시", "오전 10시 30분", "오후 12시"]);
   expect([lengthText(120), lengthText(90), lengthText(30)]).toEqual(["2시간", "1시간 30분", "30분"]);
-  expect(nextDays(at("2027-01-30T23:50:00"), 3).map(dayKey)).toEqual(["2027-01-30", "2027-01-31", "2027-02-01"]);
+});
+
+it("목록의 날짜는 일주일 안이면 요일만, 그 뒤는 날짜까지 적는다", () => {
+  const now = at("2027-01-30T23:50:00");
+  const text = ["2027-01-30T23:55:00", "2027-01-31T00:10:00", "2027-02-05T20:00:00", "2027-02-06T14:00:00"].map((s) => whenText(at(s), now));
+  expect(text).toEqual(["오늘 23:55", "내일 00:10", "금 20:00", "2월 6일 토 14:00"]);
+});
+
+it("첫 화면에는 신청한 매치를 먼저, 없으면 자리가 있는 가장 가까운 매치를 크게 보여 준다", () => {
+  const m = (id: string, left: number, joined = false) => ({ id, left, joined });
+  const pick = (list: ReturnType<typeof m>[]) => {
+    const { top, rest } = splitHome(list);
+    return [top?.id ?? null, rest.map((r) => r.id).join("")];
+  };
+  expect(pick([m("a", 0), m("b", 3), m("c", 5)])).toEqual(["b", "ac"]);
+  expect(pick([m("a", 2), m("b", 0, true)])).toEqual(["b", "a"]);
+  expect(pick([m("a", 0)])).toEqual([null, "a"]);
+  expect(pick([])).toEqual([null, ""]);
 });
 
 it("입금 기한을 오늘, 내일로 적는다", () => {

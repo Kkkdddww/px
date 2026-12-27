@@ -40,7 +40,7 @@ export function MatchAfter({ id }: { id: string }) {
     });
   }, [id]);
 
-  if (data === null) return <StepPage back="/match"><Loading /></StepPage>;
+  if (data === null) return <StepPage back="/"><Loading /></StepPage>;
   if (typeof data === "string") {
     const text: Record<string, [string, string]> = {
       not_done: ["아직 끝나지 않은 매치예요", "끝나면 결과를 볼 수 있어요"],
@@ -52,10 +52,10 @@ export function MatchAfter({ id }: { id: string }) {
     };
     const known = text[data] ?? (data.includes("uuid") ? text.link_not_found : null);
     return (
-      <StepPage back="/match">
+      <StepPage back="/">
         {known ? (
           <Notice title={known[0]} text={known[1]}>
-            <Link href="/match" className={ctaGray}>
+            <Link href="/" className={ctaGray}>
               매치 보기
             </Link>
           </Notice>
@@ -165,7 +165,7 @@ export function MatchAfter({ id }: { id: string }) {
   const got = data.praises && PRAISE_KEYS.filter((k) => data.praises![k]);
   const later = "투표가 끝나면 나와요";
   return (
-    <StepPage back="/profile" foot={<Link href={next ? `/match/${next.id}` : "/match"} className={cta}>{next ? "다음 매치 신청하기" : "매치 보기"}</Link>}>
+    <StepPage back="/profile" foot={<Link href={next ? `/match/${next.id}` : "/"} className={cta}>{next ? "다음 매치 신청하기" : "매치 보기"}</Link>}>
       <p className="text-[16px] font-medium text-[#6B7684]">
         {shortDay(data.match.starts_at)}, {placeText(data.match)}
       </p>

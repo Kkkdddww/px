@@ -1,42 +1,53 @@
 import Link from "next/link";
 
-type Tab = "home" | "match" | "map" | "me";
+export type Tab = "match" | "court" | "me";
+
+/** 팀 탭은 기능을 만들 때 넣는다. */
+export const TABS: { key: Tab; href: string; label: string; icon: React.ReactNode }[] = [
+  {
+    key: "match",
+    href: "/",
+    label: "매치",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="8.500" />
+        <path d="M12 3.500v17M3.500 12h17M6 6c3.300 3.300 3.300 8.700 0 12M18 6c-3.300 3.300-3.300 8.700 0 12" />
+      </>
+    ),
+  },
+  {
+    key: "court",
+    href: "/courts",
+    label: "코트",
+    icon: (
+      <>
+        <path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11z" />
+        <circle cx="12" cy="10" r="2.300" />
+      </>
+    ),
+  },
+  { key: "me", href: "/profile", label: "시즌", icon: <path d="M5 20V5.500A2.500 2.500 0 0 1 7.500 3H19v14H7.500A2.500 2.500 0 0 0 5 19.500 2 2 0 0 0 7 21h12" /> },
+];
 
 export function TabBar({ active }: { active: Tab }) {
-  const item = (tab: Tab, href: string, label: string, icon: React.ReactNode) => (
-    <Link
-      href={href}
-      aria-current={active === tab ? "page" : undefined}
-      className={`flex flex-1 flex-col items-center gap-1 text-[11px] font-semibold ${active === tab ? "text-t1" : "text-t3"}`}
-    >
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
-        {icon}
-      </svg>
-      {label}
-    </Link>
-  );
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[480px] items-start justify-around border-t border-line bg-white pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))]">
-      {item("home", "/", "홈", <path d="M12 3.5 3.5 10.6V20a1 1 0 0 0 1 1H10v-6h4v6h5.500a1 1 0 0 0 1-1v-9.400z" fill="currentColor" />)}
-      {item(
-        "match",
-        "/match",
-        "매치",
-        <>
-          <circle cx="12" cy="12" r="9.5" fill="currentColor" />
-          <path d="M2.500 12h19M12 2.500v19M5.300 5.300q5 6.700 0 13.400M18.700 5.300q-5 6.700 0 13.400" fill="none" stroke="#fff" strokeWidth="1.500" />
-        </>,
-      )}
-      {item("map", "/map", "지도", <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" fill="currentColor" />)}
-      {item(
-        "me",
-        "/profile",
-        "프로필",
-        <>
-          <rect x="5" y="2.500" width="14" height="19" rx="3" fill="currentColor" />
-          <path d="M12 7.500l3.600 2.600-1.400 4.200H9.800L8.400 10.100z" fill="#fff" />
-        </>,
-      )}
+      {TABS.map((t) => {
+        const on = active === t.key;
+        return (
+          <Link
+            key={t.key}
+            href={t.href}
+            aria-current={on ? "page" : undefined}
+            className={`flex flex-1 flex-col items-center gap-1 text-[12px] ${on ? "font-bold text-t1" : "font-medium text-[#6B7684]"}`}
+          >
+            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={on ? 2.3 : 1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              {t.icon}
+            </svg>
+            {t.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

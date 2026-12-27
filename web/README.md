@@ -1,6 +1,6 @@
 # 탭인 웹 (MVP)
 
-**농구 카드**를 만들고 우리 동네 농구인을 지도로 보는 모바일 웹(PWA). 야외 코트 현황 지도도 있다.
+서울 **농구 매치**를 보고 신청하는 모바일 웹(PWA). 야외 코트 현황 지도와 농구 카드도 있다.
 단계별 계획: `../docs/tapin-platform-roadmap.md` (지금 1단계)
 코트 지도 기획: `../docs/tapin-mvp-core.md` · 화면: `../docs/tapin-screens.md`, `../design/tapin-mockup.html` · 일정: `../docs/tapin-launch-plan.md`
 
@@ -25,14 +25,15 @@ npm test           # 상태 규칙 테스트
 | `src/lib/cards.ts` | 카드 저장·불러오기 (Supabase 또는 이 브라우저) |
 | `src/lib/regions.data.ts` | 전국 시군구 이름과 대표 좌표 |
 | `src/components/PlayerCard.tsx`, `CardBack.tsx` | 카드 앞면·작은 카드·오각형, 뒷면(QR) |
-| `/`, `/card/new`, `/me`, `/p/{주소}` | 첫 화면, 카드 만들기, 내 카드, 받은 카드 |
+| `/card/new`, `/me`, `/p/{주소}` | 카드 만들기, 내 카드, 받은 카드 |
 | `/about` | 탭인 소개 |
-| `/match`, `/match/{주소}` | 매치 목록, 상세와 입금 안내 (`/apply` 신청, `/after` 끝난 뒤 투표와 결과) |
+| `public/brand/play.jpg`, `smile.jpg`, `og.jpg` | Pexels 무료 사진(5384620, 5384621, Monstera Production)을 자른 것. 나중에 직접 찍은 사진으로 바꾼다 |
+| `/`, `/match/{주소}` | 첫 화면(매치 목록. `/match`는 여기로 옮겨 준다), 상세와 입금 안내 (`/apply` 신청, `/after` 끝난 뒤 투표와 결과) |
 | `/profile` | 내 프로필: 시즌별 플레이 스타일, 받은 칭찬, 승률, MVP, 지난 매치 |
 | `/admin` | 매치 관리 (운영자만): 올리기, 입금 확인, 출석·팀, 이긴 팀, 계좌와 체육관 |
 | `src/lib/match.ts`, `src/lib/admin.ts` | 매치 불러오기와 글자 규칙, 운영자 함수와 팀 나누기 |
 | `/map`, `/courts` | 농구인 지도, 코트 지도 |
-| `/og/card/{주소}` | 카톡 미리보기 그림 (`home`은 첫 화면용) |
+| `/og/card/{주소}` | 카톡 미리보기 그림 (`home`은 카드 만들기 화면용) |
 | `/og/story/{주소}` | 스토리용 세로 이미지 1080×1920 |
 | `src/components/Entrance.tsx` | 선수 입장 연출 (처음 만들었을 때 `/me?new=1`) |
 | `src/components/Home.tsx` | 코트 지도(`/courts`): 필터, 핀, 하단 카드 |

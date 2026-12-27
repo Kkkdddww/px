@@ -235,6 +235,13 @@ export function shortDay(at: string | number): string {
 export const longDay = (at: string | number) => `${shortDay(at)}요일`;
 export const weekdayOf = (at: string | number) => WEEK[kst(at).getUTCDay()];
 
+/** 목록에 쓰는 짧은 때: "오늘 19:30", "내일 20:00", "수 20:00", 일주일 뒤부터는 "1월 9일 토 14:00" */
+export function whenText(at: string | number, now: number): string {
+  const days = Math.round((Date.parse(dayKey(at)) - Date.parse(dayKey(now))) / 86400_000);
+  const day = days === 0 ? "오늘" : days === 1 ? "내일" : days > 1 && days < 7 ? weekdayOf(at) : shortDay(at);
+  return `${day} ${clock(at)}`;
+}
+
 /** "18:00" → "저녁 6시", "10:30" → "오전 10시 30분" */
 export function timeText(at: string | number): string {
   const [h, m] = clock(at).split(":").map(Number);
@@ -273,8 +280,11 @@ export const teamsText = (capacity: number) => `5대5, ${KOREAN_COUNT[teamCount(
 /** 전액 돌려받을 수 있는 때인지 (매치 2일 전까지) */
 export const canRefund = (m: Pick<Match, "starts_at">, now: number) => now <= Date.parse(m.starts_at) - 2 * 86400_000;
 
-/** 매치 목록 위에 놓을 날짜들 */
-export const nextDays = (now: number, count = 14) => Array.from({ length: count }, (_, i) => now + i * 86400_000);
+/** 첫 화면을 나눈다: 크게 보여 줄 한 매치(신청한 것 먼저, 없으면 자리가 있는 가장 가까운 것)와 나머지 */
+export function splitHome<T extends Pick<Match, "id" | "left"> & { joined: boolean }>(list: T[]) {
+  const top = list.find((m) => m.joined) ?? list.find((m) => m.left > 0) ?? null;
+  return { top, rest: list.filter((m) => m !== top) };
+}
 
 export const phoneDigits = (v: string) => v.replace(/\D/g, "").slice(0, 11);
 /** "01012345678" → "010-1234-5678" */

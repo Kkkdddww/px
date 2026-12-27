@@ -33,14 +33,14 @@ export function MatchDetail({ id }: { id: string }) {
 
   if (state === null || state === "failed" || !state.match)
     return (
-      <StepPage back="/match">
+      <StepPage back="/">
         {state === null ? (
           <Loading />
         ) : state === "failed" ? (
           <Failed />
         ) : (
           <Notice title="없는 매치예요">
-            <Link href="/match" className={ctaGray}>
+            <Link href="/" className={ctaGray}>
               다른 매치 보기
             </Link>
           </Notice>
@@ -72,7 +72,7 @@ export function MatchDetail({ id }: { id: string }) {
       message: `${longDay(m.starts_at)} ${timeText(m.starts_at)}에 같이 농구할래요?`,
       description: `${placeText(m)} · ${feeText(m.fee)}`,
       url: `${location.origin}/match/${m.id}`,
-      imageUrl: `${location.origin}/brand/about.png`,
+      imageUrl: `${location.origin}/brand/og.jpg`,
       button: "매치 보기",
     });
     if (result === "copied") say("링크를 복사했어요");
@@ -104,7 +104,7 @@ export function MatchDetail({ id }: { id: string }) {
     const waiting = me.status === "waiting";
     return (
       <StepPage
-        back="/match"
+        back="/"
         foot={
           waiting ? (
             <div className="grid grid-cols-[1fr_1.4fr] gap-2.5">
@@ -179,7 +179,7 @@ export function MatchDetail({ id }: { id: string }) {
         내 결과 보기
       </Link>
     ) : closed ? (
-      <Link href="/match" className={ctaGray}>
+      <Link href="/" className={ctaGray}>
         다른 매치 보기
       </Link>
     ) : joined ? (
@@ -206,13 +206,13 @@ export function MatchDetail({ id }: { id: string }) {
     <main className="min-h-dvh bg-white">
       <div className="mx-auto max-w-[1104px] lg:px-5">
         <div className="hidden items-center justify-between py-3 lg:flex">
-          <BackLink href="/match" label="매치 목록으로" />
+          <BackLink href="/" label="매치 목록으로" />
           {share}
         </div>
         <div className="relative">
-          <VenuePhoto url={m.venue?.photo_url} icon={40} className="h-[230px] w-full sm:h-[320px] lg:h-[380px] lg:rounded-[20px]" />
+          <VenuePhoto url={m.venue?.photo_url} className="h-[230px] w-full sm:h-[320px] lg:h-[380px] lg:rounded-[20px]" />
           <div className="absolute top-[max(8px,env(safe-area-inset-top))] left-3 rounded-full bg-white/90 lg:hidden [&_a]:ml-0">
-            <BackLink href="/match" label="매치 목록으로" />
+            <BackLink href="/" label="매치 목록으로" />
           </div>
         </div>
 

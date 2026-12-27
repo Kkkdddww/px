@@ -1,5 +1,5 @@
-import { Landing } from "@/components/Landing";
+import { MatchList } from "@/components/MatchList";
 
 export default function Page() {
-  return <Landing />;
+  return <MatchList />;
 }

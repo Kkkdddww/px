@@ -4,25 +4,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Logo } from "./MapToggle";
-import { TabBar } from "./TabBar";
+import { TabBar, TABS, type Tab } from "./TabBar";
 
 export const cta =
-  "flex h-14 w-full items-center justify-center rounded-2xl bg-brand text-[17px] font-bold text-white active:bg-brand-press disabled:opacity-50";
+  "flex h-14 w-full items-center justify-center rounded-2xl bg-brand text-[17px] font-bold text-t1 active:bg-brand-press disabled:opacity-50";
 export const ctaGray = "flex h-14 w-full items-center justify-center rounded-2xl bg-fill text-[17px] font-bold text-t2 disabled:opacity-50";
 export const field = "mt-2 h-14 w-full rounded-2xl bg-fill px-4 text-[17px] font-semibold outline-brand placeholder:text-t4";
 export const sub = "text-[15px] font-medium text-[#6B7684]";
 
-/** 농구장 사진. 없으면 회색 칸 */
-export function VenuePhoto({ url, className = "", icon = 26 }: { url?: string | null; className?: string; icon?: number }) {
+/** 농구장 사진. 없으면 코트 선만 있는 회색 칸 */
+export function VenuePhoto({ url, className = "" }: { url?: string | null; className?: string }) {
   return (
-    <div className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-fill text-[#C4CAD1] ${className}`}>
+    <div className={`relative shrink-0 overflow-hidden bg-[#E9ECEF] ${className}`}>
       {url ? (
         <Image src={url} alt="" fill unoptimized className="object-cover" />
       ) : (
-        <svg width={icon} height={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
-          <rect x="3" y="4.5" width="18" height="15" rx="3" />
-          <circle cx="8.5" cy="9.5" r="1.6" fill="currentColor" stroke="none" />
-          <path d="M4 17l5-4.500 3.500 3 3.500-4 4.500 5" />
+        <svg viewBox="60 6 180 180" preserveAspectRatio="xMidYMid slice" className="h-full w-full" fill="none" stroke="#fff" strokeWidth="3" aria-hidden>
+          <path d="M2 232V2h296v230M106 2v96h88V2M106 98a44 44 0 0 0 88 0M26 2v52a124 124 0 0 0 248 0V2M134 18h32" />
+          <circle cx="150" cy="28" r="8" />
         </svg>
       )}
     </div>
@@ -65,12 +64,7 @@ export function StepPage({ back, foot, children }: { back: string; foot?: React.
 }
 
 /** 로고와 메뉴가 있는 화면. 넓은 화면에서는 메뉴가 위에 있다. */
-export function TabPage({ active, title, action, gray = false, children }: { active: "match" | "me"; title: string; gray?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
-  const nav = (href: string, label: string, on: boolean) => (
-    <Link href={href} aria-current={on ? "page" : undefined} className={`p-2 ${on ? "" : "text-[#6B7684]"}`}>
-      {label}
-    </Link>
-  );
+export function TabPage({ active, title, action, gray = false, children }: { active: Tab; title: string; gray?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className={`min-h-dvh pt-[max(16px,env(safe-area-inset-top))] pb-28 ${gray ? "bg-bg" : "bg-white"}`}>
       <div className="mx-auto max-w-[760px] px-5">
@@ -78,9 +72,11 @@ export function TabPage({ active, title, action, gray = false, children }: { act
       <header className="flex h-11 items-center justify-between">
         <Logo />
         <nav className="-mr-2 hidden gap-3 text-[16px] font-bold md:flex">
-          {nav("/match", "매치", active === "match")}
-          {nav("/map", "지도", false)}
-          {nav("/profile", "프로필", active === "me")}
+          {TABS.map((t) => (
+            <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={`p-2 ${active === t.key ? "" : "text-[#6B7684]"}`}>
+              {t.label}
+            </Link>
+          ))}
         </nav>
         <div className="md:hidden">{action}</div>
       </header>
