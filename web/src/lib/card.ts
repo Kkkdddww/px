@@ -74,8 +74,6 @@ export const WEIGHT = { min: 30, max: 180, start: 70 };
 export const NAME_MAX = 8;
 /** 이 번호까지 1기 */
 export const FIRST_EDITION = 1000;
-/** 이 인원이 안 되는 동네는 인원수만 보여 준다 (서버에서도 막는다). */
-export const REGION_DETAIL_MIN = 5;
 
 export interface CardInput {
   name: string;

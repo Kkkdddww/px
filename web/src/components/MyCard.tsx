@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { isFirstEdition, regionText, type Card } from "@/lib/card";
 import { deleteCard, isSampleMode, loadMyCard, setCardOptions } from "@/lib/cards";
 import { loadEarly } from "@/lib/early";
+import { areaUrl } from "@/lib/people";
 import { preloadKakao, shareCard } from "@/lib/kakaoShare";
 import { Entrance } from "./Entrance";
 import { FlipCard } from "./FlipCard";
@@ -152,9 +153,9 @@ export function MyCard() {
           )}
         </div>
 
-        <Link href="/map" className="rounded-[22px] bg-white p-5">
+        <Link href={areaUrl(card.sido, card.sigungu)} className="rounded-[22px] bg-white p-5">
           <p className="text-[17px] font-bold">{regionText(card)} 농구인 보기</p>
-          <p className="mt-0.5 text-sm font-medium text-[#6B7684]">우리 동네에 몇 명 있는지 지도로 봐요</p>
+          <p className="mt-0.5 text-sm font-medium text-[#6B7684]">우리 동네에 어떤 포지션이 있는지 봐요</p>
         </Link>
 
         {canJoin && (
