@@ -15,31 +15,15 @@ import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
 const h1 = "mt-1 text-[26px] leading-[1.32] font-bold tracking-[-1px]";
 const flip = <K,>(list: K[], key: K) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
-/**
- * 글 안에 링크를 넣어 보낸다. 휴대폰 공유 창에서 카카오톡을 고르면 링크가 그대로 간다.
- * 공유 창이 없는 브라우저(PC, 앱 안의 브라우저)는 카카오톡 공유, 그것도 안 되면 복사.
- */
 export async function shareSeason(say: (text: string) => void, code?: string | null) {
-  const url = inviteUrl(location.origin, code);
-  const message = "탭인 시즌 1, 같이 농구할래요?";
-  if (navigator.share) {
-    try {
-      // url을 따로 주면 글이나 링크 하나만 받는 앱이 있어서 글에 넣는다.
-      return await navigator.share({ text: `${message}\n${url}` });
-    } catch (e) {
-      if (e instanceof Error && e.name === "AbortError") return; // 공유 창을 닫았다
-      console.warn("공유 창을 열지 못해서 카카오톡으로 공유:", e);
-    }
-  }
   const result = await shareToKakao({
-    message,
+    message: "탭인 시즌 1, 같이 농구할래요?",
     description: "원하는 시간과 동네를 고르면 매치가 열릴 때 알려 줘요",
-    url,
+    url: inviteUrl(location.origin, code),
     imageUrl: `${location.origin}/brand/og.jpg`,
     button: "사전등록하기",
   });
   if (result === "copied") say("링크를 복사했어요. 친구에게 붙여 넣어 주세요.");
-  if (result === "failed") say("공유하지 못했어요. 다시 시도해 주세요.");
 }
 
 export function InviteButton({ code, say, children = "친구 부르기" }: { code?: string | null; say: (text: string) => void; children?: React.ReactNode }) {
