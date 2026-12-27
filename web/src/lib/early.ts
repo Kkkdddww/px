@@ -26,7 +26,26 @@ export const AREA_NAMES = Object.fromEntries(AREA_KEYS.map((k) => [k, AREAS[k].p
 export interface Early {
   phone: string;
   times: TimeKey[];
+  /** places에서 구한 권역. 지도로 고르기 전에 등록한 사람은 이것만 있다. */
   areas: AreaKey[];
+  /** 뛰러 갈 수 있는 구와 시 (places.data.ts의 id) */
+  places?: string[];
+}
+
+/** "서울 노원구" → "노원구", "경기 용인시 수지구" → "용인시 수지구" */
+export const placeName = (id: string) => id.slice(id.indexOf(" ") + 1);
+/** 구나 시가 들어 있는 권역. 서울, 경기, 인천이 아니면 그 외 지역 */
+export function areaOf(id: string): AreaKey {
+  const [sido, name] = id.split(" ");
+  if (sido === "인천") return "incheon";
+  return AREA_KEYS.find((k) => AREAS[k].group === sido && AREAS[k].places.split(", ").some((p) => [p, `${p}구`, `${p}시`, `${p}군`].includes(name))) ?? "other";
+}
+export const areasOf = (places: string[]): AreaKey[] => AREA_KEYS.filter((k) => places.some((id) => areaOf(id) === k));
+/** 갈 수 있는 곳을 짧게. 많으면 앞의 몇 곳만 적는다. */
+export function whereText({ areas, places = [] }: Pick<Early, "areas" | "places">, max = 4): string {
+  if (!places.length) return areasText(areas);
+  const names = places.slice(0, max).map(placeName).join(", ");
+  return places.length > max ? `${names} 외 ${places.length - max}곳` : names;
 }
 /** friends: 부른 친구 수, by: 부른 사람의 번호 */
 export type EarlyRow = Early & { id: string; created_at: string; level: LevelStep | null; friends?: number; by?: string | null };
@@ -99,6 +118,15 @@ export function countBy<K extends string>(names: Record<K, string>, rows: K[][])
     .sort((a, b) => b.count - a.count);
 }
 
+/** 갈 수 있다는 사람이 많은 구와 시부터. 그 사람들이 많이 고른 시간도 둘까지 함께 센다. */
+export function topPlaces(rows: Pick<Early, "times" | "places">[]) {
+  const here = new Map<string, TimeKey[][]>();
+  for (const r of rows) for (const id of new Set(r.places)) here.set(id, [...(here.get(id) ?? []), r.times]);
+  return [...here]
+    .map(([id, times]) => ({ id, count: times.length, times: countBy(TIMES, times).filter((t) => t.count > 0).slice(0, 2) }))
+    .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id, "ko"));
+}
+
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const supabase = getSupabase();
   if (!supabase) throw new Error("no_supabase");
@@ -107,10 +135,10 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> 
   return data as T;
 }
 export const loadEarly = (): Promise<EarlyHome> => (getSupabase() ? rpc("early_home") : Promise.resolve({ count: null, mine: null }));
-export async function saveEarly(e: Early): Promise<void> {
+export async function saveEarly(e: Pick<Early, "phone" | "times"> & { places: string[] }): Promise<void> {
   await ensureAnonymousSession();
   const code = takeInvite();
-  await rpc<null>("save_early", { p_phone: e.phone, p_times: e.times, p_areas: e.areas, ...(code && { p_code: code }) });
+  await rpc<null>("save_early", { p_phone: e.phone, p_times: e.times, p_areas: areasOf(e.places), p_places: e.places, ...(code && { p_code: code }) });
   try {
     localStorage.removeItem(INVITE_KEY);
   } catch {}

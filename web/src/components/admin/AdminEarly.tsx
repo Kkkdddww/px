@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { dropEarly, loadEarlyRows, smsLink } from "@/lib/admin";
 import { LEVEL_LABEL, levelText, type Level } from "@/lib/card";
-import { AREA_KEYS, AREA_NAMES, areasText, countBy, phaseOf, TIMES, timesText, type AreaKey, type EarlyRow } from "@/lib/early";
+import { AREA_KEYS, AREA_NAMES, countBy, phaseOf, placeName, TIMES, timesText, topPlaces, whereText, type AreaKey, type EarlyRow } from "@/lib/early";
 import { phoneText } from "@/lib/match";
 import { ctaGray, Failed, Loading, Notice, StepPage, sub, useToast } from "../MatchUi";
 
@@ -52,7 +52,8 @@ export function AdminEarly() {
 
 function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) {
   const [text, setText] = useState(() => `(광고) [탭인] ${phaseOf(Date.now()) === "open" ? "시즌 1 매치" : "시즌 1 테스트 매치"}가 열렸어요!\n${location.origin}\n그만 받으려면 ‘그만’이라고 답장해 주세요.`);
-  const [area, setArea] = useState<AreaKey | null>(null);
+  /** 권역의 키이거나 구와 시의 id. 비어 있으면 모두 */
+  const [where, setWhere] = useState("");
   const [sent, setSent] = useState(readSent);
   const [asking, setAsking] = useState<string | null>(null);
   const { toast, say, copy } = useToast();
@@ -72,13 +73,15 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
     }
   };
   const known = rows.flatMap((r) => (r.level ? [[r.level.level]] : []));
-  const people = area ? rows.filter((r) => r.areas.includes(area)) : rows;
+  const places = topPlaces(rows);
+  const people = where ? rows.filter((r) => r.areas.includes(where as AreaKey) || r.places?.includes(where)) : rows;
   const done = people.filter((r) => sent.includes(r.id)).length;
 
   return (
     <>
+      <Places list={places} />
       <Counts title="시간" list={countBy(TIMES, rows.map((r) => r.times))} />
-      <Counts title="동네" list={countBy(AREA_NAMES, rows.map((r) => r.areas))} />
+      <Counts title="권역" list={countBy(AREA_NAMES, rows.map((r) => r.areas))} />
       {known.length > 0 && <Counts title={`레벨 (${known.length}명만 알아요)`} list={countBy<Level>(LEVEL_LABEL, known)} />}
 
       <section className="mt-9">
@@ -89,13 +92,24 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
         <p className={`mt-1.5 ${sub}`}>매치 주소로 바꿔 보내면 더 좋아요. 밤 9시부터 아침 8시까지는 보내지 마세요.</p>
         <label className="mt-5 block text-[17px] font-bold">
           받을 사람
-          <select value={area ?? ""} onChange={(e) => setArea((e.target.value || null) as AreaKey | null)} className="mt-2 h-14 w-full rounded-2xl bg-fill px-4 text-[16px] font-semibold outline-brand">
+          <select value={where} onChange={(e) => setWhere(e.target.value)} className="mt-2 h-14 w-full rounded-2xl bg-fill px-4 text-[16px] font-semibold outline-brand">
             <option value="">모두 {rows.length}명</option>
-            {AREA_KEYS.map((k) => (
-              <option key={k} value={k}>
-                {AREA_NAMES[k]} {rows.filter((r) => r.areas.includes(k)).length}명
-              </option>
-            ))}
+            <optgroup label="권역">
+              {AREA_KEYS.map((k) => (
+                <option key={k} value={k}>
+                  {AREA_NAMES[k]} {rows.filter((r) => r.areas.includes(k)).length}명
+                </option>
+              ))}
+            </optgroup>
+            {places.length > 0 && (
+              <optgroup label="구와 시">
+                {places.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {placeText(p.id)} {p.count}명
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </label>
         <button type="button" onClick={() => copy(people.map((r) => r.phone).join("\n"), `번호 ${people.length}개를 복사했어요`)} className={`mt-4 ${ctaGray}`}>
@@ -131,7 +145,7 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
               <p className={sub}>
                 {timesText(r.times)}
                 <br />
-                {areasText(r.areas)}
+                {whereText(r, 12)}
                 {r.level && `, ${levelText(r.level)}`}
                 {!!r.friends && (
                   <>
@@ -157,6 +171,42 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
       </section>
       {toast}
     </>
+  );
+}
+
+/** 광역시는 "부산 부산"이라 한 번만 적는다. */
+const placeText = (id: string) => (id.startsWith(`${placeName(id)} `) ? placeName(id) : id);
+
+/** 체육관을 먼저 알아볼 곳. 갈 수 있다는 사람이 많은 순서로, 그 사람들이 많이 고른 시간도 보여 준다. */
+function Places({ list }: { list: ReturnType<typeof topPlaces> }) {
+  const [all, setAll] = useState(false);
+  if (!list.length) return null;
+  return (
+    <section className="mt-8">
+      <div className="flex min-h-11 items-center justify-between">
+        <h2 className="text-[17px] font-bold">체육관을 먼저 알아볼 곳</h2>
+        {list.length > 5 && (
+          <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-mr-2 h-11 px-2 text-[15px] font-medium text-[#6B7684]">
+            {all ? "접기" : "모두 보기"}
+          </button>
+        )}
+      </div>
+      <ol>
+        {(all ? list : list.slice(0, 5)).map((p, i) => (
+          <li key={p.id} className="flex gap-3 py-2.5 text-[17px] leading-snug font-bold">
+            <span className="w-6 shrink-0 text-[#B4531D]">{i + 1}</span>
+            <div className="min-w-0 flex-1">
+              <p className="flex justify-between gap-4">
+                {placeText(p.id)}
+                <span className="shrink-0">{p.count}명</span>
+              </p>
+              <p className={`mt-0.5 ${sub}`}>{p.times.map((t) => `${t.name} ${t.count}명`).join(", ")}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className={`mt-1 ${sub}`}>한 사람이 여러 곳을 골라서, 더하면 등록한 사람보다 많아요</p>
+    </section>
   );
 }
 

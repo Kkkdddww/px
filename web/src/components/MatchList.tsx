@@ -3,7 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { areasText, COUPON, COUPON_RULE, loadEarly, PHASE_TEXT, phaseOf, timesText, type EarlyHome } from "@/lib/early";
+import { COUPON, COUPON_RULE, loadEarly, PHASE_TEXT, phaseOf, timesText, whereText, type EarlyHome } from "@/lib/early";
 import type { Card } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
 import { preloadKakao } from "@/lib/kakaoShare";
@@ -125,7 +125,7 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
           <p className={sub}>
             {timesText(mine.times)}
             <br />
-            {areasText(mine.areas)}
+            {whereText(mine)}
           </p>
           {card ? (
             <Link href="/map" className="mt-3 flex min-h-11 items-center justify-between gap-4">

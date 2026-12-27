@@ -1,10 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AREA_GROUPS, AREA_KEYS, AREAS, COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type EarlyHome, type TimeKey } from "@/lib/early";
+import { COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type EarlyHome, type TimeKey } from "@/lib/early";
 import { loadMyCard } from "@/lib/cards";
 import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
 import { errorText, MIN_AGE, phoneDigits, phoneText } from "@/lib/match";
@@ -12,6 +13,9 @@ import hands from "../../public/brand/hands.jpg";
 import { KakaoButton } from "./KakaoButton";
 import { Pick } from "./MatchAfter";
 import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
+
+// 지도 모양이 커서 이 단계에 왔을 때만 받는다.
+const PlacePicker = dynamic(() => import("./PlacePicker").then((m) => m.PlacePicker), { ssr: false, loading: () => <Loading /> });
 
 const h1 = "mt-1 text-[26px] leading-[1.32] font-bold tracking-[-1px]";
 const flip = <K,>(list: K[], key: K) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
@@ -40,7 +44,7 @@ export function EarlyForm() {
   const [had, setHad] = useState(false);
   const [step, setStep] = useState(0);
   const [times, setTimes] = useState<TimeKey[]>([]);
-  const [areas, setAreas] = useState<AreaKey[]>([]);
+  const [places, setPlaces] = useState<string[]>([]);
   const [phone, setPhone] = useState("");
   const [adult, setAdult] = useState(false);
   const [sms, setSms] = useState(false);
@@ -57,7 +61,7 @@ export function EarlyForm() {
         setOpened(!!opened);
         setHad(!!mine);
         setTimes(mine?.times ?? []);
-        setAreas(mine?.areas ?? []);
+        setPlaces(mine?.places ?? []);
         setPhone(mine?.phone ?? "");
         setAdult(!!mine);
         setSms(!!mine);
@@ -81,7 +85,7 @@ export function EarlyForm() {
   const save = async () => {
     setBusy(true);
     try {
-      await saveEarly({ phone: phoneDigits(phone), times, areas });
+      await saveEarly({ phone: phoneDigits(phone), times, places });
       // 초대 코드는 등록해야 생긴다. 못 불러와도 등록은 끝났다.
       const [home, card] = await Promise.all([loadEarly().catch(() => null), loadMyCard().catch(() => null)]);
       setHome(home);
@@ -142,7 +146,7 @@ export function EarlyForm() {
       </main>
     );
 
-  const ok = [times.length > 0, areas.length > 0, /^01\d{8,9}$/.test(phoneDigits(phone)) && adult && sms][step];
+  const ok = [times.length > 0, places.length > 0, /^01\d{8,9}$/.test(phoneDigits(phone)) && adult && sms][step];
   return (
     <form
       onSubmit={(e) => {
@@ -153,6 +157,7 @@ export function EarlyForm() {
       }}
     >
       <StepPage
+        fill={step === 1}
         back={step ? () => go(step - 1) : "/"}
         action={
           had && (
@@ -163,7 +168,7 @@ export function EarlyForm() {
         }
         foot={
           <button type="submit" disabled={!ok || busy} className={cta}>
-            {busy ? "잠시만요…" : step < 2 ? "다음" : had ? "바꾸기" : opened ? "알림 받기" : "사전등록하기"}
+            {busy ? "잠시만요…" : step === 1 && places.length ? `다음 (${places.length}곳)` : step < 2 ? "다음" : had ? "바꾸기" : opened ? "알림 받기" : "사전등록하기"}
           </button>
         }
       >
@@ -183,23 +188,8 @@ export function EarlyForm() {
         )}
         {step === 1 && (
           <>
-            <h1 className={h1}>어디까지 갈 수 있어요?</h1>
-            <p className={`mt-1.5 mb-4 ${sub}`}>사는 곳이 아니라 뛰러 갈 수 있는 곳을 모두 골라 주세요. 서울부터 열고 많이 고른 곳으로 넓혀 갈게요.</p>
-            {AREA_GROUPS.map((group) => (
-              <section key={group} className="mt-6 first-of-type:mt-0">
-                <h2 className="text-[15px] font-semibold text-[#6B7684]">{group}</h2>
-                <ul>
-                  {AREA_KEYS.filter((k) => AREAS[k].group === group).map((k) => (
-                    <Pick key={k} on={areas.includes(k)} onClick={() => setAreas(flip(areas, k))}>
-                      <span className="min-w-0 leading-snug">
-                        {AREAS[k].name}
-                        {AREAS[k].places && <span className={`mt-0.5 block ${sub}`}>{AREAS[k].places}</span>}
-                      </span>
-                    </Pick>
-                  ))}
-                </ul>
-              </section>
-            ))}
+            <h1 className={h1}>어디까지 뛰러 갈 수 있어요?</h1>
+            <PlacePicker value={places} onChange={setPlaces} first={had && !places.length ? "이제 지도에서 골라요. 먼저 지역을 하나 골라 주세요" : undefined} />
           </>
         )}
         {step === 2 && (
