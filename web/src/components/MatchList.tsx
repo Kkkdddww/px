@@ -9,6 +9,7 @@ import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, p
 import gym from "../../public/brand/gym.jpg";
 import play from "../../public/brand/play.jpg";
 import season from "../../public/brand/season.jpg";
+import { CouponLink } from "./Coupon";
 import { InviteButton, shareSeason } from "./EarlyForm";
 import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
 import { useLogin } from "./Login";
@@ -78,6 +79,11 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
           text="지금 열린 매치는 자리가 다 찼어요"
         />
       )}
+      {list.length > 0 && (early.coupons ?? 0) > 0 && (
+        <div className="mt-3">
+          <CouponLink count={early.coupons!} />
+        </div>
+      )}
       <Days list={list} now={now} />
       {list.length > 0 && (
         <Link href="/season" className="mt-6 flex min-h-11 items-center justify-between gap-4">
@@ -116,7 +122,11 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
               <span className={`mt-0.5 block ${sub}`}>{COUPON_RULE}</span>
             </p>
           )}
-          {coupons > 0 && <p className="mt-2 text-[16px] font-bold text-[#B4531D]">지금 쿠폰 {coupons}장이 있어요</p>}
+          {coupons > 0 && (
+            <div className="mt-4">
+              <CouponLink count={coupons} />
+            </div>
+          )}
           <div className="mt-4">
             <InviteButton code={code} say={say} />
           </div>

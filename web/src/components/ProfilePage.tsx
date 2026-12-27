@@ -10,6 +10,7 @@ import { bySeason, INTRO_POSITIONS, loadProfile, placeText, playStyle, PRAISE_TE
 import gym from "../../public/brand/gym.jpg";
 import { Arrow, cta, ctaGray, Failed, ListRow, Loading, Notice, PhotoTop, Row, StepPage, sub, TabPage, useToast } from "./MatchUi";
 import { LevelBadge } from "./LevelBadge";
+import { CouponLink, useFreeCoupons } from "./Coupon";
 import { LoginLine, useLogin } from "./Login";
 import { Radar } from "./PlayerCard";
 import { Sheet } from "./Sheet";
@@ -68,6 +69,7 @@ function whoAmI(profile: Profile | null, card: Card | null) {
 function Season({ profile, card, now }: Mine) {
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState(false);
+  const coupons = useFreeCoupons();
   const all = profile?.past ?? [];
   const season = seasonOf(now);
   const past = all.filter((m) => Date.parse(m.starts_at) >= season.from);
@@ -108,6 +110,12 @@ function Season({ profile, card, now }: Mine) {
           {profile.upcoming.map((m) => (
             <ListRow key={m.id} href={`/match/${m.id}`} title={whenText(m.starts_at, now)} badge={MY_STATUS[m.my_status]} hot name={placeText(m)} photo={m.venue?.photo_url ?? null} />
           ))}
+        </Section>
+      )}
+
+      {coupons > 0 && (
+        <Section title="내 쿠폰">
+          <CouponLink count={coupons} />
         </Section>
       )}
 
@@ -283,6 +291,7 @@ export function InfoPage() {
       <ul className="mt-6">
         {!card && profile?.intro && <Go href="/start?next=/profile/info">이름, 포지션, 레벨 바꾸기</Go>}
         <Go href={card ? "/me" : "/card/new"}>{card ? "내 농구 카드" : "농구 카드 만들기"}</Go>
+        <Go href="/coupons">내 쿠폰</Go>
         <Go href="/level">레벨 안내</Go>
         <Go href="/map">우리 동네 농구인</Go>
         <Go href="/courts">야외 코트 지도</Go>

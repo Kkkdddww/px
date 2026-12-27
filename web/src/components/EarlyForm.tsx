@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AREA_GROUPS, AREA_KEYS, AREAS, COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type EarlyHome, type TimeKey } from "@/lib/early";
 import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
-import { errorText, phoneDigits, phoneText } from "@/lib/match";
+import { errorText, MIN_AGE, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
 import { KakaoButton } from "./KakaoButton";
 import { Pick } from "./MatchAfter";
@@ -197,7 +197,7 @@ export function EarlyForm() {
             <p className={`mt-2.5 ${sub}`}>매치 소식을 보낼 때만 써요</p>
             <div className="mt-7 grid gap-1">
               <Check on={adult} set={setAdult}>
-                만 19세 이상이고,{" "}
+                만 {MIN_AGE}세 이상이고,{" "}
                 <Link href="/privacy" target="_blank" className="font-bold text-t1 underline underline-offset-2">
                   개인정보 수집
                 </Link>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MIN_AGE } from "@/lib/match";
 import { ContactLine, DocPage, Part } from "@/components/DocPage";
 
 export const metadata: Metadata = { title: "개인정보 처리방침 · 탭인" };
@@ -71,7 +72,7 @@ export default function Page() {
       </Part>
       <Part title="내 권리">
         <li>내 정보를 언제든 보고, 고치고, 지울 수 있어요. 동의하지 않으면 카드를 만들거나 매치를 신청할 수 없지만, 매치 목록과 지도는 볼 수 있어요</li>
-        <li>만 14세가 안 되면 카드를 만들 수 없고, 만 19세가 안 되면 매치를 신청할 수 없어요</li>
+        <li>만 14세가 안 되면 카드를 만들 수 없고, 만 {MIN_AGE}세가 안 되면 사전등록과 매치 신청을 할 수 없어요</li>
       </Part>
       <Part title="문의">
         <li>

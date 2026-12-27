@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
 import {
-  canRefund, clock, errorText, FACILITIES, feeText, GENDERS, holdText, leaveMatch, lengthText, levelShare, loadMatch, longDay, markSent, MATCH_LEVELS, placeText,
+  canRefund, clock, errorText, FACILITIES, feeText, GENDERS, holdText, leaveMatch, lengthText, levelShare, loadMatch, longDay, markSent, MATCH_LEVELS, placeText, setMatchCoupon,
   shortDay, teamsText, timeText, type MyMatch,
 } from "@/lib/match";
 import { LEVEL_LABEL, LEVELS, levelText } from "@/lib/card";
@@ -145,7 +145,16 @@ export function MatchDetail({ id }: { id: string }) {
             <Row label="매치">
               {shortDay(m.starts_at)} {clock(m.starts_at)}
             </Row>
-            {off > 0 && <Row label="쿠폰">{feeText(off)} 할인</Row>}
+            {(off > 0 || (waiting && !!m.coupon)) && (
+              <Row label="쿠폰">
+                {off > 0 && `${feeText(off)} 할인`}
+                {waiting && (
+                  <button type="button" disabled={busy} onClick={() => run(() => setMatchCoupon(id, !off))} className={`-my-2 h-11 pl-3 font-bold disabled:opacity-50 ${off ? "text-[#6B7684]" : "text-[#B4531D]"}`}>
+                    {off ? "빼기" : `${feeText(m.coupon!)} 쓰기`}
+                  </button>
+                )}
+              </Row>
+            )}
             <Row label="은행">{me.account.bank}</Row>
             <Row label="계좌">
               <span className="select-all">{me.account.number}</span>
