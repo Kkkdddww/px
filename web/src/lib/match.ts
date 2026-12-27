@@ -6,6 +6,9 @@ export type MatchStatus = "open" | "confirmed" | "done" | "canceled";
 export type MatchLevel = "any" | "rookie" | "starter" | "ace";
 export type Gender = "all" | "female" | "male";
 
+/** 사전등록과 매치 신청을 할 수 있는 나이. 만 19세 미만은 보호자 허락도 받는다. */
+export const MIN_AGE = 16;
+
 export interface Venue {
   id: string;
   name: string;
@@ -119,6 +122,8 @@ export async function applyMatch(id: string, name: string, phone: string): Promi
   return rpc("match_apply", { p_id: id, p_name: name, p_phone: phone });
 }
 export const markSent = (id: string) => rpc<MyMatch>("match_sent", { p_id: id });
+/** 돈을 보내기 전에 쿠폰을 쓰거나 뺀다. 낼 돈은 fee - me.discount */
+export const setMatchCoupon = (id: string, use: boolean) => rpc<MyMatch>("match_coupon", { p_id: id, p_use: use });
 export const leaveMatch = (id: string) => rpc<MyMatch>("match_leave", { p_id: id });
 
 /** 문자로 받은 개인 링크(?t=)로 들어오면 그 기록을 이 브라우저로 옮긴다. */
@@ -273,6 +278,8 @@ export function shortDay(at: string | number): string {
   const d = kst(at);
   return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${WEEK[d.getUTCDay()]}`;
 }
+/** 1월 9일 */
+export const monthDay = (at: string | number) => shortDay(at).split(" ").slice(0, 2).join(" ");
 export const longDay = (at: string | number) => `${shortDay(at)}요일`;
 export const weekdayOf = (at: string | number) => WEEK[kst(at).getUTCDay()];
 
@@ -345,6 +352,7 @@ const ERRORS: Record<string, string> = {
   already_joined: "이미 신청한 번호예요",
   no_account: "아직 입금받을 계좌가 없어요",
   hold_expired: "입금 기한이 지났어요. 다시 신청해 주세요.",
+  no_coupon: "쓸 수 있는 쿠폰이 없어요",
   vote_closed: "투표가 끝났어요",
   venue_required: "먼저 체육관을 정해 주세요",
   past_time: "이미 지난 시간이에요",

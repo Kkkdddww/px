@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MIN_AGE } from "@/lib/match";
 import { ContactLine, DocPage, Part } from "@/components/DocPage";
 
 export const metadata: Metadata = { title: "이용약관 · 탭인" };
@@ -14,7 +15,8 @@ export default function Page() {
         <li>뛴 기록과 같이 뛴 사람들의 한마디를 시즌에 남겨요</li>
       </Part>
       <Part title="2. 신청할 수 있는 사람">
-        <li>매치는 만 19세부터 신청할 수 있어요</li>
+        <li>매치는 만 {MIN_AGE}세부터 신청할 수 있어요</li>
+        <li>만 19세가 안 되면 부모님 같은 보호자의 허락을 받고 신청해 주세요. 허락 없이 신청했다면 보호자나 본인이 취소할 수 있어요</li>
         <li>본인 이름과 전화번호로 신청해 주세요. 다른 사람의 정보로 신청하면 취소될 수 있어요</li>
       </Part>
       <Part title="3. 신청과 참가비">

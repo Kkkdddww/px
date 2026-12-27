@@ -4,12 +4,13 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { areasText, COUPON, COUPON_RULE, loadEarly, seasonText, timesText, type EarlyHome } from "@/lib/early";
+import { preloadKakao } from "@/lib/kakaoShare";
 import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
 import gym from "../../public/brand/gym.jpg";
 import play from "../../public/brand/play.jpg";
 import season from "../../public/brand/season.jpg";
-import { shareSeason } from "./EarlyForm";
-import { KakaoButton } from "./KakaoButton";
+import { CouponLink } from "./Coupon";
+import { InviteButton, shareSeason } from "./EarlyForm";
 import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
 import { useLogin } from "./Login";
 import { SiteFooter } from "./SiteFooter";
@@ -78,6 +79,11 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
           text="지금 열린 매치는 자리가 다 찼어요"
         />
       )}
+      {list.length > 0 && (early.coupons ?? 0) > 0 && (
+        <div className="mt-3">
+          <CouponLink count={early.coupons!} />
+        </div>
+      )}
       <Days list={list} now={now} />
       {list.length > 0 && (
         <Link href="/season" className="mt-6 flex min-h-11 items-center justify-between gap-4">
@@ -116,9 +122,13 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
               <span className={`mt-0.5 block ${sub}`}>{COUPON_RULE}</span>
             </p>
           )}
-          {coupons > 0 && <p className="mt-2 text-[16px] font-bold text-[#B4531D]">지금 쿠폰 {coupons}장이 있어요</p>}
+          {coupons > 0 && (
+            <div className="mt-4">
+              <CouponLink count={coupons} />
+            </div>
+          )}
           <div className="mt-4">
-            <KakaoButton onClick={() => shareSeason(say, code)}>친구 부르기</KakaoButton>
+            <InviteButton code={code} say={say} />
           </div>
         </div>
       ) : (
@@ -143,6 +153,7 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
 
 function InviteLine({ code }: { code?: string | null }) {
   const { toast, say } = useToast();
+  useEffect(preloadKakao, []);
   return (
     <>
       <button type="button" onClick={() => shareSeason(say, code)} className="flex min-h-11 w-full items-center justify-between gap-4 text-left">

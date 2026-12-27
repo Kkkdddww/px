@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { applyMatch, clock, errorText, feeText, loadMatch, phoneDigits, phoneText, placeText, shortDay, type MyMatch } from "@/lib/match";
+import { applyMatch, clock, errorText, feeText, loadMatch, phoneDigits, MIN_AGE, phoneText, placeText, shortDay, type MyMatch } from "@/lib/match";
+import { Ticket } from "./Coupon";
 import { cta, Failed, field, Loading, StepPage, sub, useToast } from "./MatchUi";
 
 export function MatchApply({ id }: { id: string }) {
@@ -52,7 +53,7 @@ export function MatchApply({ id }: { id: string }) {
         foot={
           <>
             <p className="mb-3 text-center text-[14px] font-medium text-[#6B7684]">
-              만 19세 이상이고,{" "}
+              만 {MIN_AGE}세 이상이고 만 19세가 안 되면 보호자 허락을 받았어요.{" "}
               <Link href="/refund" target="_blank" className="underline underline-offset-2">
                 환불 규칙
               </Link>
@@ -82,9 +83,10 @@ export function MatchApply({ id }: { id: string }) {
         </label>
         <p className={`mt-2.5 ${sub}`}>매치와 환불을 알릴 때만 써요</p>
         {!!match.coupon && (
-          <p className="mt-6 text-[16px] font-bold text-[#B4531D]">
-            쿠폰 {feeText(match.coupon)}을 써서 {match.fee > match.coupon ? `${feeText(match.fee - match.coupon)}만 보내면 돼요` : "참가비가 없어요"}
-          </p>
+          <section className="mt-9">
+            <h2 className="mb-2 text-[15px] font-bold">쿠폰</h2>
+            <Ticket amount={feeText(match.coupon)} text={match.fee > match.coupon ? `${feeText(match.fee - match.coupon)}만 보내면 돼요` : "참가비를 안 내도 돼요"} stub="쓸게요" />
+          </section>
         )}
         {match.fee > 0 && <p className={`mt-6 ${sub}`}>매치 2일 전까지 취소하면 전액 돌려드려요. 그 뒤에는 환불이 어려울 수 있어요.</p>}
       </StepPage>

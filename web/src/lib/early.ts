@@ -48,6 +48,16 @@ export interface EarlyHome {
 export const COUPON = { amount: "2,000원", max: 5, until: "3월 31일" } as const;
 export const COUPON_RULE = `최대 ${COUPON.max}장, 매치마다 한 장씩, ${COUPON.until}까지`;
 
+export interface Coupon {
+  id: string;
+  amount: number;
+  expires_at: string;
+  state: "free" | "used" | "expired";
+  /** 이 쿠폰을 쓴 매치 */
+  match_id: string | null;
+  match_at: string | null;
+}
+
 const INVITE_KEY = "tapin.invite";
 /** 친구 링크(/season?i=)로 들어왔으면 등록할 때까지 기억한다. */
 export function keepInvite(search: string) {
@@ -95,5 +105,11 @@ export async function saveEarly(e: Early): Promise<void> {
   try {
     localStorage.removeItem(INVITE_KEY);
   } catch {}
+}
+/** 처음 온 사람에게 계정을 만들지 않도록, 이미 기록이 있는 브라우저에서만 묻는다. */
+export async function loadCoupons(): Promise<Coupon[]> {
+  const supabase = getSupabase();
+  if (!supabase || !(await supabase.auth.getSession()).data.session) return [];
+  return rpc("my_coupons");
 }
 export const leaveEarly = () => rpc<null>("leave_early");

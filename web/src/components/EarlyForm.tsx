@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AREA_GROUPS, AREA_KEYS, AREAS, COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type EarlyHome, type TimeKey } from "@/lib/early";
-import { shareToKakao } from "@/lib/kakaoShare";
-import { errorText, phoneDigits, phoneText } from "@/lib/match";
+import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
+import { errorText, MIN_AGE, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
 import { KakaoButton } from "./KakaoButton";
 import { Pick } from "./MatchAfter";
@@ -23,7 +23,13 @@ export async function shareSeason(say: (text: string) => void, code?: string | n
     imageUrl: `${location.origin}/brand/og.jpg`,
     button: "사전등록하기",
   });
-  if (result === "copied") say("링크를 복사했어요");
+  if (result === "copied") say("링크를 복사했어요. 친구에게 붙여 넣어 주세요.");
+}
+
+export function InviteButton({ code, say, children = "친구 부르기" }: { code?: string | null; say: (text: string) => void; children?: React.ReactNode }) {
+  // 누른 뒤에 받으면 휴대폰이 카카오톡 창을 막는다.
+  useEffect(preloadKakao, []);
+  return <KakaoButton onClick={() => shareSeason(say, code)}>{children}</KakaoButton>;
 }
 
 /** 시즌 1 사전등록: 시간, 동네, 전화번호를 하나씩 묻는다. 이미 했으면 고치거나 그만둘 수 있다. */
@@ -112,7 +118,7 @@ export function EarlyForm() {
             </p>
           )}
           <div className={`${home?.event ? "mt-4" : "mt-7"} grid gap-1.5`}>
-            <KakaoButton onClick={() => shareSeason(say, home?.code)}>같이 뛸 친구 부르기</KakaoButton>
+            <InviteButton code={home?.code} say={say}>같이 뛸 친구 부르기</InviteButton>
             <button type="button" onClick={() => router.replace("/")} className="h-12 text-[16px] font-semibold">
               처음 화면으로
             </button>
@@ -191,7 +197,7 @@ export function EarlyForm() {
             <p className={`mt-2.5 ${sub}`}>매치 소식을 보낼 때만 써요</p>
             <div className="mt-7 grid gap-1">
               <Check on={adult} set={setAdult}>
-                만 19세 이상이고,{" "}
+                만 {MIN_AGE}세 이상이고,{" "}
                 <Link href="/privacy" target="_blank" className="font-bold text-t1 underline underline-offset-2">
                   개인정보 수집
                 </Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine, DocPage } from "@/components/DocPage";
+import { MIN_AGE } from "@/lib/match";
 import { COUPON, COUPON_RULE } from "@/lib/early";
 
 export const metadata: Metadata = { title: "자주 묻는 질문 · 탭인", description: "혼자 가도 되는지, 참가비는 어떻게 내는지, 취소하면 어떻게 되는지 모았어요." };
@@ -14,7 +15,7 @@ const FAQ: [string, [string, React.ReactNode][]][] = [
       ["혼자 가도 되나요?", "네. 온 사람을 비슷한 인원으로 나눠서 팀을 만들어요. 친구와 함께라면 각자 신청해 주세요."],
       ["농구를 못해도 되나요?", "그럼요. 매치마다 수준이 적혀 있어요. ‘누구나’나 ‘루키’ 매치를 골라 주세요."],
       ["몇 명이 뛰나요?", "5대5로 뛰어요. 15명이 오면 세 팀으로 나눠 돌아가며 뛰어요. 정원은 매치마다 적혀 있어요."],
-      ["누구나 신청할 수 있나요?", "만 19세부터 신청할 수 있어요."],
+      ["누구나 신청할 수 있나요?", `만 ${MIN_AGE}세부터 신청할 수 있어요. 만 19세가 안 되면 보호자 허락을 받고 신청해 주세요.`],
       ["앱을 깔아야 하나요?", "아니요. 가입 없이 이 사이트에서 바로 신청해요."],
       ["열린 매치가 안 보여요", "아직 준비하고 있는 거예요. 날짜와 체육관이 정해지면 첫 화면에 올라와요. 사전등록하면 문자로 알려 드려요."],
     ],
