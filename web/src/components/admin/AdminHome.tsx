@@ -65,9 +65,12 @@ function List({ home, now }: { home: AdminHomeData; now: number }) {
           </div>
         </section>
       )}
-      <nav className="mt-10 flex gap-5 text-[15px] font-semibold text-[#6B7684]">
+      <nav className="mt-10 flex flex-wrap gap-x-5 text-[15px] font-semibold text-[#6B7684]">
         <Link href="/admin/early" className="py-2 underline underline-offset-4">
           사전등록
+        </Link>
+        <Link href="/admin/news" className="py-2 underline underline-offset-4">
+          공지사항
         </Link>
         <Link href="/admin/settings" className="py-2 underline underline-offset-4">
           계좌와 체육관
