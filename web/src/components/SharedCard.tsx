@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Card } from "@/lib/card";
 import { isSampleMode, loadMyCard } from "@/lib/cards";
 import { FlipCard } from "./FlipCard";
+import { BackLink } from "./MatchUi";
 
 export function SharedCard({ slug, card: loaded }: { slug: string; card: Card | "none" | "error" }) {
   const [mine, setMine] = useState<Card | null>(null);
@@ -19,7 +20,10 @@ export function SharedCard({ slug, card: loaded }: { slug: string; card: Card | 
 
   if (!card)
     return (
-      <div className="mx-auto flex min-h-dvh max-w-[420px] flex-col items-center justify-center px-6 text-center text-white">
+      <div className="relative mx-auto flex min-h-dvh max-w-[420px] flex-col items-center justify-center px-6 text-center text-white">
+        <div className="absolute top-[max(8px,env(safe-area-inset-top))] left-5">
+          <BackLink href="/" />
+        </div>
         <h1 className="text-[26px] font-extrabold tracking-[-0.6px]">
           {loaded === "error" ? "카드를 불러오지 못했어요" : "이 카드는 지금 볼 수 없어요"}
         </h1>
@@ -33,7 +37,10 @@ export function SharedCard({ slug, card: loaded }: { slug: string; card: Card | 
     );
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[420px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
+    <div className="mx-auto flex min-h-dvh max-w-[420px] flex-col px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
+      <div className="text-white">
+        <BackLink href="/" />
+      </div>
       <h1 className="sr-only">{card.name}의 농구 카드</h1>
       <div className="mx-auto my-auto w-full max-w-[350px]">
         <FlipCard card={card} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />

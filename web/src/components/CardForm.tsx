@@ -28,6 +28,7 @@ import {
 } from "@/lib/card";
 import { loadMyCard, saveCard, setCardOptions } from "@/lib/cards";
 import { isRegion } from "@/lib/regions";
+import { BackLink } from "./MatchUi";
 import { Radar } from "./PlayerCard";
 import { LevelList } from "./LevelList";
 import { RegionPicker } from "./RegionPicker";
@@ -133,6 +134,12 @@ export function CardForm() {
     })();
     return () => {
       cancelled = true;
+      // 떠난 화면이 그대로 남아 있다가 다시 보일 수 있어서 처음으로 되돌린다. 적던 내용은 sessionStorage에 있다.
+      setDraft(null);
+      setSaving(false);
+      setError(null);
+      setShow(null);
+      setAgreed(false);
     };
     // 처음 한 번만 채운다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -166,7 +173,7 @@ export function CardForm() {
       if (!hasCard && show) await setCardOptions(card, { is_public: true }).catch((e: unknown) => console.error("카드 공개 실패:", e));
       sessionStorage.removeItem(DRAFT_KEY);
       // 처음 만든 카드만 입장 연출을 보여 준다.
-      router.replace(hasCard ? "/me" : "/me?new=1");
+      router.replace(hasCard ? "/me?made=1" : "/me?new=1");
     } catch (e) {
       console.error("카드 저장 실패:", e);
       const text = String(e);
@@ -183,9 +190,7 @@ export function CardForm() {
     <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-white px-5 pt-[max(12px,env(safe-area-inset-top))]">
       <div className="flex items-center gap-3">
         {step === 1 ? (
-          <Link href={editing ? "/me" : "/"} aria-label="나가기" className="-ml-2.5 p-2.5">
-            <BackIcon />
-          </Link>
+          <BackLink href={editing ? "/me" : "/"} label="나가기" />
         ) : (
           <button type="button" onClick={() => window.history.back()} aria-label="앞 단계로" className="-ml-2.5 p-2.5">
             <BackIcon />

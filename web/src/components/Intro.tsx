@@ -50,6 +50,12 @@ export function Intro() {
       console.error("온보딩 열기 실패:", e);
       router.replace(to);
     });
+    // 떠난 화면이 그대로 남아 있다가 다시 보일 수 있어서 처음으로 되돌린다.
+    return () => {
+      setNext(null);
+      setStep(0);
+      setBusy(false);
+    };
   }, [router]);
 
   if (next === null) return <StepPage back="/"><Loading /></StepPage>;

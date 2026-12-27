@@ -92,8 +92,8 @@ const BackIcon = () => (
     <path d="M15 4l-8 8 8 8" />
   </svg>
 );
-/** 들어온 화면으로 돌아간다. 링크로 바로 들어왔다면 href로 간다. */
-export function BackLink({ href, label = "뒤로" }: { href: string; label?: string }) {
+/** 들어온 화면으로 돌아간다. 링크로 바로 들어왔다면 href로 간다. up이면 늘 href로 간다. */
+export function BackLink({ href, label = "뒤로", up = false }: { href: string; label?: string; up?: boolean }) {
   const router = useRouter();
   return (
     <Link
@@ -101,7 +101,7 @@ export function BackLink({ href, label = "뒤로" }: { href: string; label?: str
       aria-label={label}
       className={backBox}
       onNavigate={(e) => {
-        if (!cameFromInside()) return;
+        if (up || !cameFromInside()) return;
         e.preventDefault();
         router.back();
       }}
@@ -132,14 +132,14 @@ export function StepPage({ back, action, foot, fill = false, children }: { back:
   );
 }
 
-/** 로고와 메뉴가 있는 화면. 넓은 화면에서는 메뉴가 위에 있다. */
-export function TabPage({ active, title, action, bleed = false, children }: { active: Tab; title?: string; bleed?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
+/** 로고와 메뉴가 있는 화면. 넓은 화면에서는 메뉴가 위에 있다. 탭에서 한 번 더 들어온 화면은 back을 주면 로고 자리에 뒤로 가기가 나온다. */
+export function TabPage({ active, title, back, action, bleed = false, children }: { active: Tab; title?: string; back?: string; bleed?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className={`min-h-dvh bg-white pb-28 ${bleed ? "md:pt-4" : "pt-[max(16px,env(safe-area-inset-top))]"}`}>
       <div className="mx-auto max-w-[760px] px-5">
       {title && <h1 className="sr-only">{title}</h1>}
       <header className={`h-11 items-center justify-between ${bleed ? "mb-3 hidden md:flex" : "flex"}`}>
-        <Logo />
+        {back ? <BackLink href={back} /> : <Logo />}
         <nav className="-mr-2 hidden gap-3 text-[16px] font-bold md:flex">
           {TABS.map((t) => (
             <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={`p-2 ${active === t.key ? "" : "text-[#6B7684]"}`}>

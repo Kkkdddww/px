@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { cta, PhotoTop } from "@/components/MatchUi";
+import { BackLink, cta, PhotoTop } from "@/components/MatchUi";
 import { SiteFooter } from "@/components/SiteFooter";
 import hands from "../../../public/brand/hands.jpg";
 import play from "../../../public/brand/play.jpg";
@@ -30,9 +30,12 @@ export default function Page() {
         image={play}
         className="h-[66dvh] min-h-[380px] md:h-[460px]"
         top={
-          <Link href="/" aria-label="탭인 첫 화면" className="py-2 text-[22px] font-extrabold tracking-[-0.6px]">
-            tap<span className="text-brand">in</span>
-          </Link>
+          <div className="flex items-center gap-1">
+            <BackLink href="/" />
+            <Link href="/" aria-label="탭인 첫 화면" className="py-2 text-[22px] font-extrabold tracking-[-0.6px]">
+              tap<span className="text-brand">in</span>
+            </Link>
+          </div>
         }
         title={
           <>

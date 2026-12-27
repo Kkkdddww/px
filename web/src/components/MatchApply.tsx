@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { finishTo } from "@/lib/back";
 import { applyMatch, clock, errorText, feeText, loadMatch, phoneDigits, MIN_AGE, phoneText, placeText, shortDay, type MyMatch } from "@/lib/match";
 import { Ticket } from "./Coupon";
 import { cta, Failed, field, Loading, StepPage, sub, useToast } from "./MatchUi";
@@ -20,13 +21,15 @@ export function MatchApply({ id }: { id: string }) {
     loadMatch(id)
       .then((m) => {
         // 없거나, 끝났거나, 이미 신청했으면 매치 화면이 알맞게 보여 준다.
-        if (!m || (m.status !== "open" && m.status !== "confirmed") || (m.me && m.me.status !== "refund")) router.replace(back);
+        if (!m || (m.status !== "open" && m.status !== "confirmed") || (m.me && m.me.status !== "refund")) finishTo(router, back);
         else setMatch(m);
       })
       .catch((e: unknown) => {
         console.error("매치 불러오기 실패:", e);
         setMatch("failed");
       });
+    // 떠난 화면이 그대로 남아 있다가 다시 보일 수 있어서 버튼을 되돌린다.
+    return () => setBusy(false);
   }, [id, back, router]);
 
   if (match === null || match === "failed") return <StepPage back={back}>{match ? <Failed /> : <Loading />}</StepPage>;
@@ -38,7 +41,7 @@ export function MatchApply({ id }: { id: string }) {
     setBusy(true);
     try {
       await applyMatch(id, name.trim(), phoneDigits(phone));
-      router.replace(back);
+      finishTo(router, back);
     } catch (err) {
       console.error("신청 실패:", err);
       say(errorText(err));
