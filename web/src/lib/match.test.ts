@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { nextGame, noticeText, pairs, record, shuffleTeams, smsLink, type Game } from "./admin";
-import { canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, playStyle, seasonOf, shortDay, sumUp, teamCount, teamsText, timeText, type Match, type PastMatch } from "./match";
+import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, playStyle, recordText, seasonOf, shortDay, sumUp, teamCount, teamsText, timesText, timeText, topMatch, whenText, type Match, type PastMatch } from "./match";
 
 const at = (s: string) => Date.parse(`${s}+09:00`);
 const match = { id: "abc", starts_at: "2027-01-23T18:00:00+09:00", fee: 10000, area: "영등포구", venue: null, note: "", status: "open" } as Match;
@@ -9,6 +9,21 @@ it("시각은 어느 나라에서 봐도 한국 시간으로 적는다", () => {
   expect([clock("2027-01-23T09:00:00Z"), dayKey("2027-01-22T15:00:00Z"), shortDay(match.starts_at), longDay(match.starts_at)]).toEqual(["18:00", "2027-01-23", "1월 23일 토", "1월 23일 토요일"]);
   expect([timeText(at("2027-01-23T18:00:00")), timeText(at("2027-01-23T10:30:00")), timeText(at("2027-01-23T12:00:00"))]).toEqual(["저녁 6시", "오전 10시 30분", "오후 12시"]);
   expect([lengthText(120), lengthText(90), lengthText(30)]).toEqual(["2시간", "1시간 30분", "30분"]);
+});
+
+it("목록의 날짜는 일주일 안이면 요일만, 그 뒤는 날짜까지 적는다", () => {
+  const now = at("2027-01-30T23:50:00");
+  const text = ["2027-01-30T23:55:00", "2027-01-31T00:10:00", "2027-02-05T20:00:00", "2027-02-06T14:00:00"].map((s) => whenText(at(s), now));
+  expect(text).toEqual(["오늘 23:55", "내일 00:10", "금 20:00", "2월 6일 토 14:00"]);
+});
+
+it("첫 화면에는 신청한 매치를 먼저, 없으면 자리가 있는 가장 가까운 매치를 크게 보여 준다", () => {
+  const m = (id: string, left: number, joined = false) => ({ id, left, joined });
+  const pick = (list: ReturnType<typeof m>[]) => topMatch(list)?.id ?? null;
+  expect(pick([m("a", 0), m("b", 3), m("c", 5)])).toBe("b");
+  expect(pick([m("a", 2), m("b", 0, true)])).toBe("b");
+  expect(pick([m("a", 0)])).toBeNull();
+  expect(pick([])).toBeNull();
   expect(nextDays(at("2027-01-30T23:50:00"), 3).map(dayKey)).toEqual(["2027-01-30", "2027-01-31", "2027-02-01"]);
 });
 
@@ -77,4 +92,15 @@ it("12월부터 2월까지는 한 겨울 시즌", () => {
   for (const d of ["2026-12-01T00:00:00", "2027-01-15T12:00:00", "2027-02-28T23:59:00"]) expect(seasonOf(at(d))).toMatchObject(winter);
   expect(seasonOf(at("2027-03-01T00:00:00")).name).toBe("2027 봄 시즌");
   expect(seasonOf(at("2026-11-30T23:59:00")).range).toBe("2026.09.01 – 2026.11.30");
+});
+
+it("지난 매치를 시즌별로 묶는다", () => {
+  const p = (d: string): PastMatch => ({ id: d, starts_at: `${d}T18:00:00+09:00`, place: "", wins: 0, losses: 0, mvp: false, praises: {} });
+  expect(bySeason([p("2027-01-10"), p("2026-12-20"), p("2026-10-01")]).map((s) => [s.name, s.past.length])).toEqual([["2026 겨울 시즌", 2], ["2026 가을 시즌", 1]]);
+  expect(bySeason([])).toEqual([]);
+});
+
+it("횟수와 승패를 말로 적는다", () => {
+  expect([timesText(4), timesText(10), timesText(12)]).toEqual(["네 번", "열 번", "12번"]);
+  expect([recordText(3, 1), recordText(2, 0), recordText(0, 2), recordText(0, 0)]).toEqual(["세 번 이기고 한 번 졌어요", "두 번 모두 이겼어요", "두 번 졌지만 잘 뛰었어요", "잘 뛰었어요"]);
 });

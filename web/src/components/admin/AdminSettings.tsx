@@ -93,7 +93,7 @@ export function AdminSettings() {
           {home.venues.map((v) => (
             <li key={v.id}>
               <button type="button" onClick={() => setVenue(v)} className="flex w-full items-center gap-3.5 py-3 text-left">
-                <VenuePhoto url={v.photo_url} className="h-[58px] w-[82px] rounded-xl" icon={22} />
+                <VenuePhoto url={v.photo_url} className="h-[58px] w-[82px] rounded-xl" />
                 <span className="min-w-0">
                   <span className="block text-[17px] font-bold">{v.name}</span>
                   <span className="block truncate text-[14px] font-medium text-[#6B7684]">{v.address || v.area}</span>
@@ -117,7 +117,7 @@ export function AdminSettings() {
           >
             <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">{venue.id ? "체육관 고치기" : "체육관 추가"}</h2>
             <label className="mt-4 block cursor-pointer">
-              <VenuePhoto url={venue.photo_url} icon={34} className="h-[180px] w-full rounded-2xl" />
+              <VenuePhoto url={venue.photo_url} className="h-[180px] w-full rounded-2xl" />
               <span className="mt-2 block text-center text-[15px] font-bold text-[#6B7684]">{busy ? "잠깐만요…" : venue.photo_url ? "사진 바꾸기" : "사진 넣기"}</span>
               <input type="file" accept="image/*" disabled={busy} onChange={(e) => pickPhoto(e.target.files?.[0])} className="sr-only" />
             </label>

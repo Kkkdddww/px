@@ -234,7 +234,7 @@ export function Home({ openSlug }: { openSlug?: string } = {}) {
         ))}
       </section>
 
-      <TabBar active="map" />
+      <TabBar active="match" />
 
       {sheetRow && now && (
         <CourtSheet

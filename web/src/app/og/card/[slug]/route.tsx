@@ -1,4 +1,4 @@
-// 카드 공유 미리보기 이미지 1200×630. /og/card/home은 첫 화면용.
+// 카드 공유 미리보기 이미지 1200×630. /og/card/home은 카드 만들기 화면용.
 import { ImageResponse } from "next/og";
 import { connection } from "next/server";
 import {

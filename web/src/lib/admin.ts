@@ -163,6 +163,6 @@ export const payText = (m: Match, origin: string) =>
   `[탭인] ${shortDay(m.starts_at)} ${clock(m.starts_at)} 매치 참가비 ${feeText(m.fee)}이 아직 확인되지 않았어요. 계좌는 여기서 볼 수 있어요.\n${origin}/match/${m.id}`;
 /** 끝난 뒤 한 사람에게 보내는 개인 링크 */
 export const resultText = (m: Match, s: Signup, origin: string) =>
-  `[탭인] ${s.name}님, 오늘 결과를 볼 수 있어요. 제일 잘한 사람도 골라 주세요.\n${origin}/match/${m.id}/after?t=${s.token}`;
+  `[탭인] ${s.name}님, 오늘 결과를 볼 수 있어요. 같이 뛴 사람에게 한마디도 남겨 주세요.\n${origin}/match/${m.id}/after?t=${s.token}`;
 /** 문자 앱을 열고 내용을 채운다 (아이폰, 안드로이드 모두) */
 export const smsLink = (phone: string, text: string) => `sms:${phone}?&body=${encodeURIComponent(text)}`;

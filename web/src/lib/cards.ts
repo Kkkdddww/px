@@ -78,10 +78,6 @@ export async function loadCard(slug: string): Promise<Card | null> {
   return rpc<Card | null>("card_by_slug", { p_slug: slug });
 }
 
-export async function loadRecentCards(): Promise<Card[]> {
-  return isSampleMode() ? [] : rpc<Card[]>("recent_cards");
-}
-
 export async function loadPeople(): Promise<RegionCount[]> {
   if (isSampleMode()) return samplePeople();
   return rpc<RegionCount[]>("people_map");

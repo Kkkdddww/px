@@ -1,23 +1,22 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { clock, dayKey, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, weekdayOf, type Match } from "@/lib/match";
-import { Failed, Loading, Notice, sub, TabPage, VenuePhoto } from "./MatchUi";
+import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
+import play from "../../public/brand/play.jpg";
+import smile from "../../public/brand/smile.jpg";
+import { Failed, ListRow, Loading, sub, TabPage } from "./MatchUi";
 
 type Item = Match & { joined: boolean };
 
+/** 첫 화면: 가장 가까운 한 자리, 그 아래 2주 달력과 매치. 매치가 적으면 뛰는 방법을 이어서 보여 준다. */
 export function MatchList() {
   const [state, setState] = useState<{ list: Item[]; now: number } | "failed" | null>(null);
-  const [day, setDay] = useState("");
 
   useEffect(() => {
     loadMatches()
-      .then((list) => {
-        const now = Date.now();
-        setState({ list, now });
-        setDay(dayKey(list[0]?.starts_at ?? now));
-      })
+      .then((list) => setState({ list, now: Date.now() }))
       .catch((e: unknown) => {
         console.error("매치 불러오기 실패:", e);
         setState("failed");
@@ -25,30 +24,64 @@ export function MatchList() {
   }, []);
 
   return (
-    <TabPage active="match" title="매치" action={<span className="text-[15px] font-bold">서울</span>}>
-      {state === null ? <Loading /> : state === "failed" ? <Failed /> : <Days {...state} day={day} onDay={setDay} />}
+    <TabPage active="match" title="농구 매치" action={<span className="text-[16px] font-semibold">서울</span>}>
+      {state === null ? <Loading /> : state === "failed" ? <Failed /> : <Body {...state} />}
+      {state !== null && (
+        <footer className="mt-12 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-medium text-[#6B7684]">
+          <Link href="/courts">코트 지도</Link>
+          <Link href="/about">탭인 소개</Link>
+          <Link href="/card/new">농구 카드 만들기</Link>
+          <Link href="/privacy">개인정보 처리방침</Link>
+        </footer>
+      )}
     </TabPage>
   );
 }
 
-function Days({ list, now, day, onDay }: { list: Item[]; now: number; day: string; onDay: (day: string) => void }) {
-  if (!list.length)
-    return (
-      <Notice title="아직 열린 매치가 없어요" text="첫 매치를 준비하고 있어요">
-        <Link href="/card/new" className="flex h-14 items-center justify-center rounded-2xl bg-fill text-[17px] font-bold text-t2">
-          농구 카드 만들기
-        </Link>
-      </Notice>
-    );
-
-  const has = new Set(list.map((m) => dayKey(m.starts_at)));
-  // 고른 날부터 보여 준다. 그날 매치가 없으면 없다고 알려 주고 다음 매치를 이어서 보여 준다.
-  const rest = list.filter((m) => dayKey(m.starts_at) >= day);
-  const groups = [...new Set(rest.map((m) => dayKey(m.starts_at)))];
-
+function Body({ list, now }: { list: Item[]; now: number }) {
+  const top = topMatch(list);
   return (
     <>
-      <div className="-mx-5 mt-3 flex gap-0.5 overflow-x-auto px-3.5 [scrollbar-width:none] md:justify-between">
+      {top ? (
+        <Hero
+          image={play}
+          href={`/match/${top.id}`}
+          eyebrow={top.joined ? "내 다음 매치" : "가장 가까운 한 자리"}
+          title={top.joined ? `${whenText(top.starts_at, now)}에 만나요` : `${whenText(top.starts_at, now)}, ${top.left}자리 남았어요`}
+          text={top.joined ? placeText(top) : `${placeText(top)}, ${feeText(top.fee)}`}
+        />
+      ) : (
+        <Hero
+          image={smile}
+          title={
+            <>
+              한 자리로 시작해,
+              <br />한 시즌이 돼요
+            </>
+          }
+          text={list.length ? "지금 열린 매치는 자리가 다 찼어요" : "첫 매치를 준비하고 있어요"}
+        />
+      )}
+      <Days list={list} now={now} />
+      {list.length < 3 && <HowTo />}
+    </>
+  );
+}
+
+/** 2주 달력과 그날부터의 매치 */
+function Days({ list, now }: { list: Item[]; now: number }) {
+  const [day, setDay] = useState(() => dayKey(list[0]?.starts_at ?? now));
+  const [level, setLevel] = useState<MatchLevel | null>(null);
+  const levels = (Object.keys(MATCH_LEVELS) as MatchLevel[]).filter((l) => l !== "any" && list.some((m) => m.level === l));
+  // 수준을 고르면 누구나 오는 매치도 같이 보여 준다.
+  const fit = level ? list.filter((m) => m.level === level || m.level === "any") : list;
+  const has = new Set(fit.map((m) => dayKey(m.starts_at)));
+  // 고른 날에 매치가 없으면 없다고 알려 주고 다음 매치를 이어서 보여 준다.
+  const groups = [...has].filter((key) => key >= day).sort();
+
+  return (
+    <section aria-label="날짜별 매치">
+      <div className="-mx-5 mt-4 flex gap-0.5 overflow-x-auto px-3.5 [scrollbar-width:none] md:mx-0 md:justify-between md:px-0">
         {nextDays(now).map((at, i) => {
           const key = dayKey(at);
           const on = key === day;
@@ -57,55 +90,116 @@ function Days({ list, now, day, onDay }: { list: Item[]; now: number; day: strin
               key={key}
               type="button"
               ref={(el) => {
-                if (on) el?.scrollIntoView({ block: "nearest", inline: "center" });
+                // 화면 전체가 움직이지 않게 달력만 옆으로 민다.
+                if (on && el?.parentElement) el.parentElement.scrollLeft = el.offsetLeft - (el.parentElement.clientWidth - el.offsetWidth) / 2;
               }}
               aria-pressed={on}
               aria-label={`${longDay(at)}${has.has(key) ? ", 매치 있음" : ""}`}
-              onClick={() => onDay(key)}
-              className={`relative h-[64px] w-[47px] shrink-0 rounded-2xl pt-2 text-center ${on ? "bg-t1 text-white" : ""}`}
+              onClick={() => setDay(key)}
+              className={`relative h-[66px] w-[47px] shrink-0 rounded-[14px] pt-2 text-center ${on ? "bg-t1 text-white" : ""}`}
             >
-              <span className={`block text-[13px] font-medium ${on ? "" : "text-[#6B7684]"}`}>{i ? weekdayOf(at) : "오늘"}</span>
-              <span className={`block text-[18px] leading-snug font-extrabold ${on ? "" : has.has(key) ? "text-t1" : "text-[#8B95A1]"}`}>{Number(key.slice(8))}</span>
-              {has.has(key) && <span className="absolute bottom-1.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand" />}
+              <span className={`block text-[14px] font-medium ${on ? "" : "text-[#6B7684]"}`}>{i ? weekdayOf(at) : "오늘"}</span>
+              <span className={`block text-[18px] leading-snug font-bold ${on || has.has(key) ? "" : "text-[#6B7684]"}`}>{Number(key.slice(8))}</span>
+              {has.has(key) && <span className="absolute bottom-1 left-1/2 h-[3px] w-3.5 -translate-x-1/2 rounded-full bg-brand" />}
             </button>
           );
         })}
       </div>
 
-      {!has.has(day) && <p className={`mt-7 ${sub}`}>이날은 매치가 없어요{groups.length ? ". 다음 매치를 보여 드릴게요." : ""}</p>}
-      <div className="divide-y divide-line">
-        {groups.map((key) => (
-          <section key={key} className="pt-6 pb-3">
-            <h2 className="text-[15px] font-bold text-[#6B7684]">{longDay(`${key}T00:00:00+09:00`)}</h2>
-            {rest
-              .filter((m) => dayKey(m.starts_at) === key)
-              .map((m) => (
-                <MatchRow key={m.id} match={m} />
-              ))}
-          </section>
+      {levels.length > 0 && list.some((m) => m.level !== levels[0]) && (
+        <div role="group" aria-label="수준" className="-mx-2 mt-2 flex overflow-x-auto [scrollbar-width:none]">
+          {[null, ...levels].map((l) => (
+            <button
+              key={l ?? "all"}
+              type="button"
+              aria-pressed={level === l}
+              onClick={() => setLevel(l)}
+              className={`h-11 shrink-0 px-2 text-[16px] ${level === l ? "font-bold" : "font-semibold text-[#6B7684]"}`}
+            >
+              {l ? MATCH_LEVELS[l] : "모두"}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!has.has(day) && (
+        <p className={`mt-4 ${sub}`}>{!list.length ? "아직 열린 매치가 없어요" : groups.length ? "이날은 매치가 없어요. 다음 매치를 보여 드릴게요." : "이날부터는 아직 매치가 없어요"}</p>
+      )}
+      {groups.map((key) => (
+        <div key={key} className="mt-4">
+          <h2 className="text-[15px] font-semibold text-[#6B7684]">{longDay(`${key}T00:00:00+09:00`)}</h2>
+          {fit
+            .filter((m) => dayKey(m.starts_at) === key)
+            .map((m) => (
+              <MatchRow key={m.id} match={m} />
+            ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+const STEPS = [
+  ["날짜를 고르고 신청해요", "혼자 와도 돼요. 팀은 저희가 나눠요"],
+  ["참가비를 보내면 자리가 잡혀요", "매치가 안 열리면 전액 돌려드려요"],
+  ["빌린 체육관에서 5대5로 뛰어요", "끝나면 기록과 한마디가 내 시즌에 쌓여요"],
+];
+
+function HowTo() {
+  return (
+    <section className="mt-9">
+      <h2 className="text-[17px] font-bold">매치는 이렇게 뛰어요</h2>
+      <ol className="mt-3 space-y-4">
+        {STEPS.map(([title, text], i) => (
+          <li key={title} className="flex gap-3">
+            <span className="w-4 shrink-0 text-[17px] leading-snug font-bold text-[#B4531D]">{i + 1}</span>
+            <span>
+              <span className="block text-[17px] leading-snug font-semibold">{title}</span>
+              <span className={`mt-0.5 block ${sub}`}>{text}</span>
+            </span>
+          </li>
         ))}
-      </div>
+      </ol>
+    </section>
+  );
+}
+
+function Hero({ image, href, eyebrow, title, text }: { image: StaticImageData; href?: string; eyebrow?: string; title: React.ReactNode; text: string }) {
+  const body = (
+    <>
+      <Image src={image} alt="" fill preload placeholder="blur" sizes="(min-width: 760px) 720px, 100vw" className="object-cover object-[50%_30%]" />
+      <span className="absolute inset-0 bg-linear-to-b from-transparent from-35% to-black/80" />
+      <span className="absolute inset-x-[18px] bottom-4 text-white">
+        {eyebrow && <span className="block text-[14px] font-semibold">{eyebrow}</span>}
+        <span className="block text-[22px] leading-snug font-bold tracking-[-0.7px] md:text-[28px]">{title}</span>
+        <span className="mt-0.5 block text-[15px] font-semibold">{text}</span>
+      </span>
     </>
+  );
+  const box = "relative mt-3 block h-[210px] overflow-hidden rounded-[14px] md:h-[300px]";
+  return href ? (
+    <Link href={href} className={box}>
+      {body}
+    </Link>
+  ) : (
+    <div className={box}>{body}</div>
   );
 }
 
 function MatchRow({ match: m }: { match: Item }) {
   const full = m.left === 0 && !m.joined;
+  const few = !m.joined && !full && m.left <= 3;
   return (
-    <Link href={`/match/${m.id}`} className={`flex items-center gap-3.5 py-3 md:gap-5 ${full ? "opacity-45" : ""}`}>
-      <VenuePhoto url={m.venue?.photo_url} className="h-[60px] w-[84px] rounded-[14px] min-[375px]:h-[74px] min-[375px]:w-[104px] md:h-[92px] md:w-[148px]" />
-      <div className="min-w-0 flex-1">
-        <p className="text-[18px] leading-tight font-extrabold tracking-[-0.4px]">{clock(m.starts_at)}</p>
-        <p className="mt-0.5 text-[17px] leading-snug font-bold break-keep">{placeText(m)}</p>
-        <p className="text-[14px] font-medium text-[#6B7684]">5대5 · {MATCH_LEVELS[m.level]}</p>
-      </div>
-      <p
-        className={`flex h-9 shrink-0 items-center rounded-full px-3.5 text-[14px] font-bold ${
-          m.joined ? "bg-t1 text-white" : full ? "bg-fill text-t2" : m.left <= 3 ? "bg-brand text-white" : "bg-brand-tint text-[#B4531D]"
-        }`}
-      >
-        {m.joined ? "신청함" : full ? "마감" : m.left <= 3 ? `${m.left}자리 남음` : "신청 가능"}
-      </p>
-    </Link>
+    <ListRow
+      href={`/match/${m.id}`}
+      title={clock(m.starts_at)}
+      badge={m.joined ? "신청했어요" : full ? "마감" : few ? `${m.left}자리 남음` : undefined}
+      hot={few || m.joined}
+      name={placeText(m)}
+      strong="5대5"
+      text={`${MATCH_LEVELS[m.level]}, ${feeText(m.fee)}`}
+      photo={m.venue?.photo_url ?? null}
+      dim={full}
+    />
   );
 }

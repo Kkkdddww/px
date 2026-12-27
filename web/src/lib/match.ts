@@ -190,6 +190,8 @@ export function sumUp(past: PastMatch[]) {
   const hearts = HEART_PRAISES.map((key) => ({ key, count: count(key) })).sort((a, b) => b.count - a.count);
   return {
     played: past.length,
+    wins,
+    losses: games - wins,
     mvps: past.filter((m) => m.mvp).length,
     /** 5번 뛰기 전에는 우연이 커서 보여 주지 않는다 */
     winRate: past.length >= 5 && games ? Math.round((wins / games) * 100) : null,
@@ -197,6 +199,28 @@ export function sumUp(past: PastMatch[]) {
     hearts,
     praises: stats.reduce((a, b) => a + b, 0) + hearts.reduce((a, h) => a + h.count, 0),
   };
+}
+
+/** 지난 매치를 시즌별로 묶는다. 최근 시즌부터 */
+export function bySeason(past: PastMatch[]) {
+  const seasons = new Map<string, { name: string; from: number; past: PastMatch[] }>();
+  for (const m of past) {
+    const { name, from } = seasonOf(m.starts_at);
+    if (!seasons.has(name)) seasons.set(name, { name, from, past: [] });
+    seasons.get(name)!.past.push(m);
+  }
+  return [...seasons.values()].sort((a, b) => b.from - a.from);
+}
+
+const TIMES = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+/** 3 → "세 번", 12 → "12번" */
+export const timesText = (n: number) => (TIMES[n] ? `${TIMES[n]} 번` : `${n}번`);
+/** "세 번 이기고 한 번 졌어요" */
+export function recordText(wins: number, losses: number): string {
+  if (!wins && !losses) return "잘 뛰었어요";
+  if (!losses) return wins === 1 ? "이겼어요" : `${timesText(wins)} 모두 이겼어요`;
+  if (!wins) return `${timesText(losses)} 졌지만 잘 뛰었어요`;
+  return `${timesText(wins)} 이기고 ${timesText(losses)} 졌어요`;
 }
 
 export const STYLE_MIN = 5;
@@ -214,7 +238,8 @@ export function seasonOf(at: string | number) {
   const from = Date.UTC(year, first, 1) - 9 * 3600_000;
   const to = Date.UTC(year, first + 3, 1) - 9 * 3600_000;
   const dot = (t: number) => dayKey(t).replaceAll("-", ".");
-  return { name: `${year} ${["겨울", "봄", "여름", "가을"][q]} 시즌`, from, to, range: `${dot(from)} – ${dot(to - 1)}` };
+  const word = ["겨울", "봄", "여름", "가을"][q];
+  return { name: `${year} ${word} 시즌`, word, from, to, range: `${dot(from)} – ${dot(to - 1)}` };
 }
 
 // ───────────── 글자로 바꾸기 (시각은 모두 한국 시간) ─────────────
@@ -234,6 +259,13 @@ export function shortDay(at: string | number): string {
 }
 export const longDay = (at: string | number) => `${shortDay(at)}요일`;
 export const weekdayOf = (at: string | number) => WEEK[kst(at).getUTCDay()];
+
+/** 목록에 쓰는 짧은 때: "오늘 19:30", "내일 20:00", "수 20:00", 일주일 뒤부터는 "1월 9일 토 14:00" */
+export function whenText(at: string | number, now: number): string {
+  const days = Math.round((Date.parse(dayKey(at)) - Date.parse(dayKey(now))) / 86400_000);
+  const day = days === 0 ? "오늘" : days === 1 ? "내일" : days > 1 && days < 7 ? weekdayOf(at) : shortDay(at);
+  return `${day} ${clock(at)}`;
+}
 
 /** "18:00" → "저녁 6시", "10:30" → "오전 10시 30분" */
 export function timeText(at: string | number): string {
@@ -273,7 +305,10 @@ export const teamsText = (capacity: number) => `5대5, ${KOREAN_COUNT[teamCount(
 /** 전액 돌려받을 수 있는 때인지 (매치 2일 전까지) */
 export const canRefund = (m: Pick<Match, "starts_at">, now: number) => now <= Date.parse(m.starts_at) - 2 * 86400_000;
 
-/** 매치 목록 위에 놓을 날짜들 */
+/** 첫 화면에 크게 보여 줄 매치: 신청한 것 먼저, 없으면 자리가 있는 가장 가까운 것 */
+export const topMatch = <T extends Pick<Match, "left"> & { joined: boolean }>(list: T[]) => list.find((m) => m.joined) ?? list.find((m) => m.left > 0) ?? null;
+
+/** 매치 달력에 놓을 날짜들. 오늘부터 2주 */
 export const nextDays = (now: number, count = 14) => Array.from({ length: count }, (_, i) => now + i * 86400_000);
 
 export const phoneDigits = (v: string) => v.replace(/\D/g, "").slice(0, 11);

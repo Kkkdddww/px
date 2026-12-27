@@ -33,14 +33,14 @@ export function MatchDetail({ id }: { id: string }) {
 
   if (state === null || state === "failed" || !state.match)
     return (
-      <StepPage back="/match">
+      <StepPage back="/">
         {state === null ? (
           <Loading />
         ) : state === "failed" ? (
           <Failed />
         ) : (
           <Notice title="없는 매치예요">
-            <Link href="/match" className={ctaGray}>
+            <Link href="/" className={ctaGray}>
               다른 매치 보기
             </Link>
           </Notice>
@@ -72,7 +72,7 @@ export function MatchDetail({ id }: { id: string }) {
       message: `${longDay(m.starts_at)} ${timeText(m.starts_at)}에 같이 농구할래요?`,
       description: `${placeText(m)} · ${feeText(m.fee)}`,
       url: `${location.origin}/match/${m.id}`,
-      imageUrl: `${location.origin}/brand/about.png`,
+      imageUrl: `${location.origin}/brand/og.jpg`,
       button: "매치 보기",
     });
     if (result === "copied") say("링크를 복사했어요");
@@ -104,7 +104,7 @@ export function MatchDetail({ id }: { id: string }) {
     const waiting = me.status === "waiting";
     return (
       <StepPage
-        back="/match"
+        back="/"
         foot={
           waiting ? (
             <div className="grid grid-cols-[1fr_1.4fr] gap-2.5">
@@ -179,7 +179,7 @@ export function MatchDetail({ id }: { id: string }) {
         내 결과 보기
       </Link>
     ) : closed ? (
-      <Link href="/match" className={ctaGray}>
+      <Link href="/" className={ctaGray}>
         다른 매치 보기
       </Link>
     ) : joined ? (
@@ -206,13 +206,13 @@ export function MatchDetail({ id }: { id: string }) {
     <main className="min-h-dvh bg-white">
       <div className="mx-auto max-w-[1104px] lg:px-5">
         <div className="hidden items-center justify-between py-3 lg:flex">
-          <BackLink href="/match" label="매치 목록으로" />
+          <BackLink href="/" label="매치 목록으로" />
           {share}
         </div>
         <div className="relative">
-          <VenuePhoto url={m.venue?.photo_url} icon={40} className="h-[230px] w-full sm:h-[320px] lg:h-[380px] lg:rounded-[20px]" />
+          <VenuePhoto url={m.venue?.photo_url} className="h-[230px] w-full sm:h-[320px] lg:h-[380px] lg:rounded-[20px]" />
           <div className="absolute top-[max(8px,env(safe-area-inset-top))] left-3 rounded-full bg-white/90 lg:hidden [&_a]:ml-0">
-            <BackLink href="/match" label="매치 목록으로" />
+            <BackLink href="/" label="매치 목록으로" />
           </div>
         </div>
 
@@ -308,7 +308,7 @@ export function MatchDetail({ id }: { id: string }) {
               <ul className="grid list-disc gap-1.5 pl-5 text-[16px] font-medium text-t2 marker:text-t4">
                 <li>온 사람을 비슷한 인원으로 나눠서 팀을 만들어요</li>
                 <li>팀끼리 돌아가며 뛰고, 이긴 경기가 기록돼요</li>
-                <li>끝나면 서로 칭찬해요. 받은 칭찬은 내 능력치로 쌓여요</li>
+                <li>끝나면 같이 뛴 사람에게 한마디를 남겨요. 받은 한마디는 내 시즌에 쌓여요</li>
               </ul>
             </Section>
 

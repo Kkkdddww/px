@@ -14,21 +14,21 @@ const paperlogy = localFont({
   display: "swap",
 });
 
-const DESCRIPTION = "포지션과 능력치를 골라 내 농구 카드를 만들어 보세요. 1분이면 돼요. 가입 없이 바로.";
+const DESCRIPTION = "혼자 와도 팀이 있는 농구 매치. 가까운 한 자리를 골라 바로 신청하세요.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gotapin.kr"),
-  title: "탭인 · 농구하면 카드 한 장은 있어야죠",
+  title: "탭인 · 한 자리로 시작해, 한 시즌이 돼요",
   description: DESCRIPTION,
   applicationName: "탭인",
   openGraph: {
-    title: "농구하면 카드 한 장은 있어야죠",
+    title: "한 자리로 시작해, 한 시즌이 돼요",
     description: DESCRIPTION,
     siteName: "탭인",
     type: "website",
-    images: [{ url: "/og/card/home", width: 1200, height: 630, alt: "탭인 농구 카드" }],
+    images: [{ url: "/brand/og.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" }],
   },
-  twitter: { card: "summary_large_image", images: ["/og/card/home"] },
+  twitter: { card: "summary_large_image", images: ["/brand/og.jpg"] },
   appleWebApp: { capable: true, title: "탭인", statusBarStyle: "default" },
 };
 
