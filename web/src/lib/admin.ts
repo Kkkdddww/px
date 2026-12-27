@@ -96,6 +96,15 @@ export const saveGames = (id: string, games: Game[]) => rpc<null>("admin_save_ga
 export const saveVenue = ({ id, ...p }: Omit<Venue, "id"> & { id: string | null }) => rpc<string>("admin_save_venue", { p_id: id, p });
 export const saveAccount = (a: Account) => rpc<null>("admin_save_account", { p_bank: a.bank, p_number: a.number, p_holder: a.holder });
 export const loadEarlyRows = () => rpc<EarlyRow[]>("admin_early");
+export interface RegionRow {
+  sido: string;
+  sigungu: string;
+  /** 사전등록과 선수 등록을 둘 다 한 사람은 한 번만 센다 */
+  people: number;
+  early: number;
+  players: number;
+}
+export const loadRegions = () => rpc<RegionRow[]>("admin_regions");
 export const dropEarly = (id: string, fake = false) => rpc<null>("admin_drop_early", { p_id: id, ...(fake && { p_fake: true }) });
 export const setLevel = (signup: string, level: Level, division: Division) =>
   rpc<null>("admin_set_level", { p_signup: signup, p_level: level, p_division: division });

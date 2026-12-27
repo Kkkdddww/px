@@ -3,7 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { areasText, COUPON, COUPON_RULE, loadEarly, seasonText, timesText, type EarlyHome } from "@/lib/early";
+import { areasText, COUPON, COUPON_RULE, loadEarly, nearText, playerUrl, seasonText, timesText, type EarlyHome } from "@/lib/early";
 import { preloadKakao } from "@/lib/kakaoShare";
 import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
 import gym from "../../public/brand/gym.jpg";
@@ -11,7 +11,7 @@ import play from "../../public/brand/play.jpg";
 import season from "../../public/brand/season.jpg";
 import { CouponLink } from "./Coupon";
 import { InviteButton, shareSeason } from "./EarlyForm";
-import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
+import { Arrow, cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
 import { useLogin } from "./Login";
 import { SiteFooter } from "./SiteFooter";
 
@@ -97,7 +97,7 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
 }
 
 /** 열린 매치가 없을 때: 시즌 1을 알리고 사전등록을 받는다. */
-function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 }, now }: { early: EarlyHome; now: number }) {
+function Season({ early: { mine, player, near, count, event, code, friends = 0, coupons = 0 }, now }: { early: EarlyHome; now: number }) {
   const { toast, say } = useToast();
   return (
     <section aria-label="시즌 1 사전등록">
@@ -115,6 +115,24 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
             <br />
             {areasText(mine.areas)}
           </p>
+          {!mine.sigungu ? (
+            <Link href="/season" className="mt-5 flex min-h-11 items-center justify-between gap-4">
+              <span className="text-[17px] font-bold">주로 뛰는 동네도 알려 주세요</span>
+              <Arrow />
+            </Link>
+          ) : (
+            !player && (
+              <div className="mt-6">
+                <p className="text-[17px] font-bold">
+                  {nearText(mine.sigungu, near)}
+                  <span className={`mt-0.5 block ${sub}`}>선수로 등록하면 농구 카드가 생기고 동네 지도에 더해져요</span>
+                </p>
+                <Link href={playerUrl(mine)} className={`mt-4 ${cta}`}>
+                  선수 등록하기
+                </Link>
+              </div>
+            )
+          )}
           {event && (
             <p className="mt-6 text-[17px] font-bold">
               {friends < COUPON.max ? `친구가 등록하면 ${COUPON.amount} 쿠폰을 드려요` : `쿠폰 ${COUPON.max}장을 모두 받았어요`}

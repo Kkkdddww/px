@@ -111,7 +111,9 @@ export function CardForm() {
       try {
         saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Draft | null;
       } catch {}
-      if (saved) return setDraft(fixLevels({ ...EMPTY, ...saved }));
+      // 사전등록이나 지도에서 고른 동네로 채운다. 이미 고른 동네가 있으면 그대로 둔다.
+      const want = isRegion(wantSido, wantSigungu) ? { sido: wantSido, sigungu: wantSigungu } : {};
+      if (saved) return setDraft(fixLevels({ ...EMPTY, ...saved, ...(!saved.sigungu && want) }));
       if (card)
         return setDraft({
           name: card.name,
@@ -127,7 +129,7 @@ export function CardForm() {
           level: card.level,
           division: card.division,
         });
-      setDraft(isRegion(wantSido, wantSigungu) ? { ...EMPTY, sido: wantSido, sigungu: wantSigungu } : EMPTY);
+      setDraft({ ...EMPTY, ...want });
     })();
     return () => {
       cancelled = true;
