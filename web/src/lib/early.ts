@@ -3,17 +3,26 @@ import type { LevelStep } from "./card";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
 export const TIMES = { weeknight: "평일 저녁", sat_day: "토요일 낮", sat_night: "토요일 저녁", sun_day: "일요일 낮", sun_night: "일요일 저녁" } as const;
-/** 서울 25개 구를 가까운 곳끼리 묶었다. */
+/** 서울 5권역, 경기 4권역, 인천, 그 외. 키는 20270110000000_early.sql과 같아야 한다. */
 export const AREAS = {
-  southeast: "강남, 서초, 송파, 강동",
-  southwest: "영등포, 양천, 강서, 구로, 금천, 동작, 관악",
-  west: "마포, 서대문, 은평",
-  center: "종로, 중구, 용산",
-  east: "성동, 광진, 동대문, 중랑",
-  north: "성북, 강북, 도봉, 노원",
+  center: { group: "서울", name: "도심권", places: "종로, 중구, 용산" },
+  northeast: { group: "서울", name: "동북권", places: "성동, 광진, 동대문, 중랑, 성북, 강북, 도봉, 노원" },
+  west: { group: "서울", name: "서북권", places: "마포, 서대문, 은평" },
+  southwest: { group: "서울", name: "서남권", places: "영등포, 양천, 강서, 구로, 금천, 동작, 관악" },
+  southeast: { group: "서울", name: "동남권", places: "강남, 서초, 송파, 강동" },
+  gg_north: { group: "경기", name: "북부", places: "고양, 파주, 의정부, 양주, 동두천, 포천, 연천" },
+  gg_west: { group: "경기", name: "서부", places: "부천, 광명, 시흥, 안산, 김포" },
+  gg_east: { group: "경기", name: "동부", places: "구리, 남양주, 하남, 광주, 이천, 여주, 양평, 가평" },
+  gg_south: { group: "경기", name: "남부", places: "수원, 성남, 용인, 안양, 과천, 군포, 의왕, 화성, 오산, 평택, 안성" },
+  incheon: { group: "인천과 그 외", name: "인천", places: "" },
+  other: { group: "인천과 그 외", name: "그 외 지역", places: "" },
 } as const;
 export type TimeKey = keyof typeof TIMES;
 export type AreaKey = keyof typeof AREAS;
+export const AREA_KEYS = Object.keys(AREAS) as AreaKey[];
+export const AREA_GROUPS = [...new Set(AREA_KEYS.map((k) => AREAS[k].group))];
+/** "서울 서북권", "경기 남부", "인천" */
+export const AREA_NAMES = Object.fromEntries(AREA_KEYS.map((k) => [k, AREAS[k].places ? `${AREAS[k].group} ${AREAS[k].name}` : AREAS[k].name])) as Record<AreaKey, string>;
 export interface Early {
   phone: string;
   times: TimeKey[];
@@ -63,8 +72,7 @@ export const seasonText = (now: number) =>
 
 const inOrder = <K extends string>(names: Record<K, string>, keys: K[]) => (Object.keys(names) as K[]).filter((k) => keys.includes(k));
 export const timesText = (keys: TimeKey[]) => inOrder(TIMES, keys).map((k) => TIMES[k]).join(", ");
-/** 줄여서: "마포 쪽, 성동 쪽" */
-export const areasText = (keys: AreaKey[]) => inOrder(AREAS, keys).map((k) => `${AREAS[k].split(",")[0]} 쪽`).join(", ");
+export const areasText = (keys: AreaKey[]) => inOrder(AREA_NAMES, keys).map((k) => AREA_NAMES[k]).join(", ");
 
 export function countBy<K extends string>(names: Record<K, string>, rows: K[][]): { key: K; name: string; count: number }[] {
   return (Object.keys(names) as K[])

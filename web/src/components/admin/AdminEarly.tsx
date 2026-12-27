@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { dropEarly, loadEarlyRows, smsLink } from "@/lib/admin";
 import { LEVEL_LABEL, levelText, type Level } from "@/lib/card";
-import { AREAS, areasText, countBy, TIMES, timesText, type EarlyRow } from "@/lib/early";
+import { AREA_KEYS, AREA_NAMES, areasText, countBy, TIMES, timesText, type AreaKey, type EarlyRow } from "@/lib/early";
 import { phoneText } from "@/lib/match";
 import { ctaGray, Failed, Loading, Notice, StepPage, sub, useToast } from "../MatchUi";
 
@@ -52,6 +52,7 @@ export function AdminEarly() {
 
 function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) {
   const [text, setText] = useState(() => `(광고) [탭인] 시즌 1 매치가 열렸어요!\n${location.origin}\n그만 받으려면 ‘그만’이라고 답장해 주세요.`);
+  const [area, setArea] = useState<AreaKey | null>(null);
   const [sent, setSent] = useState(readSent);
   const [asking, setAsking] = useState<string | null>(null);
   const { toast, say, copy } = useToast();
@@ -71,12 +72,13 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
     }
   };
   const known = rows.flatMap((r) => (r.level ? [[r.level.level]] : []));
-  const done = rows.filter((r) => sent.includes(r.id)).length;
+  const people = area ? rows.filter((r) => r.areas.includes(area)) : rows;
+  const done = people.filter((r) => sent.includes(r.id)).length;
 
   return (
     <>
       <Counts title="시간" list={countBy(TIMES, rows.map((r) => r.times))} />
-      <Counts title="동네" list={countBy(AREAS, rows.map((r) => r.areas))} />
+      <Counts title="동네" list={countBy(AREA_NAMES, rows.map((r) => r.areas))} />
       {known.length > 0 && <Counts title={`레벨 (${known.length}명만 알아요)`} list={countBy<Level>(LEVEL_LABEL, known)} />}
 
       <section className="mt-9">
@@ -85,15 +87,26 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
         </h2>
         <textarea id="early-text" value={text} onChange={(e) => setText(e.target.value)} rows={5} className="mt-2 w-full rounded-2xl bg-fill p-4 text-[16px] leading-relaxed font-medium outline-brand" />
         <p className={`mt-1.5 ${sub}`}>매치 주소로 바꿔 보내면 더 좋아요. 밤 9시부터 아침 8시까지는 보내지 마세요.</p>
-        <button type="button" onClick={() => copy(rows.map((r) => r.phone).join("\n"), `번호 ${rows.length}개를 복사했어요`)} className={`mt-4 ${ctaGray}`}>
-          번호 모두 복사
+        <label className="mt-5 block text-[17px] font-bold">
+          받을 사람
+          <select value={area ?? ""} onChange={(e) => setArea((e.target.value || null) as AreaKey | null)} className="mt-2 h-14 w-full rounded-2xl bg-fill px-4 text-[16px] font-semibold outline-brand">
+            <option value="">모두 {rows.length}명</option>
+            {AREA_KEYS.map((k) => (
+              <option key={k} value={k}>
+                {AREA_NAMES[k]} {rows.filter((r) => r.areas.includes(k)).length}명
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" onClick={() => copy(people.map((r) => r.phone).join("\n"), `번호 ${people.length}개를 복사했어요`)} className={`mt-4 ${ctaGray}`}>
+          번호 {people.length}개 복사
         </button>
       </section>
 
       <section className="mt-9">
         <div className="flex min-h-11 items-center justify-between">
           <h2 className="text-[17px] font-bold">
-            한 명씩 보내기 {done} / {rows.length}
+            한 명씩 보내기 {done} / {people.length}
           </h2>
           {done > 0 && (
             <button type="button" onClick={() => keep([])} className="h-11 text-[15px] font-semibold text-[#6B7684]">
@@ -102,7 +115,7 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
           )}
         </div>
         <ul>
-          {rows.map((r) => (
+          {people.map((r) => (
             <li key={r.id} className="py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[17px] font-bold">{phoneText(r.phone)}</span>

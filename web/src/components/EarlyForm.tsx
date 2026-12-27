@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AREAS, COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type EarlyHome, type TimeKey } from "@/lib/early";
+import { AREA_GROUPS, AREA_KEYS, AREAS, COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type EarlyHome, type TimeKey } from "@/lib/early";
 import { shareToKakao } from "@/lib/kakaoShare";
 import { errorText, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
@@ -164,14 +164,22 @@ export function EarlyForm() {
         {step === 1 && (
           <>
             <h1 className={h1}>어디면 갈 수 있어요?</h1>
-            <p className={`mt-1.5 mb-4 ${sub}`}>많이 고른 곳부터 체육관을 찾을게요</p>
-            <ul>
-              {(Object.keys(AREAS) as AreaKey[]).map((k) => (
-                <Pick key={k} on={areas.includes(k)} onClick={() => setAreas(flip(areas, k))}>
-                  <span className="text-[17px] leading-snug">{AREAS[k]}</span>
-                </Pick>
-              ))}
-            </ul>
+            <p className={`mt-1.5 mb-4 ${sub}`}>첫 매치는 서울에서 열려요. 많이 고른 곳부터 넓혀 갈게요</p>
+            {AREA_GROUPS.map((group) => (
+              <section key={group} className="mt-6 first-of-type:mt-0">
+                <h2 className="text-[15px] font-semibold text-[#6B7684]">{group}</h2>
+                <ul>
+                  {AREA_KEYS.filter((k) => AREAS[k].group === group).map((k) => (
+                    <Pick key={k} on={areas.includes(k)} onClick={() => setAreas(flip(areas, k))}>
+                      <span className="min-w-0 leading-snug">
+                        {AREAS[k].name}
+                        {AREAS[k].places && <span className={`mt-0.5 block ${sub}`}>{AREAS[k].places}</span>}
+                      </span>
+                    </Pick>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </>
         )}
         {step === 2 && (

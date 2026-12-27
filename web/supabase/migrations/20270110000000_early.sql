@@ -7,10 +7,16 @@ create table if not exists public.early_signups (
   user_id    uuid not null unique references auth.users (id) on delete cascade,
   phone      text not null unique check (phone ~ '^01[0-9]{8,9}$'),
   times      text[] not null check (cardinality(times) between 1 and 5 and times <@ array['weeknight', 'sat_day', 'sat_night', 'sun_day', 'sun_night']),
-  areas      text[] not null check (cardinality(areas) between 1 and 6 and areas <@ array['southeast', 'southwest', 'west', 'center', 'east', 'north']),
+  areas      text[] not null, -- 고를 수 있는 값은 아래에서 정한다
   agreed_at  timestamptz not null default now(), -- 문자 받기와 개인정보 수집에 동의한 때
   created_at timestamptz not null default now()
 );
+-- 동네: 서울 5권역, 경기 4권역, 인천, 그 외. 예전 두 권역(east, north)은 서울 동북권으로 옮긴다.
+alter table public.early_signups drop constraint if exists early_signups_areas_check;
+update public.early_signups set areas = array(select distinct case when a in ('east', 'north') then 'northeast' else a end from unnest(areas) a)
+where areas && array['east', 'north'];
+alter table public.early_signups add constraint early_signups_areas_check check (cardinality(areas) between 1 and 11 and areas <@
+  array['center', 'northeast', 'west', 'southwest', 'southeast', 'gg_north', 'gg_west', 'gg_east', 'gg_south', 'incheon', 'other']);
 alter table public.early_signups enable row level security; -- 정책 없음 = 직접 못 읽고 못 씀
 revoke all on public.early_signups from anon, authenticated;
 
