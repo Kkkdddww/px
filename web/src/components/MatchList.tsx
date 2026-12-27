@@ -8,7 +8,7 @@ import { feeText, loadMatches, MATCH_LEVELS, placeText, splitHome, whenText, typ
 import { BUCKET_LABEL, sortPriority, STATE_SUMMARY } from "@/lib/status";
 import play from "../../public/brand/play.jpg";
 import smile from "../../public/brand/smile.jpg";
-import { ctaGray, Failed, Loading, TabPage, VenuePhoto } from "./MatchUi";
+import { ctaGray, Failed, ListRow, Loading, TabPage } from "./MatchUi";
 
 type Item = Match & { joined: boolean };
 
@@ -118,26 +118,6 @@ function Hero({ image, href, eyebrow, title, text }: { image: StaticImageData; h
     </Link>
   ) : (
     <div className={box}>{body}</div>
-  );
-}
-
-/** 목록 한 줄: 글자는 왼쪽, 사진은 오른쪽 */
-function ListRow({ href, title, badge, hot, name, strong, text, photo, dim }: { href: string; title: string; badge?: string; hot?: boolean; name: string; strong: string; text?: string; photo?: string | null; dim?: boolean }) {
-  return (
-    <Link href={href} className={`flex items-center gap-3.5 py-2.5 ${dim ? "opacity-50" : ""}`}>
-      <span className="min-w-0 flex-1">
-        <span className={`flex flex-wrap items-baseline gap-x-2 text-[18px] leading-snug font-bold tracking-[-0.4px] ${hot ? "text-[#B4531D]" : ""}`}>
-          {title}
-          {badge && <span className="text-[15px] font-semibold tracking-normal">{badge}</span>}
-        </span>
-        <span className="block text-[17px] leading-snug font-semibold">{name}</span>
-        <span className="mt-0.5 flex flex-wrap gap-x-2 text-[15px] font-medium text-[#6B7684]">
-          <span className="font-semibold text-t2">{strong}</span>
-          {text}
-        </span>
-      </span>
-      <VenuePhoto url={photo} className="h-[78px] w-[78px] rounded-[10px]" />
-    </Link>
   );
 }
 

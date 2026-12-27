@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Logo } from "./MapToggle";
@@ -28,34 +28,88 @@ export function VenuePhoto({ url, className = "" }: { url?: string | null; class
   );
 }
 
-export function Rows({ children }: { children: React.ReactNode }) {
-  return <dl className="divide-y divide-line border-y border-line">{children}</dl>;
-}
-export function Row({ label, children }: { label: string; children: React.ReactNode }) {
+/** 목록 한 줄: 글자는 왼쪽, 사진은 오른쪽. 사진 정보가 없는 줄(photo 생략)에는 화살표를 둔다. */
+export function ListRow({ href, title, badge, hot, name, strong, text, photo, dim }: { href: string; title: string; badge?: string; hot?: boolean; name: string; strong?: string; text?: string; photo?: string | null; dim?: boolean }) {
   return (
-    <div className="flex min-h-[49px] items-center justify-between gap-6 py-2.5 text-[16px]">
-      <dt className="shrink-0 font-medium text-[#6B7684]">{label}</dt>
-      <dd className="text-right font-bold">{children}</dd>
+    <Link href={href} className={`flex items-center gap-3.5 py-2.5 ${dim ? "opacity-50" : ""}`}>
+      <span className="min-w-0 flex-1">
+        <span className={`flex flex-wrap items-baseline gap-x-2 text-[18px] leading-snug font-bold tracking-[-0.4px] ${hot ? "text-[#B4531D]" : ""}`}>
+          {title}
+          {badge && <span className="text-[15px] font-semibold tracking-normal">{badge}</span>}
+        </span>
+        <span className="block text-[17px] leading-snug font-semibold">{name}</span>
+        {(strong || text) && (
+          <span className="mt-0.5 flex flex-wrap gap-x-2 text-[15px] font-medium text-[#6B7684]">
+            {strong && <span className="font-semibold text-t2">{strong}</span>}
+            {text}
+          </span>
+        )}
+      </span>
+      {photo === undefined ? <Arrow /> : <VenuePhoto url={photo} className="h-[78px] w-[78px] rounded-[10px]" />}
+    </Link>
+  );
+}
+
+export const Arrow = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
+    <path d="M9 5l7 7-7 7" />
+  </svg>
+);
+
+/** 화면 맨 위에 꽉 차는 사진과 큰 글자. 넓은 화면에서는 모서리가 둥근 사진이 된다. */
+export function PhotoTop({ image, eyebrow, title, text, top, className = "h-[300px]" }: { image: StaticImageData; eyebrow?: string; title: React.ReactNode; text?: string; top?: React.ReactNode; className?: string }) {
+  return (
+    <div className={`relative -mx-5 overflow-hidden text-white md:mx-0 md:rounded-[14px] ${className}`}>
+      <Image src={image} alt="" fill preload placeholder="blur" sizes="(min-width: 768px) 720px, 100vw" className="object-cover object-[50%_30%]" />
+      <span className="absolute inset-0 bg-linear-to-b from-black/45 via-transparent via-35% to-black/80" />
+      {top && <div className="absolute inset-x-5 top-[max(10px,env(safe-area-inset-top))] flex items-center gap-5 text-[16px] font-semibold">{top}</div>}
+      <div className="absolute inset-x-5 bottom-5">
+        {eyebrow && <p className="text-[15px] font-semibold">{eyebrow}</p>}
+        <h1 className="mt-0.5 text-[28px] leading-[1.28] font-bold tracking-[-1px]">{title}</h1>
+        {text && <p className="mt-1.5 text-[15px] font-semibold">{text}</p>}
+      </div>
     </div>
   );
 }
 
+export function Rows({ children }: { children: React.ReactNode }) {
+  return <dl>{children}</dl>;
+}
+export function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-10 items-center justify-between gap-6 py-1.5 text-[17px]">
+      <dt className="shrink-0 font-medium text-t2">{label}</dt>
+      <dd className="text-right font-semibold">{children}</dd>
+    </div>
+  );
+}
+
+const backBox = "-ml-2.5 inline-flex h-11 w-11 items-center justify-center";
+const BackIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M15 4l-8 8 8 8" />
+  </svg>
+);
 export function BackLink({ href, label = "뒤로" }: { href: string; label?: string }) {
   return (
-    <Link href={href} aria-label={label} className="-ml-2.5 inline-flex h-11 w-11 items-center justify-center">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M15 4l-8 8 8 8" />
-      </svg>
+    <Link href={href} aria-label={label} className={backBox}>
+      <BackIcon />
     </Link>
   );
 }
 
 /** 뒤로 가기, 내용, 아래에 붙는 버튼이 있는 한 화면 */
-export function StepPage({ back, foot, children }: { back: string; foot?: React.ReactNode; children: React.ReactNode }) {
+export function StepPage({ back, foot, children }: { back: string | (() => void); foot?: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[560px] flex-col bg-white px-5 pt-[max(8px,env(safe-area-inset-top))]">
       <div>
-        <BackLink href={back} />
+        {typeof back === "string" ? (
+          <BackLink href={back} />
+        ) : (
+          <button type="button" aria-label="뒤로" onClick={back} className={backBox}>
+            <BackIcon />
+          </button>
+        )}
       </div>
       <div className="flex-1 pt-3 pb-8">{children}</div>
       {foot && <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))]">{foot}</div>}
@@ -64,12 +118,12 @@ export function StepPage({ back, foot, children }: { back: string; foot?: React.
 }
 
 /** 로고와 메뉴가 있는 화면. 넓은 화면에서는 메뉴가 위에 있다. */
-export function TabPage({ active, title, action, gray = false, children }: { active: Tab; title: string; gray?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
+export function TabPage({ active, title, action, bleed = false, children }: { active: Tab; title?: string; bleed?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <main className={`min-h-dvh pt-[max(16px,env(safe-area-inset-top))] pb-28 ${gray ? "bg-bg" : "bg-white"}`}>
+    <main className={`min-h-dvh bg-white pb-28 ${bleed ? "md:pt-4" : "pt-[max(16px,env(safe-area-inset-top))]"}`}>
       <div className="mx-auto max-w-[760px] px-5">
-      <h1 className="sr-only">{title}</h1>
-      <header className="flex h-11 items-center justify-between">
+      {title && <h1 className="sr-only">{title}</h1>}
+      <header className={`h-11 items-center justify-between ${bleed ? "mb-3 hidden md:flex" : "flex"}`}>
         <Logo />
         <nav className="-mr-2 hidden gap-3 text-[16px] font-bold md:flex">
           {TABS.map((t) => (

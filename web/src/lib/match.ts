@@ -190,6 +190,8 @@ export function sumUp(past: PastMatch[]) {
   const hearts = HEART_PRAISES.map((key) => ({ key, count: count(key) })).sort((a, b) => b.count - a.count);
   return {
     played: past.length,
+    wins,
+    losses: games - wins,
     mvps: past.filter((m) => m.mvp).length,
     /** 5번 뛰기 전에는 우연이 커서 보여 주지 않는다 */
     winRate: past.length >= 5 && games ? Math.round((wins / games) * 100) : null,
@@ -197,6 +199,28 @@ export function sumUp(past: PastMatch[]) {
     hearts,
     praises: stats.reduce((a, b) => a + b, 0) + hearts.reduce((a, h) => a + h.count, 0),
   };
+}
+
+/** 지난 매치를 시즌별로 묶는다. 최근 시즌부터 */
+export function bySeason(past: PastMatch[]) {
+  const seasons = new Map<string, { name: string; from: number; past: PastMatch[] }>();
+  for (const m of past) {
+    const { name, from } = seasonOf(m.starts_at);
+    if (!seasons.has(name)) seasons.set(name, { name, from, past: [] });
+    seasons.get(name)!.past.push(m);
+  }
+  return [...seasons.values()].sort((a, b) => b.from - a.from);
+}
+
+const TIMES = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+/** 3 → "세 번", 12 → "12번" */
+export const timesText = (n: number) => (TIMES[n] ? `${TIMES[n]} 번` : `${n}번`);
+/** "세 번 이기고 한 번 졌어요" */
+export function recordText(wins: number, losses: number): string {
+  if (!wins && !losses) return "잘 뛰었어요";
+  if (!losses) return wins === 1 ? "이겼어요" : `${timesText(wins)} 모두 이겼어요`;
+  if (!wins) return `${timesText(losses)} 졌지만 잘 뛰었어요`;
+  return `${timesText(wins)} 이기고 ${timesText(losses)} 졌어요`;
 }
 
 export const STYLE_MIN = 5;
@@ -214,7 +238,8 @@ export function seasonOf(at: string | number) {
   const from = Date.UTC(year, first, 1) - 9 * 3600_000;
   const to = Date.UTC(year, first + 3, 1) - 9 * 3600_000;
   const dot = (t: number) => dayKey(t).replaceAll("-", ".");
-  return { name: `${year} ${["겨울", "봄", "여름", "가을"][q]} 시즌`, from, to, range: `${dot(from)} – ${dot(to - 1)}` };
+  const word = ["겨울", "봄", "여름", "가을"][q];
+  return { name: `${year} ${word} 시즌`, word, from, to, range: `${dot(from)} – ${dot(to - 1)}` };
 }
 
 // ───────────── 글자로 바꾸기 (시각은 모두 한국 시간) ─────────────
