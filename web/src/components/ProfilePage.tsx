@@ -10,7 +10,7 @@ import gym from "../../public/brand/gym.jpg";
 import { Arrow, cta, ctaGray, Failed, ListRow, Loading, Notice, PhotoTop, Row, StepPage, sub, TabPage, useToast } from "./MatchUi";
 import { LevelBadge } from "./LevelBadge";
 import { CouponLink, useFreeCoupons } from "./Coupon";
-import { LoginLine, useLogin } from "./Login";
+import { useLogin, useLoginGate } from "./Login";
 import { Radar } from "./PlayerCard";
 import { Sheet } from "./Sheet";
 
@@ -38,11 +38,12 @@ function useMine() {
 }
 
 export function ProfilePage() {
+  const ok = useLoginGate("/profile");
   const state = useMine();
-  if (state === null || state === "failed")
+  if (!ok || state === null || state === "failed")
     return (
       <TabPage active="me" title="MY">
-        {state === null ? <Loading /> : <Failed />}
+        {ok && state === "failed" ? <Failed /> : <Loading />}
       </TabPage>
     );
   return (
@@ -196,7 +197,6 @@ function Season({ profile, card, now }: Mine) {
           )}
         </div>
       )}
-      <LoginLine next="/profile">{past.length || profile?.upcoming.length || card ? "로그인하면 휴대폰을 바꿔도 시즌이 남아요" : "다른 휴대폰에서 뛴 적이 있나요?"}</LoginLine>
       <Menu card={card} played={past.length > 0} coupons={coupons} />
       <Account />
     </>
@@ -239,11 +239,12 @@ function PastRow({ match: m }: { match: PastMatch }) {
 }
 
 export function SeasonsPage() {
+  const ok = useLoginGate("/profile/seasons");
   const state = useMine();
   const old = state && state !== "failed" ? bySeason(state.profile?.past ?? []).filter((s) => s.from < seasonOf(state.now).from) : [];
   return (
     <StepPage back="/profile">
-      {state === null ? (
+      {!ok || state === null ? (
         <Loading />
       ) : state === "failed" ? (
         <Failed />
@@ -301,7 +302,7 @@ function Account() {
     setBusy(true);
     try {
       await work();
-      location.replace("/profile"); // 이미 MY 화면이라 새로 열어야 앞 사람의 기록이 사라진다
+      location.replace("/"); // 새로 열어야 앞 사람의 기록이 사라진다
     } catch (e) {
       console.error("계정 처리 실패:", e);
       const code = e instanceof Error ? e.message : "";

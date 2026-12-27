@@ -26,6 +26,7 @@ import {
   type Stats,
   type Years,
 } from "@/lib/card";
+import { loadLogin, loginUrl } from "@/lib/login";
 import { loadMyCard, saveCard, setCardOptions } from "@/lib/cards";
 import { isRegion } from "@/lib/regions";
 import { BackLink } from "./MatchUi";
@@ -107,8 +108,10 @@ export function CardForm() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const card = await loadMyCard().catch(() => null);
+      const [card, login] = await Promise.all([loadMyCard().catch(() => null), loadLogin().catch(() => null)]);
       if (cancelled) return;
+      if (card && !editing) return router.replace("/me?made=1"); // 이미 만들었다
+      if (!card && login?.ready && !login.on) return router.replace(loginUrl(`/card/new${wantSido && `?${new URLSearchParams({ sido: wantSido, sigungu: wantSigungu })}`}`));
       if (card) setHasCard(true);
       let saved: Draft | null = null;
       try {
