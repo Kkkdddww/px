@@ -3,7 +3,9 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { areasText, COUPON, COUPON_RULE, loadEarly, seasonText, timesText, type EarlyHome } from "@/lib/early";
+import { areasText, COUPON, COUPON_RULE, loadEarly, PHASE_TEXT, phaseOf, SCHEDULE, timesText, type EarlyHome } from "@/lib/early";
+import type { Card } from "@/lib/card";
+import { loadMyCard } from "@/lib/cards";
 import { preloadKakao } from "@/lib/kakaoShare";
 import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
 import gym from "../../public/brand/gym.jpg";
@@ -19,7 +21,7 @@ type Item = Match & { joined: boolean };
 
 /** 첫 화면: 가장 가까운 한 자리, 그 아래 2주 달력과 매치. 매치가 적으면 뛰는 방법을 이어서 보여 준다. */
 export function MatchList() {
-  const [state, setState] = useState<{ list: Item[]; early: EarlyHome; now: number } | "failed" | null>(null);
+  const [state, setState] = useState<{ list: Item[]; early: EarlyHome; card: Card | null; now: number } | "failed" | null>(null);
 
   const login = useLogin();
 
@@ -29,8 +31,12 @@ export function MatchList() {
       console.error("사전등록 불러오기 실패:", e);
       return { count: null, mine: null };
     });
-    Promise.all([loadMatches(), early])
-      .then(([list, early]) => setState({ list, early, now: Date.now() }))
+    const card = loadMyCard().catch((e: unknown) => {
+      console.error("농구 카드 불러오기 실패:", e);
+      return null;
+    });
+    Promise.all([loadMatches(), early, card])
+      .then(([list, early, card]) => setState({ list, early, card, now: Date.now() }))
       .catch((e: unknown) => {
         console.error("매치 불러오기 실패:", e);
         setState("failed");
@@ -53,14 +59,14 @@ export function MatchList() {
   );
 }
 
-function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: number }) {
+function Body({ list, early, card, now }: { list: Item[]; early: EarlyHome; card: Card | null; now: number }) {
   const top = topMatch(list);
   // 첫 매치를 올린 뒤에는 매치가 없는 날에도 사전등록으로 돌아가지 않는다.
   const opened = list.length > 0 || !!early.opened;
   return (
     <>
       {!opened ? (
-        <Season early={early} now={now} />
+        <Season early={early} card={card} now={now} />
       ) : top ? (
         <Hero
           image={play}
@@ -86,6 +92,7 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
           <CouponLink count={early.coupons!} />
         </div>
       )}
+      {opened && phaseOf(now) === "test" && <p className={`mt-3 ${sub}`}>2월은 테스트 매치예요. 3월에 정식으로 열어요.</p>}
       <Days list={list} now={now} />
       {opened && (
         <Link href="/season" className="mt-6 flex min-h-11 items-center justify-between gap-4">
@@ -99,11 +106,12 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
 }
 
 /** 첫 매치를 올리기 전: 시즌 1을 알리고 사전등록을 받는다. */
-function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 }, now }: { early: EarlyHome; now: number }) {
+function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 }, card, now }: { early: EarlyHome; card: Card | null; now: number }) {
   const { toast, say } = useToast();
+  const phase = phaseOf(now);
   return (
     <section aria-label="시즌 1 사전등록">
-      <Hero tall image={season} title="탭인 시즌 1 오픈" text={seasonText(now)} />
+      <Hero tall image={season} title={PHASE_TEXT[phase].title} text={PHASE_TEXT[phase].text} />
       {mine ? (
         <div className="mt-4">
           <div className="flex items-center justify-between">
@@ -117,6 +125,22 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
             <br />
             {areasText(mine.areas)}
           </p>
+          {card ? (
+            <Link href="/map" className="mt-3 flex min-h-11 items-center justify-between gap-4">
+              <span className={sub}>{card.sigungu} 농구인으로 지도에 올라가 있어요</span>
+              <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">지도 보기</span>
+            </Link>
+          ) : (
+            <>
+              <p className="mt-6 text-[17px] font-bold">
+                이제 농구 카드를 만들어요
+                <span className={`mt-0.5 block ${sub}`}>사는 동네를 고르면 농구인 지도에 한 명으로 올라가요</span>
+              </p>
+              <Link href="/card/new" className={`mt-4 ${cta}`}>
+                농구 카드 만들기
+              </Link>
+            </>
+          )}
           {event && (
             <p className="mt-6 text-[17px] font-bold">
               {friends < COUPON.max ? `친구가 등록하면 ${COUPON.amount} 쿠폰을 드려요` : `쿠폰 ${COUPON.max}장을 모두 받았어요`}
@@ -146,6 +170,19 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
         </>
       )}
       {count && <p className={`mt-3 ${mine ? "" : "text-center"} ${sub}`}>지금 {count}명이 기다리고 있어요</p>}
+      <h2 className="mt-9 text-[17px] font-bold">시즌 1은 이렇게 열려요</h2>
+      <ol className="mt-3 space-y-4">
+        {SCHEDULE.map((s) => (
+          <li key={s.key} aria-current={s.key === phase ? "step" : undefined} className="flex gap-3 text-[17px] leading-snug">
+            <span className={`w-8 shrink-0 font-bold ${s.key === phase ? "text-[#B4531D]" : "text-[#6B7684]"}`}>{s.when}</span>
+            <span>
+              <span className="font-semibold">{s.name}</span>
+              {s.key === phase && <span className="ml-2 text-[15px] font-bold text-[#B4531D]">지금</span>}
+              <span className={`mt-0.5 block ${sub}`}>{s.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
       <h2 className="mt-9 text-[17px] font-bold">매치 일정</h2>
       {toast}
     </section>

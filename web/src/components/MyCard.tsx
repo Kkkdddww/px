@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isFirstEdition, regionText, type Card } from "@/lib/card";
 import { deleteCard, isSampleMode, loadMyCard, setCardOptions } from "@/lib/cards";
+import { loadEarly } from "@/lib/early";
 import { preloadKakao, shareCard } from "@/lib/kakaoShare";
 import { Entrance } from "./Entrance";
 import { FlipCard } from "./FlipCard";
@@ -20,6 +21,8 @@ export function MyCard() {
   const [failed, setFailed] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [entering, setEntering] = useState(false);
+  /** 사전등록을 안 한 것이 확실할 때만 true */
+  const [canJoin, setCanJoin] = useState(false);
   const [story, setStory] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -27,6 +30,9 @@ export function MyCard() {
 
   useEffect(() => {
     preloadKakao();
+    loadEarly()
+      .then((e) => setCanJoin(!e.mine))
+      .catch((e: unknown) => console.error("사전등록 불러오기 실패:", e));
     loadMyCard()
       .then((c) => {
         setCard(c);
@@ -150,6 +156,13 @@ export function MyCard() {
           <p className="text-[17px] font-bold">{regionText(card)} 농구인 보기</p>
           <p className="mt-0.5 text-sm font-medium text-[#6B7684]">우리 동네에 몇 명 있는지 지도로 봐요</p>
         </Link>
+
+        {canJoin && (
+          <Link href="/season" className="rounded-[22px] bg-white p-5">
+            <p className="text-[17px] font-bold">매치 알림 받기</p>
+            <p className="mt-0.5 text-sm font-medium text-[#6B7684]">뛰고 싶은 시간을 고르면 매치가 열릴 때 문자로 알려 드려요</p>
+          </Link>
+        )}
 
         <div className="grid grid-cols-2 gap-2.5">
           <Link href="/card/new?edit=1" className="flex h-14 items-center justify-center rounded-2xl bg-white text-[16px] font-bold">

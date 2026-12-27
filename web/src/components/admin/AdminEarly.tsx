@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { dropEarly, loadEarlyRows, smsLink } from "@/lib/admin";
 import { LEVEL_LABEL, levelText, type Level } from "@/lib/card";
-import { AREA_KEYS, AREA_NAMES, areasText, countBy, TIMES, timesText, type AreaKey, type EarlyRow } from "@/lib/early";
+import { AREA_KEYS, AREA_NAMES, areasText, countBy, phaseOf, TIMES, timesText, type AreaKey, type EarlyRow } from "@/lib/early";
 import { phoneText } from "@/lib/match";
 import { ctaGray, Failed, Loading, Notice, StepPage, sub, useToast } from "../MatchUi";
 
@@ -51,7 +51,7 @@ export function AdminEarly() {
 }
 
 function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) {
-  const [text, setText] = useState(() => `(광고) [탭인] 시즌 1 매치가 열렸어요!\n${location.origin}\n그만 받으려면 ‘그만’이라고 답장해 주세요.`);
+  const [text, setText] = useState(() => `(광고) [탭인] ${phaseOf(Date.now()) === "open" ? "시즌 1 매치" : "시즌 1 테스트 매치"}가 열렸어요!\n${location.origin}\n그만 받으려면 ‘그만’이라고 답장해 주세요.`);
   const [area, setArea] = useState<AreaKey | null>(null);
   const [sent, setSent] = useState(readSent);
   const [asking, setAsking] = useState<string | null>(null);

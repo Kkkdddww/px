@@ -8,7 +8,7 @@ export function RegionPicker({ sido: initial, sigungu, onPick, onClose }: { sido
   const [sido, setSido] = useState(initial || "서울");
   return (
     <Sheet label="동네 고르기" onClose={onClose}>
-      <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">주로 어디서 뛰어요?</h2>
+      <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">어디에 살아요?</h2>
       <div className="mt-4 flex flex-wrap gap-2">
         {SIDO.map((s) => (
           <button

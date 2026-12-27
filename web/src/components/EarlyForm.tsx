@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AREA_GROUPS, AREA_KEYS, AREAS, COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type EarlyHome, type TimeKey } from "@/lib/early";
+import { loadMyCard } from "@/lib/cards";
 import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
 import { errorText, MIN_AGE, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
@@ -45,6 +46,7 @@ export function EarlyForm() {
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [opened, setOpened] = useState(false);
+  const [hasCard, setHasCard] = useState(true);
   const [home, setHome] = useState<EarlyHome | null>(null);
   const { toast, say } = useToast();
 
@@ -81,7 +83,9 @@ export function EarlyForm() {
     try {
       await saveEarly({ phone: phoneDigits(phone), times, areas });
       // 초대 코드는 등록해야 생긴다. 못 불러와도 등록은 끝났다.
-      setHome(await loadEarly().catch(() => null));
+      const [home, card] = await Promise.all([loadEarly().catch(() => null), loadMyCard().catch(() => null)]);
+      setHome(home);
+      setHasCard(!!card);
       go(3);
     } catch (e) {
       console.error("사전등록 실패:", e);
@@ -110,9 +114,17 @@ export function EarlyForm() {
           <h1 className="text-[30px] leading-[1.28] font-bold tracking-[-1px]">
             등록했어요,
             <br />
-            {opened ? "코트에서" : "시즌 1에서"} 만나요
+            {!hasCard ? "이제 농구 카드를 만들어요" : opened ? "코트에서 만나요" : "시즌 1에서 만나요"}
           </h1>
           <p className="mt-2 text-[16px] font-semibold">매치가 열리면 {phoneText(phone)}로 알려 드려요</p>
+          {!hasCard && (
+            <>
+              <p className="mt-6 text-[16px] font-semibold">사는 동네를 고르면 농구인 지도에 올라가요</p>
+              <Link href="/card/new" className={`mt-4 ${cta}`}>
+                농구 카드 만들기
+              </Link>
+            </>
+          )}
           {home?.event && (
             <p className="mt-6 text-[16px] font-semibold">
               친구가 등록하면 {COUPON.amount} 쿠폰을 드려요
@@ -171,8 +183,8 @@ export function EarlyForm() {
         )}
         {step === 1 && (
           <>
-            <h1 className={h1}>어디면 갈 수 있어요?</h1>
-            <p className={`mt-1.5 mb-4 ${sub}`}>{opened ? "지금은 서울에서 열려요." : "첫 매치는 서울에서 열려요."} 많이 고른 곳부터 넓혀 갈게요</p>
+            <h1 className={h1}>어디까지 갈 수 있어요?</h1>
+            <p className={`mt-1.5 mb-4 ${sub}`}>사는 곳이 아니라 뛰러 갈 수 있는 곳을 모두 골라 주세요. 서울부터 열고 많이 고른 곳으로 넓혀 갈게요.</p>
             {AREA_GROUPS.map((group) => (
               <section key={group} className="mt-6 first-of-type:mt-0">
                 <h2 className="text-[15px] font-semibold text-[#6B7684]">{group}</h2>
