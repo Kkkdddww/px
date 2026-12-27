@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Logo } from "@/components/MapToggle";
+import { ContactLine, DocPage, Part } from "@/components/DocPage";
 
 export const metadata: Metadata = { title: "개인정보 처리방침 · 탭인" };
 
-const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-
 export default function Page() {
   return (
-    <main className="mx-auto min-h-dvh max-w-[640px] bg-white px-6 pt-[max(20px,env(safe-area-inset-top))] pb-16 text-[15px] leading-relaxed font-medium text-t2">
-      <Logo />
-      <h1 className="mt-8 text-[28px] font-extrabold tracking-[-0.8px] text-t1">개인정보 처리방침</h1>
-      <p className="mt-2">탭인이 어떤 정보를 왜 모으고, 언제 지우는지 적었어요.</p>
+    <DocPage title="개인정보 처리방침" lead="탭인이 어떤 정보를 왜 모으고, 언제 지우는지 적었어요.">
 
       <Part title="무엇을 모으나요">
         <li>농구 카드: 이름이나 별명, 등번호, 포지션, 키, 몸무게(카드에 보여 줄 때만), 주로 뛰는 시군구, 농구한 기간, 수준, 능력치</li>
@@ -62,24 +57,9 @@ export default function Page() {
       </Part>
       <Part title="문의">
         <li>
-          {CONTACT ? (
-            <a href={`mailto:${CONTACT}`} className="font-bold text-t1 underline underline-offset-2">
-              {CONTACT}
-            </a>
-          ) : (
-            "문의 주소를 준비하고 있어요"
-          )}
+          <ContactLine />
         </li>
       </Part>
-    </main>
-  );
-}
-
-function Part({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-8">
-      <h2 className="mb-2 text-lg font-bold text-t1">{title}</h2>
-      <ul className="grid list-disc gap-1.5 pl-5">{children}</ul>
-    </section>
+    </DocPage>
   );
 }

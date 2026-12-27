@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ContactLine, DocPage } from "@/components/DocPage";
+
+export const metadata: Metadata = { title: "자주 묻는 질문 · 탭인", description: "혼자 가도 되는지, 참가비는 어떻게 내는지, 취소하면 어떻게 되는지 모았어요." };
+
+const link = "font-bold text-t1 underline underline-offset-4";
+
+const FAQ: [string, [string, React.ReactNode][]][] = [
+  [
+    "신청하기 전에",
+    [
+      ["혼자 가도 되나요?", "네. 온 사람을 비슷한 인원으로 나눠서 팀을 만들어요. 친구와 함께라면 각자 신청해 주세요."],
+      ["농구를 못해도 되나요?", "그럼요. 매치마다 수준이 적혀 있어요. ‘누구나’나 ‘입문’ 매치를 골라 주세요."],
+      ["몇 명이 뛰나요?", "5대5로 뛰어요. 15명이 오면 세 팀으로 나눠 돌아가며 뛰어요. 정원은 매치마다 적혀 있어요."],
+      ["누구나 신청할 수 있나요?", "만 19세부터 신청할 수 있어요."],
+      ["앱을 깔아야 하나요?", "아니요. 가입 없이 이 사이트에서 바로 신청해요."],
+      ["열린 매치가 안 보여요", "아직 준비하고 있는 거예요. 날짜와 체육관이 정해지면 첫 화면에 올라와요."],
+    ],
+  ],
+  [
+    "참가비",
+    [
+      ["참가비는 왜 있나요?", "체육관을 빌리는 데 써요. 금액은 매치마다 적혀 있어요."],
+      ["어떻게 내나요?", "신청하면 보낼 계좌가 나와요. 그날 밤 12시까지 보내 주세요. 밤 9시가 넘어서 신청했다면 다음 날 낮 12시까지예요."],
+      ["돈을 보냈는데 아직 확인 중이래요", "운영자가 직접 확인해요. ‘보냈어요’를 눌렀다면 확인할 때까지 자리가 남아 있어요."],
+      ["사람이 안 모이면요?", "매치마다 열리는 인원이 적혀 있어요. 그만큼 안 모여서 매치가 안 열리면 전액 돌려드려요."],
+      [
+        "취소하면 돌려받을 수 있나요?",
+        <>
+          매치 2일 전까지는 전액 돌려드려요. 자세한 내용은{" "}
+          <Link href="/refund" className={link}>
+            환불 규칙
+          </Link>
+          에 있어요.
+        </>,
+      ],
+    ],
+  ],
+  [
+    "매치 날과 그 뒤",
+    [
+      ["뭘 가져가면 되나요?", "실내에서 신을 깨끗한 농구화와 마실 물을 가져와 주세요. 체육관마다 다른 점은 매치 화면에 적어 둬요."],
+      ["한마디는 누가 남겼는지 보이나요?", "아니요. 받은 한마디와 개수만 보여요."],
+      ["내 시즌이 안 보여요", "아직 로그인이 없어서 신청했던 브라우저에서만 보여요. 같은 휴대폰, 같은 브라우저로 열어 주세요."],
+    ],
+  ],
+];
+
+export default function Page() {
+  return (
+    <DocPage title="자주 묻는 질문">
+      {FAQ.map(([title, list]) => (
+        <section key={title} className="mt-8">
+          <h2 className="text-[15px] font-semibold text-[#6B7684]">{title}</h2>
+          {list.map(([q, a]) => (
+            <details key={q} className="group">
+              <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+                {q}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 transition-transform group-open:rotate-180">
+                  <path d="M5 9l7 7 7-7" />
+                </svg>
+              </summary>
+              <p className="pr-9 pb-4 text-[16px] leading-relaxed font-medium text-t2">{a}</p>
+            </details>
+          ))}
+        </section>
+      ))}
+      <p className="mt-8 text-[16px] font-medium text-t2">
+        더 궁금한 게 있다면: <ContactLine />
+      </p>
+    </DocPage>
+  );
+}
