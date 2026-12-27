@@ -8,3 +8,5 @@
 - `ti-dark.svg` 브라우저 탭처럼 아주 작은 곳
 
 모양을 고치려면 `make_logo.py`를 고쳐 돌리고 `make_images.js`를 돌린다. `web/src/app/favicon.ico`와 `web/public/brand/share.jpg`는 따로 다시 만들어야 한다.
+
+`ads` 폴더는 광고 그림이다. `feed`는 1080×1350(쓰레드, 인스타 게시물), `story`는 1080×1920. Pexels 무료 사진이고, 1번 사진은 유니폼에 있던 다른 회사 상표를 지웠다.
