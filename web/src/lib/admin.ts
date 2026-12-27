@@ -1,6 +1,6 @@
 // 매치 관리 (운영자만). 서버의 admin_ 함수가 한 번 더 확인한다.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Division, Level } from "./card";
+import { fixLevels, type Division, type Level } from "./card";
 import type { Gender, Match, MatchLevel, Venue } from "./match";
 import { clock, feeText, placeText, shortDay, teamCount } from "./match";
 
@@ -63,7 +63,7 @@ function admin(): SupabaseClient {
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await admin().rpc(name, args);
   if (error) throw new Error(error.message);
-  return data as T;
+  return fixLevels(data as T);
 }
 
 export async function isAdmin(): Promise<boolean> {

@@ -71,10 +71,10 @@ it("안내 문자는 매치 상태에 맞춘다", () => {
 
 it("신청한 사람의 레벨을 비율과 평균으로 보여 준다", () => {
   expect(levelShare([])).toBeNull();
-  const r = levelShare([{ level: "beginner", division: 1, count: 1 }, { level: "amateur", division: 1, count: 2 }, { level: "semipro", division: 2, count: 1 }])!;
+  const r = levelShare([{ level: "rookie", division: 1, count: 1 }, { level: "hooper", division: 2, count: 2 }, { level: "starter", division: 3, count: 1 }])!;
   expect(r.share.map((s) => s.percent)).toEqual([25, 50, 25, 0]);
-  expect(r.average).toEqual({ level: "amateur", division: 1 });
-  expect(levelShare([{ level: "player", division: 1, count: 3 }])!.average).toEqual({ level: "player", division: 1 });
+  expect(r.average).toEqual({ level: "hooper", division: 2 });
+  expect(levelShare([{ level: "ace", division: 1, count: 3 }])!.average).toEqual({ level: "ace", division: 1 });
 });
 
 it("칭찬과 승패를 쌓는다", () => {

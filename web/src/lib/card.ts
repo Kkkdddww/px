@@ -28,15 +28,46 @@ export const YEARS_LABEL: Record<Years, string> = {
   "10+": "10년 넘게",
 };
 
-export const LEVELS = ["beginner", "amateur", "semipro", "player"] as const;
+/** 낮은 것부터. 배지 그림은 components/LevelBadge.tsx */
+export const LEVELS = ["rookie", "hooper", "starter", "ace"] as const;
 export type Level = (typeof LEVELS)[number];
-export type Division = 1 | 2;
-export const LEVEL_INFO: Record<Level, { label: string; divisions: Record<Division, string> }> = {
-  beginner: { label: "입문", divisions: { 1: "규칙 알고 5대5 해 봤어요", 2: "이제 막 시작했어요" } },
-  amateur: { label: "아마추어", divisions: { 1: "동호회에서 매주 뛰어요", 2: "동네에서 가끔 뛰어요" } },
-  semipro: { label: "세미프로", divisions: { 1: "동호회 대회에서 입상했어요", 2: "동호회 대회에 나가 봤어요" } },
-  player: { label: "선수 출신", divisions: { 1: "고등학교 이후에도 선수였어요", 2: "중학교 때까지 선수였어요" } },
+/** 1부가 가장 높다. 에이스는 나누지 않아서 늘 1이다. */
+export type Division = 1 | 2 | 3 | 4;
+export interface LevelStep {
+  level: Level;
+  division: Division;
+}
+export const LEVEL_LABEL: Record<Level, string> = { rookie: "루키", hooper: "후퍼", starter: "스타터", ace: "에이스" };
+/** 낮은 것부터 10단계. 본인이 고를 때와 운영자가 볼 때 같은 문장을 쓴다. */
+export const LEVEL_STEPS: (LevelStep & { text: string })[] = [
+  { level: "rookie", division: 2, text: "농구를 이제 시작했어요" },
+  { level: "rookie", division: 1, text: "규칙을 알고 5대5를 해 봤어요" },
+  { level: "hooper", division: 4, text: "빈 곳으로 움직여서 슛을 던져요" },
+  { level: "hooper", division: 3, text: "맡은 사람을 따라다니며 막아요" },
+  { level: "hooper", division: 2, text: "속공과 리바운드에 꾸준히 참여해요" },
+  { level: "hooper", division: 1, text: "드리블로 한 명은 제칠 수 있어요" },
+  { level: "starter", division: 3, text: "스크린과 도움 수비를 알고 움직여요" },
+  { level: "starter", division: 2, text: "공격과 수비 모두 제 몫을 해요" },
+  { level: "starter", division: 1, text: "동호회 경기에서 공격을 이끌어요" },
+  { level: "ace", division: 1, text: "대회에서 만나는 센 상대에게도 통해요" },
+];
+export const levelIndex = (c: LevelStep) => LEVEL_STEPS.findIndex((s) => s.level === c.level && s.division === c.division);
+
+/** 2026년 12월까지 쓰던 레벨 이름. DB를 바꾸기 전에도 화면이 멈추지 않게 읽을 때 옮긴다 (20270109000000_levels.sql과 같은 표). */
+const OLD_STEPS: Record<string, [LevelStep, LevelStep]> = {
+  beginner: [{ level: "rookie", division: 1 }, { level: "rookie", division: 2 }],
+  amateur: [{ level: "hooper", division: 2 }, { level: "hooper", division: 4 }],
+  semipro: [{ level: "starter", division: 2 }, { level: "starter", division: 3 }],
+  player: [{ level: "ace", division: 1 }, { level: "starter", division: 1 }],
 };
+export function fixLevels<T>(data: T): T {
+  if (Array.isArray(data)) return data.map(fixLevels) as T;
+  if (!data || typeof data !== "object") return data;
+  const o = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, fixLevels(v)]));
+  const old = typeof o.level === "string" ? OLD_STEPS[o.level] : undefined;
+  if (old) Object.assign(o, "division" in o ? old[o.division === 2 ? 1 : 0] : { level: old[0].level });
+  return o as T;
+}
 
 export const HEIGHT = { min: 130, max: 230, start: 175 };
 export const WEIGHT = { min: 30, max: 180, start: 70 };
@@ -141,7 +172,7 @@ const WHITE_THEME: CardTheme = {
 export const cardTheme = (card: Pick<Card, "stats" | "position" | "white">): CardTheme =>
   card.white ? WHITE_THEME : THEMES[topStat(card)];
 
-export const levelText = (c: Pick<Card, "level" | "division">) => `${LEVEL_INFO[c.level].label} ${c.division}부`;
+export const levelText = (c: Pick<Card, "level" | "division">) => (c.level === "ace" ? LEVEL_LABEL.ace : `${LEVEL_LABEL[c.level]} ${c.division}부`);
 export const regionText = (c: Pick<Card, "sido" | "sigungu">) =>
   c.sido === "세종" ? "세종시" : `${c.sido} ${c.sigungu}`;
 export const isFirstEdition = (c: Pick<Card, "serial">) => c.serial >= 1 && c.serial <= FIRST_EDITION;
@@ -182,8 +213,8 @@ const ex = (
   sido: "서울", weight: null, years: "4-6", serial: 0, white: false, is_public: true,
 });
 export const EXAMPLE_CARDS: Card[] = [
-  ex("example-1", "준호", 1, "PG", [2, 4, 5, 2, 2], "amateur", 1, 174, "성북구"),
-  ex("example-2", "태윤", 33, "C", [2, 1, 2, 5, 5], "semipro", 2, 191, "동대문구"),
-  ex("example-3", "성민", 11, "PG", [3, 5, 3, 2, 2], "beginner", 1, 171, "마포구"),
-  ex("example-4", "현우", 23, "SF", [2, 3, 2, 3, 5], "amateur", 2, 183, "송파구"),
+  ex("example-1", "준호", 1, "PG", [2, 4, 5, 2, 2], "hooper", 2, 174, "성북구"),
+  ex("example-2", "태윤", 33, "C", [2, 1, 2, 5, 5], "starter", 3, 191, "동대문구"),
+  ex("example-3", "성민", 11, "PG", [3, 5, 3, 2, 2], "rookie", 1, 171, "마포구"),
+  ex("example-4", "현우", 23, "SF", [2, 3, 2, 3, 5], "hooper", 4, 183, "송파구"),
 ];

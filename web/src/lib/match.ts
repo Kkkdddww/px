@@ -1,9 +1,9 @@
 // 매치: 목록, 신청, 끝난 뒤 투표, 프로필. SQL: 20270105000000_matches.sql
-import { cardTitle, LEVEL_INFO, LEVELS, type Division, type Level, type Position, type Stats } from "./card";
+import { cardTitle, fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, LEVELS, type Division, type Level, type Position, type Stats } from "./card";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
 export type MatchStatus = "open" | "confirmed" | "done" | "canceled";
-export type MatchLevel = "any" | "beginner" | "amateur" | "semipro";
+export type MatchLevel = "any" | "rookie" | "hooper" | "starter";
 export type Gender = "all" | "female" | "male";
 
 export interface Venue {
@@ -100,7 +100,7 @@ export interface Profile {
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await getSupabase()!.rpc(name, args);
   if (error) throw new Error(error.message);
-  return data as T;
+  return fixLevels(data as T);
 }
 
 /** 연습 모드(Supabase 없음)에서는 매치를 지어내지 않고 비워 둔다. */
@@ -162,12 +162,10 @@ export type Facility = keyof typeof FACILITIES;
 export function levelShare(rows: LevelCount[]) {
   const total = rows.reduce((a, r) => a + r.count, 0);
   if (!total) return null;
-  // 입문 2부 0점 ~ 선수 출신 1부 7점
-  const points = rows.reduce((a, r) => a + (LEVELS.indexOf(r.level) * 2 + (2 - r.division)) * r.count, 0);
-  const avg = Math.round(points / total);
+  const avg = LEVEL_STEPS[Math.round(rows.reduce((a, r) => a + levelIndex(r) * r.count, 0) / total)];
   return {
     total,
-    average: { level: LEVELS[Math.floor(avg / 2)], division: (avg % 2 ? 1 : 2) as Division },
+    average: { level: avg.level, division: avg.division },
     share: LEVELS.map((level) => ({
       level,
       percent: Math.round((rows.filter((r) => r.level === level).reduce((a, r) => a + r.count, 0) / total) * 100),
@@ -305,9 +303,9 @@ export const feeText = (fee: number) => (fee ? `${fee.toLocaleString("ko-KR")}�
 export const placeText = (m: Pick<Match, "venue" | "area">) => m.venue?.name ?? `${m.area} 근처`;
 export const MATCH_LEVELS: Record<MatchLevel, string> = {
   any: "누구나",
-  beginner: LEVEL_INFO.beginner.label,
-  amateur: LEVEL_INFO.amateur.label,
-  semipro: LEVEL_INFO.semipro.label,
+  rookie: LEVEL_LABEL.rookie,
+  hooper: LEVEL_LABEL.hooper,
+  starter: LEVEL_LABEL.starter,
 };
 export const GENDERS: Record<Gender, string> = { all: "남녀 모두", female: "여자", male: "남자" };
 

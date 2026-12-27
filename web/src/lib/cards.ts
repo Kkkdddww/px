@@ -1,5 +1,5 @@
 // 카드 저장·불러오기. Supabase가 없으면(샘플 모드) 이 브라우저에만 저장한다.
-import { EXAMPLE_CARDS, type Card, type CardInput, type Position } from "./card";
+import { EXAMPLE_CARDS, fixLevels, type Card, type CardInput, type Position } from "./card";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
 export interface RegionCount {
@@ -15,7 +15,7 @@ export const isSampleMode = () => !getSupabase();
 
 function readLocal(): Card | null {
   try {
-    return JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "null") as Card | null;
+    return fixLevels(JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "null") as Card | null);
   } catch {
     return null;
   }
@@ -28,7 +28,7 @@ function writeLocal(card: Card): Card {
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await getSupabase()!.rpc(name, args);
   if (error) throw new Error(error.message);
-  return data as T;
+  return fixLevels(data as T);
 }
 
 /** 내 카드. 처음 온 사람에게 계정을 만들지 않도록, 이미 로그인된 경우에만 묻는다. */

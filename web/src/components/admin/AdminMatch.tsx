@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { LEVEL_INFO, LEVELS, levelText, type Division, type Level } from "@/lib/card";
+import { LEVEL_STEPS, levelText, type Division, type Level } from "@/lib/card";
 import {
   addSignup, loadAdminMatch, noticeText, payText, resultText, setLevel, setMatchStatus, setSignup, smsLink, type AdminMatchData, type Signup,
 } from "@/lib/admin";
@@ -248,13 +248,11 @@ function LevelPick({ person, busy, onSave }: { person: Signup; busy: boolean; on
       <div className="mt-2 grid grid-cols-[1fr_auto] gap-2.5">
         <select aria-label="실제 레벨" value={value} onChange={(e) => setValue(e.target.value)} className="h-14 min-w-0 rounded-2xl bg-fill px-4 text-[16px] font-bold">
           <option value="">고르기</option>
-          {LEVELS.flatMap((l) =>
-            ([2, 1] as const).map((d) => (
-              <option key={`${l}-${d}`} value={`${l}-${d}`}>
-                {LEVEL_INFO[l].label} {d}부
-              </option>
-            )),
-          )}
+          {LEVEL_STEPS.map((s) => (
+            <option key={`${s.level}-${s.division}`} value={`${s.level}-${s.division}`}>
+              {levelText(s)}: {s.text}
+            </option>
+          ))}
         </select>
         <button
           type="button"

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { levelText, POSITION_LABEL, radarPoint, regionText, STATS, type Card, type Stats } from "@/lib/card";
+import { levelText, POSITION_LABEL, radarPoint, regionText, STATS, type Card, type LevelStep, type Stats } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
 import { deleteAccount, logout, moveRecords } from "@/lib/login";
 import { bySeason, INTRO_POSITIONS, loadProfile, placeText, playStyle, PRAISE_TEXT, SKILL_PRAISES, seasonOf, shortDay, sumUp, timesText, whenText, type PastMatch, type Profile } from "@/lib/match";
 import smile from "../../public/brand/smile.jpg";
 import { Arrow, cta, ctaGray, Failed, ListRow, Loading, Notice, PhotoTop, Row, StepPage, sub, TabPage, useToast } from "./MatchUi";
+import { LevelBadge } from "./LevelBadge";
 import { LoginLine, useLogin } from "./Login";
 import { Radar } from "./PlayerCard";
 import { Sheet } from "./Sheet";
@@ -50,6 +51,8 @@ export function ProfilePage() {
     </TabPage>
   );
 }
+
+const step = ({ level, division }: LevelStep): LevelStep => ({ level, division });
 
 /** 처음 답한 것보다 나중에 만든 농구 카드를, 카드보다 운영자가 맞춘 레벨을 먼저 쓴다. */
 function whoAmI(profile: Profile | null, card: Card | null) {
@@ -259,19 +262,28 @@ export function InfoPage() {
   return (
     <StepPage back="/profile">
       <h1 className="text-[26px] leading-tight font-bold tracking-[-1px]">내 정보</h1>
+      {level && (
+        <div className="mt-5 flex items-center gap-4">
+          <LevelBadge {...step(level)} className="w-[84px]" />
+          <div>
+            <p className="text-[20px] font-bold tracking-[-0.5px]">{levelText(level)}</p>
+            <p className={sub}>{profile?.level ? "매치를 보고 맞춘 레벨이에요" : "직접 고른 레벨이에요"}</p>
+          </div>
+        </div>
+      )}
       {name || card ? (
         <dl className="mt-5">
           {name && <Row label="이름">{name}</Row>}
           {position && <Row label="포지션">{position}</Row>}
-          {level && <Row label="수준">{levelText(level)}</Row>}
           {card && <Row label="지역">{regionText(card)}</Row>}
         </dl>
       ) : (
         <p className={`mt-3 ${sub}`}>매치를 신청하거나 농구 카드를 만들면 채워져요</p>
       )}
       <ul className="mt-6">
-        {!card && profile?.intro && <Go href="/start?next=/profile/info">이름, 포지션, 수준 바꾸기</Go>}
+        {!card && profile?.intro && <Go href="/start?next=/profile/info">이름, 포지션, 레벨 바꾸기</Go>}
         <Go href={card ? "/me" : "/card/new"}>{card ? "내 농구 카드" : "농구 카드 만들기"}</Go>
+        <Go href="/level">레벨 안내</Go>
         <Go href="/map">우리 동네 농구인</Go>
         <Go href="/courts">야외 코트 지도</Go>
         <Go href="/faq">자주 묻는 질문</Go>

@@ -3,16 +3,16 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LEVEL_INFO, LEVELS, levelText, NAME_MAX } from "@/lib/card";
+import { LEVEL_STEPS, levelIndex, levelText, NAME_MAX, type LevelStep } from "@/lib/card";
 import { loadLogin, safeNext } from "@/lib/login";
 import { INTRO_POSITIONS, loadProfile, saveIntro, type Intro as Answer, type IntroPosition } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
+import { LevelBadge } from "./LevelBadge";
+import { LevelList } from "./LevelList";
 import { Pick } from "./MatchAfter";
 import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
 
 const h1 = "text-[26px] leading-[1.32] font-bold tracking-[-1px]";
-/** 쉬운 것부터: 입문 2부, 입문 1부, 아마추어 2부 … */
-const CHOICES = LEVELS.flatMap((level) => ([2, 1] as const).map((division) => ({ level, division })));
 const cut = (s: string) => [...s.trim()].slice(0, NAME_MAX).join("").trim();
 
 /** 처음 로그인한 사람에게 이름, 포지션, 수준을 하나씩 묻는다. 내 정보에서 바꿀 때도 쓴다. */
@@ -22,7 +22,7 @@ export function Intro() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [position, setPosition] = useState<IntroPosition | "unknown" | null>(null);
-  const [level, setLevel] = useState<(typeof CHOICES)[number] | null>(null);
+  const [level, setLevel] = useState<LevelStep | null>(null);
   const [busy, setBusy] = useState(false);
   const { toast, say } = useToast();
   const editing = next === "/profile/info";
@@ -39,7 +39,8 @@ export function Intro() {
       setName(cut(old?.intro?.name ?? login.name ?? ""));
       if (old?.intro) {
         setPosition(old.intro.position ?? "unknown");
-        setLevel(CHOICES.find((c) => c.level === old.intro!.level && c.division === old.intro!.division) ?? null);
+        const { level, division } = old.intro;
+        setLevel(level && division ? (LEVEL_STEPS[levelIndex({ level, division })] ?? null) : null);
       }
       setNext(to);
     };
@@ -75,6 +76,7 @@ export function Intro() {
         <Image src={hands} alt="" fill preload placeholder="blur" sizes="100vw" className="object-cover object-[10%_50%]" />
         <span className="absolute inset-0 bg-linear-to-b from-black/10 from-30% to-black/85" />
         <div className="relative mx-auto w-full max-w-[560px] px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
+          {level && <LevelBadge {...level} className="mb-5 w-[104px]" />}
           <h1 className="text-[30px] leading-[1.28] font-bold tracking-[-1px]">
             {cut(name) ? `${cut(name)}님,` : "준비됐어요,"}
             <br />
@@ -147,18 +149,12 @@ export function Intro() {
         )}
         {step === 2 && (
           <>
-            <h1 className={`mt-1 ${h1}`}>얼마나 해 봤어요?</h1>
-            <p className={`mt-2 ${sub}`}>수준이 비슷한 사람끼리 뛸 수 있게 써요</p>
-            <ul className="mt-4">
-              {CHOICES.map((c) => (
-                <Pick key={levelText(c)} on={level?.level === c.level && level.division === c.division} onClick={() => setLevel(c)}>
-                  <span className="text-[17px] leading-snug">
-                    {LEVEL_INFO[c.level].divisions[c.division]}
-                    <span className="block text-[14px] font-medium text-[#6B7684]">{levelText(c)}</span>
-                  </span>
-                </Pick>
-              ))}
-            </ul>
+            <h1 className={`mt-1 mb-4 ${h1}`}>
+              코트에서 나는
+              <br />
+              어떤 모습이에요?
+            </h1>
+            <LevelList value={level} onChange={setLevel} />
           </>
         )}
       </StepPage>
