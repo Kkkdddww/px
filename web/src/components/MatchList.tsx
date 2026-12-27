@@ -9,7 +9,7 @@ import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, p
 import gym from "../../public/brand/gym.jpg";
 import play from "../../public/brand/play.jpg";
 import season from "../../public/brand/season.jpg";
-import { InviteButtons, shareSeason } from "./EarlyForm";
+import { InviteButton, shareSeason } from "./EarlyForm";
 import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
 import { useLogin } from "./Login";
 import { SiteFooter } from "./SiteFooter";
@@ -93,7 +93,7 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
 
 /** 열린 매치가 없을 때: 시즌 1을 알리고 사전등록을 받는다. */
 function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 }, now }: { early: EarlyHome; now: number }) {
-  const { toast, say, copy } = useToast();
+  const { toast, say } = useToast();
   return (
     <section aria-label="시즌 1 사전등록">
       <Hero tall image={season} title="탭인 시즌 1 오픈" text={seasonText(now)} />
@@ -118,7 +118,7 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
           )}
           {coupons > 0 && <p className="mt-2 text-[16px] font-bold text-[#B4531D]">지금 쿠폰 {coupons}장이 있어요</p>}
           <div className="mt-4">
-            <InviteButtons code={code} say={say} copy={copy} />
+            <InviteButton code={code} say={say} />
           </div>
         </div>
       ) : (

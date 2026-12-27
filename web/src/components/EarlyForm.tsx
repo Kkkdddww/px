@@ -15,35 +15,37 @@ import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
 const h1 = "mt-1 text-[26px] leading-[1.32] font-bold tracking-[-1px]";
 const flip = <K,>(list: K[], key: K) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
+/**
+ * 글 안에 링크를 넣어 보낸다. 휴대폰 공유 창에서 카카오톡을 고르면 링크가 그대로 간다.
+ * 공유 창이 없는 브라우저(PC, 앱 안의 브라우저)는 카카오톡 공유, 그것도 안 되면 복사.
+ */
 export async function shareSeason(say: (text: string) => void, code?: string | null) {
+  const url = inviteUrl(location.origin, code);
+  const message = "탭인 시즌 1, 같이 농구할래요?";
+  if (navigator.share) {
+    try {
+      // url을 따로 주면 글이나 링크 하나만 받는 앱이 있어서 글에 넣는다.
+      return await navigator.share({ text: `${message}\n${url}` });
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") return; // 공유 창을 닫았다
+      console.warn("공유 창을 열지 못해서 카카오톡으로 공유:", e);
+    }
+  }
   const result = await shareToKakao({
-    message: "탭인 시즌 1, 같이 농구할래요?",
+    message,
     description: "원하는 시간과 동네를 고르면 매치가 열릴 때 알려 줘요",
-    url: inviteUrl(location.origin, code),
+    url,
     imageUrl: `${location.origin}/brand/og.jpg`,
     button: "사전등록하기",
   });
-  if (result === "copied") say("링크를 복사했어요");
+  if (result === "copied") say("링크를 복사했어요. 친구에게 붙여 넣어 주세요.");
+  if (result === "failed") say("공유하지 못했어요. 다시 시도해 주세요.");
 }
 
-/** 친구 부르기. 카카오톡이 안 열리는 브라우저도 있어서 링크 복사를 같이 둔다. */
-export function InviteButtons({ code, say, copy, dark = false, children = "친구 부르기" }: {
-  code?: string | null;
-  say: (text: string) => void;
-  copy: (text: string, done: string) => void;
-  dark?: boolean;
-  children?: React.ReactNode;
-}) {
+export function InviteButton({ code, say, children = "친구 부르기" }: { code?: string | null; say: (text: string) => void; children?: React.ReactNode }) {
   // 누른 뒤에 받으면 휴대폰이 카카오톡 창을 막는다.
   useEffect(preloadKakao, []);
-  return (
-    <>
-      <KakaoButton onClick={() => shareSeason(say, code)}>{children}</KakaoButton>
-      <button type="button" onClick={() => copy(inviteUrl(location.origin, code), "링크를 복사했어요. 친구에게 붙여 넣어 주세요.")} className={`h-12 w-full text-[16px] font-semibold ${dark ? "" : "text-t2"}`}>
-        링크 복사
-      </button>
-    </>
-  );
+  return <KakaoButton onClick={() => shareSeason(say, code)}>{children}</KakaoButton>;
 }
 
 /** 시즌 1 사전등록: 시간, 동네, 전화번호를 하나씩 묻는다. 이미 했으면 고치거나 그만둘 수 있다. */
@@ -59,7 +61,7 @@ export function EarlyForm() {
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [home, setHome] = useState<EarlyHome | null>(null);
-  const { toast, say, copy } = useToast();
+  const { toast, say } = useToast();
 
   useEffect(() => {
     keepInvite(location.search);
@@ -132,7 +134,7 @@ export function EarlyForm() {
             </p>
           )}
           <div className={`${home?.event ? "mt-4" : "mt-7"} grid gap-1.5`}>
-            <InviteButtons code={home?.code} say={say} copy={copy} dark>같이 뛸 친구 부르기</InviteButtons>
+            <InviteButton code={home?.code} say={say}>같이 뛸 친구 부르기</InviteButton>
             <button type="button" onClick={() => router.replace("/")} className="h-12 text-[16px] font-semibold">
               처음 화면으로
             </button>
