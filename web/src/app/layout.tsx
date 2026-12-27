@@ -23,6 +23,11 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   applicationName: "탭인",
+  // 구글 서치콘솔과 네이버 서치어드바이저 주인 확인. 지우면 확인이 풀린다.
+  verification: {
+    google: "FlVlR_Y37dYxwmplBBJ-g9lTYIvmv5WW6rxTpoFkVt0",
+    other: { "naver-site-verification": "36ff00b55550d16205d5b1feb72cc69a2ca534eb" },
+  },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
