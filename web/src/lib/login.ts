@@ -17,6 +17,12 @@ export function safeNext(next: string | null): string {
   return next && /^\/(?![/\\])[^\\\s]*$/.test(next) ? next : "/profile";
 }
 
+export const loginUrl = (next: string) => `/login?next=${encodeURIComponent(next)}`;
+/** 로그인해야 볼 수 있는 화면. 로그인하지 않고 닫으면 이리로 보내지 않는다 (다시 로그인 창이 뜬다). */
+export const needsLogin = (path: string) => /^\/(profile|card\/new|start)(?![\w-])/.test(path);
+/** 카카오에 다녀오기 전에 가려던 곳 */
+export const savedNext = () => safeNext(localStorage.getItem(NEXT_KEY));
+
 let ready: Promise<boolean> | null = null;
 function kakaoReady(): Promise<boolean> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
