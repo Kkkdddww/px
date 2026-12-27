@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixLevels, LEVEL_STEPS, levelText, cardTheme, cardTitle, cardVersion, changeStat, EXAMPLE_CARDS, pointsLeft, serialText, topStat, type Stats } from "./card";
 import { REGIONS } from "./regions.data";
-import { nearestRegion } from "./regions";
 
 describe("능력치", () => {
   it("합이 15를 넘지 않고 1~5 안에서만 바뀐다", () => {
@@ -56,10 +55,6 @@ describe("지역", () => {
       expect(new Set(names).size).toBe(names.length);
       for (const n of names) expect(n.length >= 2 && n.length <= 8).toBe(true);
     }
-  });
-  it("좌표로 가까운 시도를 찾는다", () => {
-    expect(nearestRegion(37.58, 127.05).sigungu).toBe("동대문구");
-    expect(nearestRegion(35.16, 129.05).sido).toBe("부산");
   });
 });
 

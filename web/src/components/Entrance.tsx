@@ -1,7 +1,12 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { cardTheme, POSITION_LABEL, regionText, serialText, type Card } from "@/lib/card";
+import { cardTheme, POSITION_LABEL, regionText, type Card } from "@/lib/card";
+import { loadMySpot, type Spot } from "@/lib/cards";
+import { areaUrl, ordinal } from "@/lib/people";
+import play from "../../public/brand/play.jpg";
 import { KakaoButton } from "./KakaoButton";
 import { PlayerCard } from "./PlayerCard";
 
@@ -14,7 +19,13 @@ export function Entrance({ card, onClose, onShare, onStory }: { card: Card; onCl
   const [done, setDone] = useState(false);
   const closer = useRef<HTMLButtonElement>(null);
   const t = cardTheme(card);
-  const serial = serialText(card);
+  const [spot, setSpot] = useState<Spot | null>(null);
+
+  useEffect(() => {
+    loadMySpot()
+      .then(setSpot)
+      .catch((e: unknown) => console.error("동네 순서 불러오기 실패:", e));
+  }, []);
 
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -59,21 +70,38 @@ export function Entrance({ card, onClose, onShare, onStory }: { card: Card; onCl
           <div className="enter-dark absolute inset-0 bg-t1" />
         </div>
       )}
-      <div className="relative mx-auto flex h-full max-w-[480px] flex-col items-center justify-center gap-5 overflow-y-auto px-5 py-6">
-        <div className={`w-[min(78vw,330px,calc((100dvh-250px)*.603))] shrink-0 ${done ? "" : "enter-card"}`}>
+      {done && (
+        <>
+          <Image src={play} alt="" fill placeholder="blur" sizes="100vw" className="object-cover opacity-45" />
+          <span className="absolute inset-0 bg-linear-to-b from-black/50 via-black/10 to-black/85" />
+        </>
+      )}
+      <div className="relative mx-auto flex h-full max-w-[480px] flex-col items-center justify-between gap-5 overflow-y-auto px-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className={`w-[min(74vw,300px,calc((100dvh-310px)*.603))] min-w-[150px] shrink-0 ${done ? "" : "enter-card"}`}>
           <PlayerCard card={card} />
         </div>
         <div className={`w-full transition-opacity duration-300 ${done ? "" : "pointer-events-none opacity-0"}`} aria-hidden={!done} inert={!done}>
-          {serial && <p className="mb-3 text-center text-[17px] font-bold">{serial} 카드예요</p>}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button type="button" onClick={onStory} className="h-14 rounded-2xl bg-white text-[16px] font-bold text-t1">
+          <h2 className="text-[28px] leading-[1.28] font-bold tracking-[-1px]">
+            {card.sigungu} {spot?.rank ? `${ordinal(spot.rank)} ` : ""}
+            {POSITION_LABEL[card.position]},
+            <br />
+            {card.name}
+          </h2>
+          <p className="mt-1.5 min-h-6 text-[16px] font-semibold">{spot && (spot.total === 1 ? `${card.sigungu}에서 가장 먼저 왔어요` : `${card.sigungu}에 ${spot.total}명이 모였어요`)}</p>
+          <div className="mt-4">
+            <KakaoButton onClick={onShare}>친구한테 자랑하기</KakaoButton>
+          </div>
+          <div className="mt-1 grid grid-cols-3 text-center text-[15px] font-bold">
+            <button type="button" onClick={onStory} className="h-12">
               스토리에 올리기
             </button>
-            <KakaoButton onClick={onShare}>친구한테</KakaoButton>
+            <Link href={areaUrl(card.sido, card.sigungu)} className="flex h-12 items-center justify-center">
+              지도에서 보기
+            </Link>
+            <button ref={closer} type="button" onClick={onClose} className="h-12 outline-offset-0">
+              내 카드로 가기
+            </button>
           </div>
-          <button ref={closer} type="button" onClick={onClose} className="mx-auto mt-1 block p-3 text-[15px] font-semibold text-t4 outline-offset-0">
-            내 카드로 가기
-          </button>
         </div>
       </div>
     </div>
