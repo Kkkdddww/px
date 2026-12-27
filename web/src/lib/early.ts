@@ -98,12 +98,7 @@ function takeInvite(): string | null {
 export const inviteUrl = (origin: string, code?: string | null) => `${origin}/season${code ? `?i=${code}` : ""}`;
 
 /** 시즌 1 일정. 바꾸면 invite_open()(20270112000000_schedule.sql)과 자주 묻는 질문도 함께 고친다. */
-export const SCHEDULE = [
-  { key: "early", when: "1월", name: "사전등록", text: "뛰고 싶은 시간과 동네를 모아요" },
-  { key: "test", when: "2월", name: "테스트 매치", text: "등록한 분께 먼저 문자로 알려요" },
-  { key: "open", when: "3월", name: "정식 오픈", text: "매치가 꾸준히 열려요" },
-] as const;
-export type Phase = (typeof SCHEDULE)[number]["key"];
+export type Phase = "early" | "test" | "open";
 export const phaseOf = (now: number): Phase =>
   now < Date.parse("2027-02-01T00:00:00+09:00") ? "early" : now < Date.parse("2027-03-01T00:00:00+09:00") ? "test" : "open";
 /** 첫 화면 사진 위에 적는 말 */

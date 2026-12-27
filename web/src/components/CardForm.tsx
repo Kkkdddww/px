@@ -26,7 +26,7 @@ import {
   type Stats,
   type Years,
 } from "@/lib/card";
-import { loadMyCard, saveCard } from "@/lib/cards";
+import { loadMyCard, saveCard, setCardOptions } from "@/lib/cards";
 import { isRegion } from "@/lib/regions";
 import { Radar } from "./PlayerCard";
 import { LevelList } from "./LevelList";
@@ -88,13 +88,15 @@ function toInput(d: Draft): CardInput | null {
   };
 }
 
-/** 카드 만들기: 정보 → 포지션 → 능력치 → 수준. 휴대폰 뒤로 가기로 앞 단계에 돌아간다. */
+/** 카드 만들기: 정보 → 포지션 → 능력치 → 수준 → 지도에 보여 줄지 (처음 만들 때만). 휴대폰 뒤로 가기로 앞 단계에 돌아간다. */
 export function CardForm() {
   const router = useRouter();
   const params = useSearchParams();
   const editing = params.get("edit") === "1";
   const [draft, setDraft] = useState<Draft | null>(null);
   const [hasCard, setHasCard] = useState(false);
+  /** 지도에 보여 줄지. 직접 골라야 하고, 처음부터 골라 두지 않는다. */
+  const [show, setShow] = useState<boolean | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -142,7 +144,6 @@ export function CardForm() {
 
   if (!draft) return <main className="min-h-dvh bg-white" />;
 
-  const step = Math.min(Math.max(1, Number(params.get("s")) || 1), furthest(draft));
   const set = (patch: Partial<Draft>) => setDraft((d) => d && { ...d, ...patch });
   const next = () => {
     const q = new URLSearchParams(params);
@@ -152,13 +153,17 @@ export function CardForm() {
   };
   const left = pointsLeft(draft.stats);
   const input = toInput(draft);
+  const steps = hasCard ? 4 : 5;
+  const step = Math.min(Math.max(1, Number(params.get("s")) || 1), input ? steps : furthest(draft));
 
   const save = async () => {
     if (!input || saving) return;
     setSaving(true);
     setError(null);
     try {
-      await saveCard(input);
+      const card = await saveCard(input);
+      // 카드는 만들어졌으니, 이것만 안 되면 비공개로 두고 넘어간다. 내 카드에서 켤 수 있다.
+      if (!hasCard && show) await setCardOptions(card, { is_public: true }).catch((e: unknown) => console.error("카드 공개 실패:", e));
       sessionStorage.removeItem(DRAFT_KEY);
       // 처음 만든 카드만 입장 연출을 보여 준다.
       router.replace(hasCard ? "/me" : "/me?new=1");
@@ -186,8 +191,8 @@ export function CardForm() {
             <BackIcon />
           </button>
         )}
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill" role="progressbar" aria-label="진행" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step}>
-          <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${step * 25}%` }} />
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill" role="progressbar" aria-label="진행" aria-valuemin={1} aria-valuemax={steps} aria-valuenow={step}>
+          <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${(step / steps) * 100}%` }} />
         </div>
       </div>
 
@@ -195,11 +200,12 @@ export function CardForm() {
         {step === 1 && <Info draft={draft} set={set} />}
         {step === 2 && <PositionStep value={draft.position} onChange={(position) => set({ position })} />}
         {step === 3 && <StatStep stats={draft.stats} left={left} onChange={(stats) => set({ stats })} />}
+        {step === 5 && <ShowStep value={show} onChange={setShow} />}
         {step === 4 && <LevelStep level={draft.level} division={draft.division} onChange={(level, division) => set({ level, division })} />}
       </div>
 
       <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-2 pb-[max(20px,env(safe-area-inset-bottom))]">
-        {step === 4 && !hasCard && (
+        {step === 5 && (
           <label className="mb-3 flex items-start gap-2.5 text-sm font-medium text-t2">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-px h-5 w-5 shrink-0 accent-brand" />
             <span>
@@ -232,12 +238,17 @@ export function CardForm() {
           </NextButton>
         )}
         {step === 4 && (
-          <NextButton disabled={!input || saving || (!hasCard && !agreed)} onClick={save}>
+          <NextButton disabled={!input || saving} onClick={hasCard ? save : next}>
             {saving
-              ? "카드 만드는 중…"
+              ? "저장하는 중…"
               : !input
                 ? "하나를 골라 주세요"
                 : `${levelText(input)}로 할게요`}
+          </NextButton>
+        )}
+        {step === 5 && (
+          <NextButton disabled={show === null || !agreed || saving} onClick={save}>
+            {saving ? "카드 만드는 중…" : show === null ? "하나를 골라 주세요" : agreed ? "카드 만들기" : "동의하면 만들 수 있어요"}
           </NextButton>
         )}
       </div>
@@ -502,6 +513,34 @@ function LevelStep({ level, division, onChange }: { level: Level | null; divisio
       </H>
       <p className="mt-1 mb-4 text-[15px] font-medium text-[#6B7684]">가장 가까운 걸 골라 주세요</p>
       <LevelList value={level && division ? { level, division } : null} onChange={(s) => onChange(s.level, s.division)} />
+    </>
+  );
+}
+
+/* ---------------- 5. 지도에 보여 주기 ---------------- */
+
+const SHOW: { value: boolean; title: string; text: string }[] = [
+  { value: true, title: "보여 주기", text: "우리 동네 코트에 내 카드가 서요. 별명, 키, 사는 동네처럼 카드에 적은 내용을 누구나 볼 수 있어요." },
+  { value: false, title: "나만 보기", text: "동네 인원에만 세요. 카드는 내가 링크를 보낸 사람만 볼 수 있어요." },
+];
+
+function ShowStep({ value, onChange }: { value: boolean | null; onChange: (show: boolean) => void }) {
+  return (
+    <>
+      <H>
+        농구인 지도에
+        <br />
+        내 카드를 보여 줄까요?
+      </H>
+      <p className="mt-1 text-[15px] font-medium text-[#6B7684]">나중에 내 카드에서 바꿀 수 있어요</p>
+      <div role="radiogroup" aria-label="지도에 보여 줄지" className="mt-5 grid gap-2.5">
+        {SHOW.map((o) => (
+          <button key={o.title} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)} className={`rounded-2xl p-4 text-left ${value === o.value ? "bg-brand-tint ring-2 ring-brand ring-inset" : "bg-fill"}`}>
+            <span className="block text-[17px] font-bold">{o.title}</span>
+            <span className="mt-1 block text-[15px] leading-relaxed font-medium text-t2">{o.text}</span>
+          </button>
+        ))}
+      </div>
     </>
   );
 }

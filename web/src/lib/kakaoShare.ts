@@ -1,6 +1,7 @@
 // 카카오톡 공유. 카카오 JavaScript 키(NEXT_PUBLIC_KAKAO_MAP_KEY와 같은 키)와 등록된 도메인에서만 동작한다.
 // 안 되면(키 없음·SDK 실패·PC) 휴대폰 공유 창 → 링크 복사 순으로 대신한다.
 
+import { areaUrl } from "./people";
 import { cardHeadline, cardSummary, cardVersion, type Card } from "./card";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -103,6 +104,17 @@ export function shareCard(card: Card): Promise<ShareResult> {
     url: `${location.origin}/p/${card.slug}`,
     imageUrl: `${location.origin}/og/card/${card.slug}?v=${cardVersion(card)}`,
     button: "카드 보기",
+  });
+}
+
+/** 우리 동네 농구인 화면 공유 */
+export function shareArea({ sido, sigungu, total, gap }: { sido: string; sigungu: string; total: number; gap: string | null }): Promise<ShareResult> {
+  return shareToKakao({
+    message: `${sigungu} 농구인 ${total}명이 모였어요`,
+    description: gap ? `${gap}. 너도 올려 봐!` : "우리 동네에 네 카드도 올려 봐!",
+    url: `${location.origin}${areaUrl(sido, sigungu)}`,
+    imageUrl: `${location.origin}/og/card/home`,
+    button: "우리 동네 보기",
   });
 }
 

@@ -6,7 +6,7 @@ export interface RegionCount {
   sido: string;
   sigungu: string;
   total: number;
-  /** 5명이 안 되는 동네는 null */
+  /** 공개한 카드만 센다. 20270113000000_people_map.sql을 실행하기 전에는 5명이 안 되는 동네가 null이다. */
   positions: Record<Position, number> | null;
 }
 
@@ -88,6 +88,16 @@ export async function loadRegionCards(sido: string, sigungu: string): Promise<Ca
   return rpc<Card[]>("region_cards", { p_sido: sido, p_sigungu: sigungu });
 }
 
+/** 내 동네 인원과, 거기서 몇 번째 포지션인지. 비공개면 rank는 null */
+export interface Spot {
+  total: number;
+  rank: number | null;
+}
+export async function loadMySpot(): Promise<Spot | null> {
+  if (isSampleMode()) return { total: 1, rank: readLocal()?.is_public ? 1 : null };
+  return rpc<Spot | null>("my_spot");
+}
+
 /** Supabase를 연결하기 전 화면 확인용. 화면에 예시라고 적는다. */
 function samplePeople(): RegionCount[] {
   const n: Record<string, number> = { 동대문구: 37, 노원구: 28, 성북구: 21, 중랑구: 16, 은평구: 11, 종로구: 3, 마포구: 31, 광진구: 24, 강남구: 26, 송파구: 33, 관악구: 18 };
@@ -95,9 +105,6 @@ function samplePeople(): RegionCount[] {
     sido: "서울",
     sigungu,
     total,
-    positions:
-      total < 5
-        ? null
-        : { PG: Math.round(total * 0.25), SG: Math.round(total * 0.3), SF: Math.round(total * 0.2), PF: Math.round(total * 0.15), C: total - Math.round(total * 0.25) - Math.round(total * 0.3) - Math.round(total * 0.2) - Math.round(total * 0.15) },
+    positions: { PG: Math.round(total * 0.25), SG: Math.round(total * 0.3), SF: Math.round(total * 0.2), PF: Math.round(total * 0.15), C: Math.floor(total * 0.1) },
   }));
 }
