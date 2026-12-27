@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AREA_GROUPS, AREA_KEYS, AREAS, COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type AreaKey, type EarlyHome, type TimeKey } from "@/lib/early";
-import { shareToKakao } from "@/lib/kakaoShare";
+import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
 import { errorText, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
 import { KakaoButton } from "./KakaoButton";
@@ -26,6 +26,26 @@ export async function shareSeason(say: (text: string) => void, code?: string | n
   if (result === "copied") say("링크를 복사했어요");
 }
 
+/** 친구 부르기. 카카오톡이 안 열리는 브라우저도 있어서 링크 복사를 같이 둔다. */
+export function InviteButtons({ code, say, copy, dark = false, children = "친구 부르기" }: {
+  code?: string | null;
+  say: (text: string) => void;
+  copy: (text: string, done: string) => void;
+  dark?: boolean;
+  children?: React.ReactNode;
+}) {
+  // 누른 뒤에 받으면 휴대폰이 카카오톡 창을 막는다.
+  useEffect(preloadKakao, []);
+  return (
+    <>
+      <KakaoButton onClick={() => shareSeason(say, code)}>{children}</KakaoButton>
+      <button type="button" onClick={() => copy(inviteUrl(location.origin, code), "링크를 복사했어요. 친구에게 붙여 넣어 주세요.")} className={`h-12 w-full text-[16px] font-semibold ${dark ? "" : "text-t2"}`}>
+        링크 복사
+      </button>
+    </>
+  );
+}
+
 /** 시즌 1 사전등록: 시간, 동네, 전화번호를 하나씩 묻는다. 이미 했으면 고치거나 그만둘 수 있다. */
 export function EarlyForm() {
   const router = useRouter();
@@ -39,7 +59,7 @@ export function EarlyForm() {
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [home, setHome] = useState<EarlyHome | null>(null);
-  const { toast, say } = useToast();
+  const { toast, say, copy } = useToast();
 
   useEffect(() => {
     keepInvite(location.search);
@@ -112,7 +132,7 @@ export function EarlyForm() {
             </p>
           )}
           <div className={`${home?.event ? "mt-4" : "mt-7"} grid gap-1.5`}>
-            <KakaoButton onClick={() => shareSeason(say, home?.code)}>같이 뛸 친구 부르기</KakaoButton>
+            <InviteButtons code={home?.code} say={say} copy={copy} dark>같이 뛸 친구 부르기</InviteButtons>
             <button type="button" onClick={() => router.replace("/")} className="h-12 text-[16px] font-semibold">
               처음 화면으로
             </button>
