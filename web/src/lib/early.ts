@@ -42,6 +42,8 @@ export interface EarlyHome {
   friends?: number;
   /** 지금 쓸 수 있는 쿠폰 수 */
   coupons?: number;
+  /** 첫 매치를 올린 적이 있는지. 그 뒤에는 사전등록이 아니라 매치 알림이라고 부른다. */
+  opened?: boolean;
 }
 
 /** 금액과 장수, 기한은 20270110000000_early.sql과 같아야 한다. */

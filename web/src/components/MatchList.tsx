@@ -55,9 +55,11 @@ export function MatchList() {
 
 function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: number }) {
   const top = topMatch(list);
+  // 첫 매치를 올린 뒤에는 매치가 없는 날에도 사전등록으로 돌아가지 않는다.
+  const opened = list.length > 0 || !!early.opened;
   return (
     <>
-      {!list.length ? (
+      {!opened ? (
         <Season early={early} now={now} />
       ) : top ? (
         <Hero
@@ -76,27 +78,27 @@ function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: numbe
               <br />한 시즌이 돼요
             </>
           }
-          text="지금 열린 매치는 자리가 다 찼어요"
+          text={list.length ? "지금 열린 매치는 자리가 다 찼어요" : "다음 매치를 준비하고 있어요"}
         />
       )}
-      {list.length > 0 && (early.coupons ?? 0) > 0 && (
+      {opened && (early.coupons ?? 0) > 0 && (
         <div className="mt-3">
           <CouponLink count={early.coupons!} />
         </div>
       )}
       <Days list={list} now={now} />
-      {list.length > 0 && (
+      {opened && (
         <Link href="/season" className="mt-6 flex min-h-11 items-center justify-between gap-4">
-          <span className={sub}>{early.mine ? "새 매치가 열리면 문자로 알려 드려요" : "맞는 시간이 없나요?"}</span>
+          <span className={sub}>{early.mine ? "새 매치가 열리면 문자로 알려 드려요" : list.length ? "맞는 시간이 없나요?" : "원하는 시간과 동네를 알려 주세요"}</span>
           <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">{early.mine ? "바꾸기" : "열리면 알림 받기"}</span>
         </Link>
       )}
-      {list.length > 0 && early.mine && early.event && (early.friends ?? 0) < COUPON.max && <InviteLine code={early.code} />}
+      {opened && early.mine && early.event && (early.friends ?? 0) < COUPON.max && <InviteLine code={early.code} />}
     </>
   );
 }
 
-/** 열린 매치가 없을 때: 시즌 1을 알리고 사전등록을 받는다. */
+/** 첫 매치를 올리기 전: 시즌 1을 알리고 사전등록을 받는다. */
 function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 }, now }: { early: EarlyHome; now: number }) {
   const { toast, say } = useToast();
   return (

@@ -44,13 +44,15 @@ export function EarlyForm() {
   const [adult, setAdult] = useState(false);
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState(false);
   const [home, setHome] = useState<EarlyHome | null>(null);
   const { toast, say } = useToast();
 
   useEffect(() => {
     keepInvite(location.search);
     loadEarly()
-      .then(({ mine }) => {
+      .then(({ mine, opened }) => {
+        setOpened(!!opened);
         setHad(!!mine);
         setTimes(mine?.times ?? []);
         setAreas(mine?.areas ?? []);
@@ -108,7 +110,7 @@ export function EarlyForm() {
           <h1 className="text-[30px] leading-[1.28] font-bold tracking-[-1px]">
             등록했어요,
             <br />
-            시즌 1에서 만나요
+            {opened ? "코트에서" : "시즌 1에서"} 만나요
           </h1>
           <p className="mt-2 text-[16px] font-semibold">매치가 열리면 {phoneText(phone)}로 알려 드려요</p>
           {home?.event && (
@@ -149,11 +151,11 @@ export function EarlyForm() {
         }
         foot={
           <button type="submit" disabled={!ok || busy} className={cta}>
-            {busy ? "잠시만요…" : step < 2 ? "다음" : had ? "바꾸기" : "사전등록하기"}
+            {busy ? "잠시만요…" : step < 2 ? "다음" : had ? "바꾸기" : opened ? "알림 받기" : "사전등록하기"}
           </button>
         }
       >
-        <p className="text-[15px] font-semibold text-[#B4531D]">시즌 1 사전등록 {step + 1} / 3</p>
+        <p className="text-[15px] font-semibold text-[#B4531D]">{opened ? "매치 알림" : "시즌 1 사전등록"} {step + 1} / 3</p>
         {step === 0 && (
           <>
             <h1 className={h1}>언제 뛰고 싶어요?</h1>
@@ -170,7 +172,7 @@ export function EarlyForm() {
         {step === 1 && (
           <>
             <h1 className={h1}>어디면 갈 수 있어요?</h1>
-            <p className={`mt-1.5 mb-4 ${sub}`}>첫 매치는 서울에서 열려요. 많이 고른 곳부터 넓혀 갈게요</p>
+            <p className={`mt-1.5 mb-4 ${sub}`}>{opened ? "지금은 서울에서 열려요." : "첫 매치는 서울에서 열려요."} 많이 고른 곳부터 넓혀 갈게요</p>
             {AREA_GROUPS.map((group) => (
               <section key={group} className="mt-6 first-of-type:mt-0">
                 <h2 className="text-[15px] font-semibold text-[#6B7684]">{group}</h2>
