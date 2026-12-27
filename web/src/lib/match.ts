@@ -305,11 +305,11 @@ export const teamsText = (capacity: number) => `5대5, ${KOREAN_COUNT[teamCount(
 /** 전액 돌려받을 수 있는 때인지 (매치 2일 전까지) */
 export const canRefund = (m: Pick<Match, "starts_at">, now: number) => now <= Date.parse(m.starts_at) - 2 * 86400_000;
 
-/** 첫 화면을 나눈다: 크게 보여 줄 한 매치(신청한 것 먼저, 없으면 자리가 있는 가장 가까운 것)와 나머지 */
-export function splitHome<T extends Pick<Match, "id" | "left"> & { joined: boolean }>(list: T[]) {
-  const top = list.find((m) => m.joined) ?? list.find((m) => m.left > 0) ?? null;
-  return { top, rest: list.filter((m) => m !== top) };
-}
+/** 첫 화면에 크게 보여 줄 매치: 신청한 것 먼저, 없으면 자리가 있는 가장 가까운 것 */
+export const topMatch = <T extends Pick<Match, "left"> & { joined: boolean }>(list: T[]) => list.find((m) => m.joined) ?? list.find((m) => m.left > 0) ?? null;
+
+/** 매치 달력에 놓을 날짜들. 오늘부터 2주 */
+export const nextDays = (now: number, count = 14) => Array.from({ length: count }, (_, i) => now + i * 86400_000);
 
 export const phoneDigits = (v: string) => v.replace(/\D/g, "").slice(0, 11);
 /** "01012345678" → "010-1234-5678" */

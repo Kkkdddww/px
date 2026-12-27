@@ -3,16 +3,14 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { liveStatus, loadCourts, type CourtWithLive } from "@/lib/courts";
-import { feeText, loadMatches, MATCH_LEVELS, placeText, splitHome, whenText, type Match, type MatchLevel } from "@/lib/match";
-import { BUCKET_LABEL, sortPriority, STATE_SUMMARY } from "@/lib/status";
+import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
 import play from "../../public/brand/play.jpg";
 import smile from "../../public/brand/smile.jpg";
-import { ctaGray, Failed, ListRow, Loading, TabPage } from "./MatchUi";
+import { Failed, ListRow, Loading, sub, TabPage } from "./MatchUi";
 
 type Item = Match & { joined: boolean };
 
-/** 첫 화면: 가장 가까운 한 자리, 그 아래 나머지 매치. 매치가 적으면 야외 코트를 이어서 보여 준다. */
+/** 첫 화면: 가장 가까운 한 자리, 그 아래 2주 달력과 매치. 매치가 적으면 뛰는 방법을 이어서 보여 준다. */
 export function MatchList() {
   const [state, setState] = useState<{ list: Item[]; now: number } | "failed" | null>(null);
 
@@ -41,12 +39,7 @@ export function MatchList() {
 }
 
 function Body({ list, now }: { list: Item[]; now: number }) {
-  const [level, setLevel] = useState<MatchLevel | null>(null);
-  const { top, rest } = splitHome(list);
-  const levels = (Object.keys(MATCH_LEVELS) as MatchLevel[]).filter((l) => l !== "any" && list.some((m) => m.level === l));
-  // 수준을 고르면 누구나 오는 매치도 같이, 위에 크게 나온 매치도 빼지 않고 보여 준다.
-  const rows = level ? list.filter((m) => m.level === level || m.level === "any") : rest;
-
+  const top = topMatch(list);
   return (
     <>
       {top ? (
@@ -69,34 +62,105 @@ function Body({ list, now }: { list: Item[]; now: number }) {
           text={list.length ? "지금 열린 매치는 자리가 다 찼어요" : "첫 매치를 준비하고 있어요"}
         />
       )}
+      <Days list={list} now={now} />
+      {list.length < 3 && <HowTo />}
+    </>
+  );
+}
 
-      {rows.length > 0 && (
-        <section className="mt-6">
-          {levels.length && list.some((m) => m.level !== levels[0]) ? (
-            <div role="group" aria-label="수준" className="-mx-2 flex overflow-x-auto [scrollbar-width:none]">
-              {[null, ...levels].map((l) => (
-                <button
-                  key={l ?? "all"}
-                  type="button"
-                  aria-pressed={level === l}
-                  onClick={() => setLevel(l)}
-                  className={`h-11 shrink-0 px-2 text-[17px] ${level === l ? "font-bold" : "font-semibold text-[#6B7684]"}`}
-                >
-                  {l ? MATCH_LEVELS[l] : "모두"}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <h2 className="flex h-11 items-center text-[17px] font-bold">다른 매치</h2>
-          )}
-          {rows.map((m) => (
-            <MatchRow key={m.id} match={m} now={now} />
+/** 2주 달력과 그날부터의 매치 */
+function Days({ list, now }: { list: Item[]; now: number }) {
+  const [day, setDay] = useState(() => dayKey(list[0]?.starts_at ?? now));
+  const [level, setLevel] = useState<MatchLevel | null>(null);
+  const levels = (Object.keys(MATCH_LEVELS) as MatchLevel[]).filter((l) => l !== "any" && list.some((m) => m.level === l));
+  // 수준을 고르면 누구나 오는 매치도 같이 보여 준다.
+  const fit = level ? list.filter((m) => m.level === level || m.level === "any") : list;
+  const has = new Set(fit.map((m) => dayKey(m.starts_at)));
+  // 고른 날에 매치가 없으면 없다고 알려 주고 다음 매치를 이어서 보여 준다.
+  const groups = [...has].filter((key) => key >= day).sort();
+
+  return (
+    <section aria-label="날짜별 매치">
+      <div className="-mx-5 mt-4 flex gap-0.5 overflow-x-auto px-3.5 [scrollbar-width:none] md:mx-0 md:justify-between md:px-0">
+        {nextDays(now).map((at, i) => {
+          const key = dayKey(at);
+          const on = key === day;
+          return (
+            <button
+              key={key}
+              type="button"
+              ref={(el) => {
+                // 화면 전체가 움직이지 않게 달력만 옆으로 민다.
+                if (on && el?.parentElement) el.parentElement.scrollLeft = el.offsetLeft - (el.parentElement.clientWidth - el.offsetWidth) / 2;
+              }}
+              aria-pressed={on}
+              aria-label={`${longDay(at)}${has.has(key) ? ", 매치 있음" : ""}`}
+              onClick={() => setDay(key)}
+              className={`relative h-[66px] w-[47px] shrink-0 rounded-[14px] pt-2 text-center ${on ? "bg-t1 text-white" : ""}`}
+            >
+              <span className={`block text-[14px] font-medium ${on ? "" : "text-[#6B7684]"}`}>{i ? weekdayOf(at) : "오늘"}</span>
+              <span className={`block text-[18px] leading-snug font-bold ${on || has.has(key) ? "" : "text-[#6B7684]"}`}>{Number(key.slice(8))}</span>
+              {has.has(key) && <span className="absolute bottom-1 left-1/2 h-[3px] w-3.5 -translate-x-1/2 rounded-full bg-brand" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {levels.length > 0 && list.some((m) => m.level !== levels[0]) && (
+        <div role="group" aria-label="수준" className="-mx-2 mt-2 flex overflow-x-auto [scrollbar-width:none]">
+          {[null, ...levels].map((l) => (
+            <button
+              key={l ?? "all"}
+              type="button"
+              aria-pressed={level === l}
+              onClick={() => setLevel(l)}
+              className={`h-11 shrink-0 px-2 text-[16px] ${level === l ? "font-bold" : "font-semibold text-[#6B7684]"}`}
+            >
+              {l ? MATCH_LEVELS[l] : "모두"}
+            </button>
           ))}
-        </section>
+        </div>
       )}
 
-      {rest.length < 3 && !level && <Courts now={now} />}
-    </>
+      {!has.has(day) && (
+        <p className={`mt-4 ${sub}`}>{!list.length ? "아직 열린 매치가 없어요" : groups.length ? "이날은 매치가 없어요. 다음 매치를 보여 드릴게요." : "이날부터는 아직 매치가 없어요"}</p>
+      )}
+      {groups.map((key) => (
+        <div key={key} className="mt-4">
+          <h2 className="text-[15px] font-semibold text-[#6B7684]">{longDay(`${key}T00:00:00+09:00`)}</h2>
+          {fit
+            .filter((m) => dayKey(m.starts_at) === key)
+            .map((m) => (
+              <MatchRow key={m.id} match={m} />
+            ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+const STEPS = [
+  ["날짜를 고르고 신청해요", "혼자 와도 돼요. 팀은 저희가 나눠요"],
+  ["참가비를 보내면 자리가 잡혀요", "매치가 안 열리면 전액 돌려드려요"],
+  ["빌린 체육관에서 5대5로 뛰어요", "끝나면 기록과 한마디가 내 시즌에 쌓여요"],
+];
+
+function HowTo() {
+  return (
+    <section className="mt-9">
+      <h2 className="text-[17px] font-bold">매치는 이렇게 뛰어요</h2>
+      <ol className="mt-3 space-y-4">
+        {STEPS.map(([title, text], i) => (
+          <li key={title} className="flex gap-3">
+            <span className="w-4 shrink-0 text-[17px] leading-snug font-bold text-[#B4531D]">{i + 1}</span>
+            <span>
+              <span className="block text-[17px] leading-snug font-semibold">{title}</span>
+              <span className={`mt-0.5 block ${sub}`}>{text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -112,7 +176,7 @@ function Hero({ image, href, eyebrow, title, text }: { image: StaticImageData; h
       </span>
     </>
   );
-  const box = "relative mt-3 block h-[250px] overflow-hidden rounded-[14px] md:h-[340px]";
+  const box = "relative mt-3 block h-[210px] overflow-hidden rounded-[14px] md:h-[300px]";
   return href ? (
     <Link href={href} className={box}>
       {body}
@@ -122,60 +186,20 @@ function Hero({ image, href, eyebrow, title, text }: { image: StaticImageData; h
   );
 }
 
-function MatchRow({ match: m, now }: { match: Item; now: number }) {
+function MatchRow({ match: m }: { match: Item }) {
   const full = m.left === 0 && !m.joined;
   const few = !m.joined && !full && m.left <= 3;
   return (
     <ListRow
       href={`/match/${m.id}`}
-      title={whenText(m.starts_at, now)}
+      title={clock(m.starts_at)}
       badge={m.joined ? "신청했어요" : full ? "마감" : few ? `${m.left}자리 남음` : undefined}
       hot={few || m.joined}
       name={placeText(m)}
       strong="5대5"
       text={`${MATCH_LEVELS[m.level]}, ${feeText(m.fee)}`}
-      photo={m.venue?.photo_url}
+      photo={m.venue?.photo_url ?? null}
       dim={full}
     />
-  );
-}
-
-function Courts({ now }: { now: number }) {
-  const [data, setData] = useState<{ courts: CourtWithLive[]; sample: boolean } | null>(null);
-  useEffect(() => {
-    // 코트를 못 불러와도 매치 화면은 그대로 쓸 수 있다.
-    loadCourts()
-      .then((r) => setData({ courts: r.courts, sample: r.source === "sample" }))
-      .catch((e: unknown) => console.error("코트 불러오기 실패:", e));
-  }, []);
-  if (!data?.courts.length) return null;
-
-  const all = data.courts.map((court) => ({ court, status: liveStatus(court, new Date(now)) }));
-  const busy = all.filter((c) => c.status.freshness === "fresh" && c.status.state !== "empty").sort((a, b) => sortPriority(a.status) - sortPriority(b.status));
-  const shown = (busy.length ? busy : all).slice(0, 3);
-
-  return (
-    <section className="mt-6">
-      <h2 className="flex h-11 items-center text-[17px] font-bold">{busy.length ? "지금 사람 있는 코트" : "매치가 없는 날엔 야외 코트"}</h2>
-      {data.sample && <p className="text-[14px] font-medium text-[#6B7684]">예시 코트예요. 실제 인원이 아니에요.</p>}
-      {shown.map(({ court: c, status }) => {
-        const count = busy.length > 0 && c.live?.headcount ? (c.live.headcount === "solo" ? "1명" : BUCKET_LABEL[c.live.headcount]) : null;
-        return (
-          <ListRow
-            key={c.id}
-            href={`/c/${c.slug}`}
-            title={count ?? c.name}
-            badge={count ? STATE_SUMMARY[status.state] : undefined}
-            hot={status.state === "one_more" && !!count}
-            name={count ? c.name : (c.address ?? "야외 코트")}
-            strong={`골대 ${c.hoops}개`}
-            text={c.lights ? "조명 있음" : undefined}
-          />
-        );
-      })}
-      <Link href="/courts" className={`mt-3 ${ctaGray}`}>
-        코트 지도 보기
-      </Link>
-    </section>
   );
 }

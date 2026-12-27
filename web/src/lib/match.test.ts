@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { nextGame, noticeText, pairs, record, shuffleTeams, smsLink, type Game } from "./admin";
-import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, phoneText, playStyle, recordText, seasonOf, shortDay, splitHome, sumUp, teamCount, teamsText, timesText, timeText, whenText, type Match, type PastMatch } from "./match";
+import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, playStyle, recordText, seasonOf, shortDay, sumUp, teamCount, teamsText, timesText, timeText, topMatch, whenText, type Match, type PastMatch } from "./match";
 
 const at = (s: string) => Date.parse(`${s}+09:00`);
 const match = { id: "abc", starts_at: "2027-01-23T18:00:00+09:00", fee: 10000, area: "영등포구", venue: null, note: "", status: "open" } as Match;
@@ -19,14 +19,12 @@ it("목록의 날짜는 일주일 안이면 요일만, 그 뒤는 날짜까지 �
 
 it("첫 화면에는 신청한 매치를 먼저, 없으면 자리가 있는 가장 가까운 매치를 크게 보여 준다", () => {
   const m = (id: string, left: number, joined = false) => ({ id, left, joined });
-  const pick = (list: ReturnType<typeof m>[]) => {
-    const { top, rest } = splitHome(list);
-    return [top?.id ?? null, rest.map((r) => r.id).join("")];
-  };
-  expect(pick([m("a", 0), m("b", 3), m("c", 5)])).toEqual(["b", "ac"]);
-  expect(pick([m("a", 2), m("b", 0, true)])).toEqual(["b", "a"]);
-  expect(pick([m("a", 0)])).toEqual([null, "a"]);
-  expect(pick([])).toEqual([null, ""]);
+  const pick = (list: ReturnType<typeof m>[]) => topMatch(list)?.id ?? null;
+  expect(pick([m("a", 0), m("b", 3), m("c", 5)])).toBe("b");
+  expect(pick([m("a", 2), m("b", 0, true)])).toBe("b");
+  expect(pick([m("a", 0)])).toBeNull();
+  expect(pick([])).toBeNull();
+  expect(nextDays(at("2027-01-30T23:50:00"), 3).map(dayKey)).toEqual(["2027-01-30", "2027-01-31", "2027-02-01"]);
 });
 
 it("입금 기한을 오늘, 내일로 적는다", () => {
