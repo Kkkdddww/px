@@ -8,7 +8,6 @@ export function SiteFooter() {
     <footer className="mt-14 border-t border-line pt-8 text-[15px] font-medium text-[#6B7684]">
       <p className="text-[17px] font-bold text-t2">한 자리로 시작해, 한 시즌이 돼요</p>
       <p className="mt-2">혼자 와도 되는 농구 매치, 탭인.</p>
-      <p className="mt-1.5">made by 팀 탭인</p>
       <nav aria-label="도움말과 약관" className="mt-4 flex flex-wrap gap-x-5">
         <Item href="/about">탭인 소개</Item>
         <Item href="/level">레벨 안내</Item>
