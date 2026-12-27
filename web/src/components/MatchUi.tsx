@@ -99,10 +99,10 @@ export function BackLink({ href, label = "뒤로" }: { href: string; label?: str
 }
 
 /** 뒤로 가기, 내용, 아래에 붙는 버튼이 있는 한 화면 */
-export function StepPage({ back, foot, children }: { back: string | (() => void); foot?: React.ReactNode; children: React.ReactNode }) {
+export function StepPage({ back, action, foot, children }: { back: string | (() => void); action?: React.ReactNode; foot?: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[560px] flex-col bg-white px-5 pt-[max(8px,env(safe-area-inset-top))]">
-      <div>
+      <div className="flex items-center justify-between">
         {typeof back === "string" ? (
           <BackLink href={back} />
         ) : (
@@ -110,6 +110,7 @@ export function StepPage({ back, foot, children }: { back: string | (() => void)
             <BackIcon />
           </button>
         )}
+        {action}
       </div>
       <div className="flex-1 pt-3 pb-8">{children}</div>
       {foot && <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))]">{foot}</div>}

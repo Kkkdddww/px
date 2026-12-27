@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { finishKakao, loadLogin, safeNext, startKakao, type LoginState } from "@/lib/login";
+import { introNeeded } from "@/lib/match";
 import { KakaoButton } from "./KakaoButton";
 import { ctaGray, Loading, Notice, StepPage, sub } from "./MatchUi";
 
@@ -45,7 +46,14 @@ export function LoginPage() {
       const q = new URLSearchParams(location.search);
       const code = q.get("code");
       const error = q.get("error") ?? new URLSearchParams(location.hash.slice(1)).get("error");
-      if (code) return router.replace(await finishKakao(code));
+      if (code) {
+        const to = await finishKakao(code);
+        const ask = await introNeeded().catch((e: unknown) => {
+          console.error("온보딩 확인 실패:", e);
+          return false;
+        });
+        return router.replace(ask ? `/start?next=${encodeURIComponent(to)}` : to);
+      }
       if (error) {
         console.error("카카오 로그인 실패:", error, q.get("error_description"));
         return setView(error === "access_denied" ? "canceled" : "failed");
@@ -100,19 +108,37 @@ export function LoginPage() {
       </StepPage>
     );
   return (
-    <StepPage back={next.startsWith("/match/") ? next : "/profile"} foot={<KakaoButton onClick={() => !busy && go()}>{busy ? "카카오로 가는 중…" : "카카오 로그인"}</KakaoButton>}>
-      <h1 className="text-[26px] leading-[1.32] font-bold tracking-[-1px]">
-        휴대폰을 바꿔도
-        <br />
-        시즌은 그대로예요
+    <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-white px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
+      <Link href={next} aria-label="닫기" className="-ml-2.5 flex h-11 w-11 items-center justify-center">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </Link>
+      <h1 className="mt-10 text-center text-[52px] leading-none font-extrabold tracking-[-2.2px]">
+        <span aria-hidden>
+          tap<span className="text-brand">in</span>
+        </span>
+        <span className="sr-only">탭인 로그인</span>
       </h1>
-      <p className="mt-3 text-[16px] font-medium text-t2">지금까지 신청한 매치와 뛴 기록, 농구 카드도 카카오 계정으로 옮겨 드려요.</p>
-      <p className={`mt-6 ${sub}`}>
-        카카오에서는 닉네임만 받아요.{" "}
-        <Link href="/privacy" className="underline underline-offset-2">
-          개인정보 처리방침
+      <p className="mt-5 text-center text-[17px] font-medium text-t2">한 자리로 시작해, 한 시즌이 돼요</p>
+      <div className="mt-12">
+        <KakaoButton onClick={() => !busy && go()}>{busy ? "카카오로 가는 중…" : "카카오로 시작하기"}</KakaoButton>
+        <p className={`mt-3 text-center ${sub}`}>지금까지의 기록도 함께 옮겨 드려요</p>
+        <Link href="/" className="mx-auto mt-5 flex h-11 w-fit items-center px-3 text-[16px] font-semibold text-t2">
+          로그인 없이 둘러보기
         </Link>
-      </p>
-    </StepPage>
+      </div>
+      <nav aria-label="약관" className="mt-auto flex justify-center gap-4 pt-10 whitespace-nowrap min-[360px]:gap-7 text-[14px] font-medium text-[#6B7684]">
+        {[
+          ["/terms", "이용약관"],
+          ["/privacy", "개인정보 처리방침"],
+          ["/faq", "자주 묻는 질문"],
+        ].map(([href, label]) => (
+          <Link key={href} href={href} className="flex h-11 items-center">
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </main>
   );
 }

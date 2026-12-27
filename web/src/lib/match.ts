@@ -79,9 +79,20 @@ export interface PastMatch {
   mvp: boolean;
   praises: Praises;
 }
+export const INTRO_POSITIONS = { guard: "가드", forward: "포워드", center: "센터" } as const;
+export type IntroPosition = keyof typeof INTRO_POSITIONS;
+export interface Intro {
+  name: string | null;
+  position: IntroPosition | null;
+  level: Level | null;
+  division: Division | null;
+}
+
 export interface Profile {
   name: string | null;
   level: { level: Level; division: Division } | null;
+  /** 처음 로그인할 때 답한 것 */
+  intro?: Intro | null;
   upcoming: (Match & { my_status: "waiting" | "sent" | "paid" })[];
   past: PastMatch[];
 }
@@ -125,6 +136,9 @@ export async function loadProfile(): Promise<Profile | null> {
   if (!supabase || !(await supabase.auth.getSession()).data.session) return null;
   return rpc("my_profile");
 }
+
+export const introNeeded = () => rpc<boolean>("intro_needed");
+export const saveIntro = (i: Intro) => rpc<null>("save_intro", { p_name: i.name, p_position: i.position, p_level: i.level, p_division: i.division });
 
 // ───────────── 체육관 정보 ─────────────
 

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { levelText, POSITION_LABEL, radarPoint, regionText, STATS, type Card, type Stats } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
 import { deleteAccount, logout, moveRecords } from "@/lib/login";
-import { bySeason, loadProfile, placeText, playStyle, PRAISE_TEXT, SKILL_PRAISES, seasonOf, shortDay, sumUp, timesText, whenText, type PastMatch, type Profile } from "@/lib/match";
+import { bySeason, INTRO_POSITIONS, loadProfile, placeText, playStyle, PRAISE_TEXT, SKILL_PRAISES, seasonOf, shortDay, sumUp, timesText, whenText, type PastMatch, type Profile } from "@/lib/match";
 import smile from "../../public/brand/smile.jpg";
 import { Arrow, cta, ctaGray, Failed, ListRow, Loading, Notice, PhotoTop, Row, StepPage, sub, TabPage, useToast } from "./MatchUi";
 import { LoginLine, useLogin } from "./Login";
@@ -51,6 +51,17 @@ export function ProfilePage() {
   );
 }
 
+/** 처음 답한 것보다 나중에 만든 농구 카드를, 카드보다 운영자가 맞춘 레벨을 먼저 쓴다. */
+function whoAmI(profile: Profile | null, card: Card | null) {
+  const intro = profile?.intro;
+  const said = intro?.level && intro.division ? { level: intro.level, division: intro.division } : null;
+  return {
+    name: card?.name ?? intro?.name ?? profile?.name,
+    level: profile?.level ?? card ?? said,
+    position: card ? POSITION_LABEL[card.position] : intro?.position ? INTRO_POSITIONS[intro.position] : null,
+  };
+}
+
 function Season({ profile, card, now }: Mine) {
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState(false);
@@ -59,9 +70,8 @@ function Season({ profile, card, now }: Mine) {
   const past = all.filter((m) => Date.parse(m.starts_at) >= season.from);
   const shown = sumUp(past);
   const style = playStyle(sumUp(all).stats, card?.position);
-  const name = profile?.name ?? card?.name;
-  const level = profile?.level ?? card;
-  const who = [name, level && levelText(level), card && POSITION_LABEL[card.position]].filter(Boolean).join(", ");
+  const { name, level, position } = whoAmI(profile, card);
+  const who = [name, level && levelText(level), position].filter(Boolean).join(", ");
   const words = praiseList(past);
 
   return (
@@ -245,15 +255,14 @@ export function InfoPage() {
   const state = useMine();
   if (state === null || state === "failed") return <StepPage back="/profile">{state === null ? <Loading /> : <Failed />}</StepPage>;
   const { profile, card } = state;
-  const name = profile?.name ?? card?.name;
-  const level = profile?.level ?? card;
+  const { name, level, position } = whoAmI(profile, card);
   return (
     <StepPage back="/profile">
       <h1 className="text-[26px] leading-tight font-bold tracking-[-1px]">내 정보</h1>
       {name || card ? (
         <dl className="mt-5">
           {name && <Row label="이름">{name}</Row>}
-          {card && <Row label="포지션">{POSITION_LABEL[card.position]}</Row>}
+          {position && <Row label="포지션">{position}</Row>}
           {level && <Row label="수준">{levelText(level)}</Row>}
           {card && <Row label="지역">{regionText(card)}</Row>}
         </dl>
@@ -261,6 +270,7 @@ export function InfoPage() {
         <p className={`mt-3 ${sub}`}>매치를 신청하거나 농구 카드를 만들면 채워져요</p>
       )}
       <ul className="mt-6">
+        {!card && profile?.intro && <Go href="/start?next=/profile/info">이름, 포지션, 수준 바꾸기</Go>}
         <Go href={card ? "/me" : "/card/new"}>{card ? "내 농구 카드" : "농구 카드 만들기"}</Go>
         <Go href="/map">우리 동네 농구인</Go>
         <Go href="/courts">야외 코트 지도</Go>
