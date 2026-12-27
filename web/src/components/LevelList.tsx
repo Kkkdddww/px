@@ -11,7 +11,7 @@ export function LevelList({ value, onChange }: { value: LevelStep | null; onChan
       {LEVEL_STEPS.map((s) => (
         <Pick key={levelText(s)} on={value?.level === s.level && value.division === s.division} onClick={() => onChange({ level: s.level, division: s.division })}>
           <span className="flex min-w-0 flex-1 items-center gap-3.5">
-            <LevelBadge level={s.level} division={s.division} small className="w-9" />
+            <LevelBadge level={s.level} division={s.division} small className="w-8" />
             <span className="text-[17px] leading-snug">
               {s.text}
               <span className="block text-[14px] font-medium text-[#6B7684]">{levelText(s)}</span>

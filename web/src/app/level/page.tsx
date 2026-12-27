@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "레벨 안내 · 탭인" };
 
 export default function Page() {
   return (
-    <DocPage title="탭인 레벨" lead="비슷한 사람끼리 재미있게 뛰려고 나눠요. 1부로 갈수록 높고, 가장 위는 에이스예요.">
+    <DocPage title="탭인 레벨" lead="비슷한 사람끼리 재미있게 뛰려고 나눠요. 1부로 갈수록 높고, 가장 위는 엘리트예요.">
       {LEVELS.map((level) => (
         <ul key={level} className="mt-9 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4">
           {LEVEL_STEPS.filter((s) => s.level === level).map((s) => (

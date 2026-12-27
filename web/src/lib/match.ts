@@ -3,7 +3,7 @@ import { cardTitle, fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, LEVELS, typ
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
 export type MatchStatus = "open" | "confirmed" | "done" | "canceled";
-export type MatchLevel = "any" | "rookie" | "hooper" | "starter";
+export type MatchLevel = "any" | "rookie" | "starter" | "ace";
 export type Gender = "all" | "female" | "male";
 
 export interface Venue {
@@ -304,8 +304,8 @@ export const placeText = (m: Pick<Match, "venue" | "area">) => m.venue?.name ?? 
 export const MATCH_LEVELS: Record<MatchLevel, string> = {
   any: "누구나",
   rookie: LEVEL_LABEL.rookie,
-  hooper: LEVEL_LABEL.hooper,
   starter: LEVEL_LABEL.starter,
+  ace: LEVEL_LABEL.ace,
 };
 export const GENDERS: Record<Gender, string> = { all: "남녀 모두", female: "여자", male: "남자" };
 
