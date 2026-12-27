@@ -5,8 +5,8 @@ import { cta, PhotoTop } from "@/components/MatchUi";
 import { SiteFooter } from "@/components/SiteFooter";
 import hands from "../../../public/brand/hands.jpg";
 import play from "../../../public/brand/play.jpg";
-import smile from "../../../public/brand/smile.jpg";
-import step from "../../../public/brand/step.jpg";
+import season from "../../../public/brand/season.jpg";
+import gym from "../../../public/brand/gym.jpg";
 
 const title = "탭인 소개 · 혼자 와도 되는 농구 매치";
 const description = "탭인이 체육관을 빌리고 사람을 모아요. 한 자리만 신청하고 오세요.";
@@ -52,10 +52,10 @@ export default function Page() {
       </section>
 
       <div className="space-y-14 md:space-y-20">
-        <Scene image={step} title="날짜를 고르고 한 자리만 신청해요">
+        <Scene image={gym} title="날짜를 고르고 한 자리만 신청해요">
           매치마다 시간, 체육관, 수준, 참가비가 적혀 있어요. 사람이 모자라 매치가 안 열리면 참가비는 전액 돌려드려요.
         </Scene>
-        <Scene image={smile} title="혼자 와도 팀이 있어요" flip>
+        <Scene image={season} title="혼자 와도 팀이 있어요" flip>
           온 사람을 비슷한 인원으로 나눠서 팀을 만들어요. 15명이면 세 팀이 돌아가며 뛰어요.
         </Scene>
         <Scene image={hands} title="뛸수록 내 시즌이 쌓여요">

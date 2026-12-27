@@ -51,6 +51,7 @@ export function MatchDetail({ id }: { id: string }) {
 
   const { match: m, now } = state;
   const me = m.me;
+  const off = me?.discount ?? 0;
   const started = now >= Date.parse(m.starts_at);
 
   const run = async (work: () => Promise<MyMatch>) => {
@@ -83,11 +84,12 @@ export function MatchDetail({ id }: { id: string }) {
     <Sheet label="신청 취소" onClose={() => setAsking(false)}>
       <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">신청을 취소할까요?</h2>
       <p className="mt-2 text-[16px] font-medium text-t2">
-        {me?.status === "waiting" || !m.fee
+        {me?.status === "waiting" || m.fee <= off
           ? "맡아 둔 자리가 다른 사람에게 넘어가요."
           : canRefund(m, now)
             ? "보낸 돈은 전액 돌려드려요. 돌려받을 계좌는 문자로 여쭤볼게요."
             : "매치 2일 전이 지나서 환불이 어려울 수 있어요. 확인하고 문자로 알려 드릴게요."}
+        {off > 0 && " 쿠폰은 다시 쓸 수 있어요."}
       </p>
       <div className="mt-6 grid grid-cols-2 gap-2.5">
         <button type="button" onClick={() => setAsking(false)} className={ctaGray}>
@@ -124,7 +126,7 @@ export function MatchDetail({ id }: { id: string }) {
         <h1 className={h1}>
           {waiting ? (
             <>
-              {feeText(m.fee)}을<br />
+              {feeText(m.fee - off)}을<br />
               보내 주세요
             </>
           ) : (
@@ -143,6 +145,7 @@ export function MatchDetail({ id }: { id: string }) {
             <Row label="매치">
               {shortDay(m.starts_at)} {clock(m.starts_at)}
             </Row>
+            {off > 0 && <Row label="쿠폰">{feeText(off)} 할인</Row>}
             <Row label="은행">{me.account.bank}</Row>
             <Row label="계좌">
               <span className="select-all">{me.account.number}</span>
@@ -201,6 +204,8 @@ export function MatchDetail({ id }: { id: string }) {
       <Icon name="share" />
     </button>
   );
+  const cut = closed || joined ? 0 : (m.coupon ?? 0);
+  const price = feeText(m.fee - cut);
   const levels = levelShare(m.levels);
   const applied = m.capacity - m.left;
 
@@ -333,7 +338,8 @@ export function MatchDetail({ id }: { id: string }) {
                 {shortDay(m.starts_at)} {clock(m.starts_at)}
               </p>
               <p className="mt-2 text-[18px] font-bold">{placeText(m)}</p>
-              <p className="mt-2 text-[18px] font-bold">{feeText(m.fee)}</p>
+              <p className="mt-2 text-[18px] font-bold">{price}</p>
+              {cut > 0 && <p className={sub}>쿠폰 {feeText(cut)} 뺀 값이에요</p>}
               <div className="mt-6">{button}</div>
               {!closed && !joined && m.left > 0 && <p className={`mt-3 text-center ${sub}`}>{m.left}자리 남았어요</p>}
             </div>
@@ -344,8 +350,8 @@ export function MatchDetail({ id }: { id: string }) {
       <div className="sticky bottom-0 z-10 flex items-center gap-4 border-t border-line bg-white px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:hidden">
         {!closed && !joined && (
           <p className="shrink-0">
-            <span className="block text-[19px] font-extrabold tracking-[-0.4px]">{feeText(m.fee)}</span>
-            <span className="block text-[14px] font-medium text-[#6B7684]">{m.left}자리 남음</span>
+            <span className="block text-[19px] font-extrabold tracking-[-0.4px]">{price}</span>
+            <span className="block text-[14px] font-medium text-[#6B7684]">{cut > 0 ? "쿠폰 쓴 값" : `${m.left}자리 남음`}</span>
           </p>
         )}
         <div className="flex-1">{button}</div>

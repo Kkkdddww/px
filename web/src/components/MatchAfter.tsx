@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { claimMatch, clock, errorText, HEART_PRAISES, loadAfter, loadMatches, placeText, PRAISE_TEXT, recordText, sendVote, shortDay, SKILL_PRAISES, type AfterMatch, type Match, type PraiseKey } from "@/lib/match";
-import hands from "../../public/brand/hands.jpg";
+import season from "../../public/brand/season.jpg";
 import { Arrow, BackLink, cta, ctaGray, Failed, ListRow, Loading, Notice, PhotoTop, Row, Rows, StepPage, sub, useToast } from "./MatchUi";
 
 const h1 = "text-[26px] leading-[1.32] font-bold tracking-[-1px]";
@@ -217,7 +217,7 @@ export function MatchAfter({ id }: { id: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[760px] flex-col bg-white px-5 md:pt-5">
       <PhotoTop
-        image={hands}
+        image={season}
         className="h-[56dvh] min-h-[320px] md:h-[420px]"
         top={
           <span className="[&_a]:ml-[-10px]">

@@ -3,10 +3,14 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { areasText, COUPON, COUPON_RULE, loadEarly, seasonText, timesText, type EarlyHome } from "@/lib/early";
 import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
+import gym from "../../public/brand/gym.jpg";
 import play from "../../public/brand/play.jpg";
-import smile from "../../public/brand/smile.jpg";
-import { Failed, ListRow, Loading, sub, TabPage } from "./MatchUi";
+import season from "../../public/brand/season.jpg";
+import { shareSeason } from "./EarlyForm";
+import { KakaoButton } from "./KakaoButton";
+import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
 import { useLogin } from "./Login";
 import { SiteFooter } from "./SiteFooter";
 
@@ -14,13 +18,18 @@ type Item = Match & { joined: boolean };
 
 /** 첫 화면: 가장 가까운 한 자리, 그 아래 2주 달력과 매치. 매치가 적으면 뛰는 방법을 이어서 보여 준다. */
 export function MatchList() {
-  const [state, setState] = useState<{ list: Item[]; now: number } | "failed" | null>(null);
+  const [state, setState] = useState<{ list: Item[]; early: EarlyHome; now: number } | "failed" | null>(null);
 
   const login = useLogin();
 
   useEffect(() => {
-    loadMatches()
-      .then((list) => setState({ list, now: Date.now() }))
+    // 사전등록을 못 불러와도 매치는 보여 준다.
+    const early = loadEarly().catch((e: unknown): EarlyHome => {
+      console.error("사전등록 불러오기 실패:", e);
+      return { count: null, mine: null };
+    });
+    Promise.all([loadMatches(), early])
+      .then(([list, early]) => setState({ list, early, now: Date.now() }))
       .catch((e: unknown) => {
         console.error("매치 불러오기 실패:", e);
         setState("failed");
@@ -43,11 +52,13 @@ export function MatchList() {
   );
 }
 
-function Body({ list, now }: { list: Item[]; now: number }) {
+function Body({ list, early, now }: { list: Item[]; early: EarlyHome; now: number }) {
   const top = topMatch(list);
   return (
     <>
-      {top ? (
+      {!list.length ? (
+        <Season early={early} now={now} />
+      ) : top ? (
         <Hero
           image={play}
           href={`/match/${top.id}`}
@@ -57,18 +68,88 @@ function Body({ list, now }: { list: Item[]; now: number }) {
         />
       ) : (
         <Hero
-          image={smile}
+          image={gym}
           title={
             <>
               한 자리로 시작해,
               <br />한 시즌이 돼요
             </>
           }
-          text={list.length ? "지금 열린 매치는 자리가 다 찼어요" : "첫 매치를 준비하고 있어요"}
+          text="지금 열린 매치는 자리가 다 찼어요"
         />
       )}
       <Days list={list} now={now} />
+      {list.length > 0 && (
+        <Link href="/season" className="mt-6 flex min-h-11 items-center justify-between gap-4">
+          <span className={sub}>{early.mine ? "새 매치가 열리면 문자로 알려 드려요" : "맞는 시간이 없나요?"}</span>
+          <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">{early.mine ? "바꾸기" : "열리면 알림 받기"}</span>
+        </Link>
+      )}
+      {list.length > 0 && early.mine && early.event && (early.friends ?? 0) < COUPON.max && <InviteLine code={early.code} />}
       {list.length < 3 && <HowTo />}
+    </>
+  );
+}
+
+/** 열린 매치가 없을 때: 시즌 1을 알리고 사전등록을 받는다. */
+function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 }, now }: { early: EarlyHome; now: number }) {
+  const { toast, say } = useToast();
+  return (
+    <section aria-label="시즌 1 사전등록">
+      <Hero tall image={season} title="탭인 시즌 1 오픈" text={seasonText(now)} />
+      {mine ? (
+        <div className="mt-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[19px] font-bold tracking-[-0.4px]">사전등록했어요</h2>
+            <Link href="/season" className="flex h-11 items-center text-[16px] font-semibold text-[#6B7684]">
+              바꾸기
+            </Link>
+          </div>
+          <p className={sub}>
+            {timesText(mine.times)}
+            <br />
+            {areasText(mine.areas)}
+          </p>
+          {event && (
+            <p className="mt-6 text-[17px] font-bold">
+              {friends < COUPON.max ? `친구가 등록하면 ${COUPON.amount} 쿠폰을 드려요` : `쿠폰 ${COUPON.max}장을 모두 받았어요`}
+              <span className={`mt-0.5 block ${sub}`}>{COUPON_RULE}</span>
+            </p>
+          )}
+          {coupons > 0 && <p className="mt-2 text-[16px] font-bold text-[#B4531D]">지금 쿠폰 {coupons}장이 있어요</p>}
+          <div className="mt-4">
+            <KakaoButton onClick={() => shareSeason(say, code)}>친구 부르기</KakaoButton>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="mt-4 text-[17px] leading-snug font-semibold">
+            원하는 시간과 동네를 고르면
+            <br />
+            매치가 열릴 때 문자로 알려 드려요
+          </p>
+          <Link href="/season" className={`mt-4 ${cta}`}>
+            사전등록하기
+          </Link>
+          {event && <p className={`mt-3 text-center ${sub}`}>등록하고 친구를 부르면 {COUPON.amount} 쿠폰도 드려요</p>}
+        </>
+      )}
+      {count && <p className={`mt-3 ${mine ? "" : "text-center"} ${sub}`}>지금 {count}명이 기다리고 있어요</p>}
+      <h2 className="mt-9 text-[17px] font-bold">매치 일정</h2>
+      {toast}
+    </section>
+  );
+}
+
+function InviteLine({ code }: { code?: string | null }) {
+  const { toast, say } = useToast();
+  return (
+    <>
+      <button type="button" onClick={() => shareSeason(say, code)} className="flex min-h-11 w-full items-center justify-between gap-4 text-left">
+        <span className={sub}>친구가 등록하면 {COUPON.amount} 쿠폰을 드려요</span>
+        <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">부르기</span>
+      </button>
+      {toast}
     </>
   );
 }
@@ -128,7 +209,7 @@ function Days({ list, now }: { list: Item[]; now: number }) {
       )}
 
       {!has.has(day) && (
-        <p className={`mt-4 ${sub}`}>{!list.length ? "아직 열린 매치가 없어요" : groups.length ? "이날은 매치가 없어요. 다음 매치를 보여 드릴게요." : "이날부터는 아직 매치가 없어요"}</p>
+        <p className={`mt-4 ${sub}`}>{!list.length ? "날짜가 정해지면 여기에 올라와요" : groups.length ? "이날은 매치가 없어요. 다음 매치를 보여 드릴게요." : "이날부터는 아직 매치가 없어요"}</p>
       )}
       {groups.map((key) => (
         <div key={key} className="mt-4">
@@ -169,19 +250,19 @@ function HowTo() {
   );
 }
 
-function Hero({ image, href, eyebrow, title, text }: { image: StaticImageData; href?: string; eyebrow?: string; title: React.ReactNode; text: string }) {
+function Hero({ image, href, eyebrow, title, text, tall = false }: { image: StaticImageData; tall?: boolean; href?: string; eyebrow?: string; title: React.ReactNode; text: string }) {
   const body = (
     <>
       <Image src={image} alt="" fill preload placeholder="blur" sizes="(min-width: 760px) 720px, 100vw" className="object-cover object-[50%_30%]" />
       <span className="absolute inset-0 bg-linear-to-b from-transparent from-35% to-black/80" />
       <span className="absolute inset-x-[18px] bottom-4 text-white">
         {eyebrow && <span className="block text-[14px] font-semibold">{eyebrow}</span>}
-        <span className="block text-[22px] leading-snug font-bold tracking-[-0.7px] md:text-[28px]">{title}</span>
+        <span className={`block ${tall ? "text-[28px]" : "text-[22px]"} leading-snug font-bold tracking-[-0.7px] md:text-[28px]`}>{title}</span>
         <span className="mt-0.5 block text-[15px] font-semibold">{text}</span>
       </span>
     </>
   );
-  const box = "relative mt-3 block h-[210px] overflow-hidden rounded-[14px] md:h-[300px]";
+  const box = `relative mt-3 block overflow-hidden rounded-[14px] md:h-[300px] ${tall ? "h-[280px]" : "h-[210px]"}`;
   return href ? (
     <Link href={href} className={box}>
       {body}

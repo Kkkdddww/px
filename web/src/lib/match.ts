@@ -47,11 +47,15 @@ export interface LevelCount {
 export interface MyMatch extends Match {
   /** 신청한 사람 중 레벨을 아는 사람들 */
   levels: LevelCount[];
+  /** 지금 신청하면 쿠폰으로 깎이는 돈 */
+  coupon?: number;
   me: {
     name: string;
     status: "waiting" | "sent" | "paid" | "refund";
     hold_until: string | null;
     attended: boolean;
+    /** 신청할 때 쿠폰으로 깎은 돈 */
+    discount?: number;
     account: { bank: string; number: string; holder: string } | null;
   } | null;
 }

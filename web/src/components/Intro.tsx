@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { LEVEL_STEPS, levelIndex, levelText, NAME_MAX, type LevelStep } from "@/lib/card";
 import { loadLogin, safeNext } from "@/lib/login";
 import { INTRO_POSITIONS, loadProfile, saveIntro, type Intro as Answer, type IntroPosition } from "@/lib/match";
-import hands from "../../public/brand/hands.jpg";
+import gym from "../../public/brand/gym.jpg";
 import { LevelBadge } from "./LevelBadge";
 import { LevelList } from "./LevelList";
 import { Pick } from "./MatchAfter";
@@ -73,7 +73,7 @@ export function Intro() {
   if (step === 3)
     return (
       <main className="relative flex min-h-dvh flex-col justify-end bg-black text-white">
-        <Image src={hands} alt="" fill preload placeholder="blur" sizes="100vw" className="object-cover object-[10%_50%]" />
+        <Image src={gym} alt="" fill preload placeholder="blur" sizes="100vw" className="object-cover object-[62%_50%]" />
         <span className="absolute inset-0 bg-linear-to-b from-black/10 from-30% to-black/85" />
         <div className="relative mx-auto w-full max-w-[560px] px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
           {level && <LevelBadge {...level} className="mb-5 w-[104px]" />}
