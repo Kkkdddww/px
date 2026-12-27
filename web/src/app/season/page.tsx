@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/season" },
   title: `${title} | 탭인`,
   description,
-  openGraph: { title, description, images: [{ url: "/brand/og.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" }] },
+  openGraph: { title, description, images: [{ url: "/brand/share.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" }] },
 };
 
 export default function Page() {

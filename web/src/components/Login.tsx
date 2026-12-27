@@ -8,6 +8,7 @@ import { finishKakao, loadLogin, loginUrl, needsLogin, safeNext, savedNext, star
 import { introNeeded } from "@/lib/match";
 import { KakaoButton } from "./KakaoButton";
 import { ctaGray, Loading, Notice, StepPage, sub } from "./MatchUi";
+import { TapinMark } from "./TapinMark";
 
 /** 로그인 상태. 아직 모르면 null */
 export function useLogin(): LoginState | null {
@@ -143,10 +144,8 @@ export function LoginPage() {
           <path d="M5 5l14 14M19 5L5 19" />
         </svg>
       </Link>
-      <h1 className="mt-10 text-center text-[52px] leading-none font-extrabold tracking-[-2.2px]">
-        <span aria-hidden>
-          tap<span className="text-brand">in</span>
-        </span>
+      <h1 className="mt-9">
+        <TapinMark width={176} className="mx-auto" />
         <span className="sr-only">탭인 로그인</span>
       </h1>
       <p className="mt-5 text-center text-[17px] font-medium text-t2">{next.startsWith("/card/new") ? "로그인하고 내 농구 카드를 만들어요" : "한 자리로 시작해, 한 시즌이 돼요"}</p>

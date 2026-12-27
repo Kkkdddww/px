@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { renderSVG } from "uqr";
 import { cardTheme, levelText, regionText, serialText, YEARS_LABEL, type Card } from "@/lib/card";
+import { TapinMark } from "./TapinMark";
 
 /** 카드 뒷면 (앞면과 같은 350×580) */
 export function CardBack({ card, url }: { card: Card; url: string }) {
@@ -31,7 +32,7 @@ export function CardBack({ card, url }: { card: Card; url: string }) {
             <p className="mt-1 text-[.95em] font-bold">{regionText(card)}</p>
           </div>
           <div className="text-right">
-            <p className="text-[1.25em] leading-[1.6] font-extrabold">tapin</p>
+            <TapinMark width="4em" mono className="mb-[.2em] ml-auto" />
             {serial && (
               <p className="text-[.94em] font-extrabold" style={{ color: t.serial }}>
                 {serial}

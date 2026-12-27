@@ -1,8 +1,10 @@
-# 농구공 로고
+# 탭인 로고
 
-i의 점을 농구공으로 바꾼 로고. 지금은 SNS 프로필 사진에만 쓴다. 사이트 로고와 앱 아이콘은 아직 예전 것이다.
+폰트 없이 도형으로 그린 로고. i의 점이 농구공이다.
 
-- `tapin-ball-dark.png` 프로필 사진으로 추천
-- `tapin-ball-white.png` 흰 배경
-- `tapin-ball-ti.png` 아주 작게 쓸 때
-- `make.js` 그림을 다시 만드는 코드 (이 폴더에서 `node make.js`, Playwright 필요)
+- `profile-dark.png` SNS 프로필 사진
+- `profile-white.png` 흰 배경
+- `tapin.svg`, `tapin-dark.svg` 크기를 마음대로 바꿔도 깨지지 않는 파일 (인쇄, 현수막). 뒤의 것은 어두운 배경용
+- `ti-dark.svg` 브라우저 탭처럼 아주 작은 곳
+
+모양을 고치려면 `make_logo.py`를 고쳐 돌리고 `make_images.js`를 돌린다. `web/src/app/favicon.ico`와 `web/public/brand/share.jpg`는 따로 다시 만들어야 한다.

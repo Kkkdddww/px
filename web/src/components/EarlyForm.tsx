@@ -25,7 +25,7 @@ export async function shareSeason(say: (text: string) => void, code?: string | n
     message: "탭인 시즌 1, 같이 농구할래요?",
     description: "원하는 시간과 동네를 고르면 매치가 열릴 때 알려 줘요",
     url: inviteUrl(location.origin, code),
-    imageUrl: `${location.origin}/brand/og.jpg`,
+    imageUrl: `${location.origin}/brand/share.jpg`,
     button: "사전등록하기",
   });
   if (result === "copied") say("링크를 복사했어요. 친구에게 붙여 넣어 주세요.");

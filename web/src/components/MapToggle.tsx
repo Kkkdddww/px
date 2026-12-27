@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { TapinMark } from "./TapinMark";
 
 export function Logo() {
   return (
-    <Link href="/" aria-label="탭인 첫 화면" className="text-[22px] font-extrabold tracking-[-0.6px]">
-      tap<span className="text-brand">in</span>
+    <Link href="/" aria-label="탭인 첫 화면" className="flex h-11 items-center">
+      <TapinMark width={88} />
     </Link>
   );
 }

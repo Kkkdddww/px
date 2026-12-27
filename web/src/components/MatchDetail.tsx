@@ -74,7 +74,7 @@ export function MatchDetail({ id }: { id: string }) {
       message: `${longDay(m.starts_at)} ${timeText(m.starts_at)}에 같이 농구할래요?`,
       description: `${placeText(m)} · ${feeText(m.fee)}`,
       url: `${location.origin}/match/${m.id}`,
-      imageUrl: `${location.origin}/brand/og.jpg`,
+      imageUrl: `${location.origin}/brand/share.jpg`,
       button: "매치 보기",
     });
     if (result === "copied") say("링크를 복사했어요");
