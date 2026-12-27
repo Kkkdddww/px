@@ -23,6 +23,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   applicationName: "탭인",
+  // 구글 서치콘솔 주인 확인. 지우면 확인이 풀린다.
+  verification: { google: "FlVlR_Y37dYxwmplBBJ-g9lTYIvmv5WW6rxTpoFkVt0" },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
