@@ -116,7 +116,7 @@ export function LoginPage() {
       <StepPage back={() => router.replace(away)}>
         <Notice
           title={{ off: "아직 로그인을 준비하고 있어요", canceled: "로그인을 취소했어요", failed: "로그인하지 못했어요" }[view]}
-          text={view === "off" ? "로그인 없이도 매치를 신청할 수 있어요" : "이 브라우저에 있던 기록은 그대로예요"}
+          text={view === "off" ? "로그인 없이도 픽업을 신청할 수 있어요" : "이 브라우저에 있던 기록은 그대로예요"}
         >
           {view !== "off" && (
             <a href={loginUrl(next)} className={ctaGray}>
@@ -124,7 +124,7 @@ export function LoginPage() {
             </a>
           )}
           <Link href="/" className={ctaGray}>
-            매치 보기
+            픽업 보기
           </Link>
         </Notice>
       </StepPage>

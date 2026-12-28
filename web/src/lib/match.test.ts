@@ -44,7 +44,7 @@ it("전화번호에 줄을 넣는다", () => {
 });
 
 it("온 사람만 비슷한 인원으로 나눈다", () => {
-  expect([6, 10, 12, 13, 14, 15, 20, 30].map(teamCount)).toEqual([2, 2, 2, 3, 3, 3, 4, 4]);
+  expect([6, 10, 12, 13, 15, 18, 21, 23, 24, 30].map(teamCount)).toEqual([2, 2, 2, 3, 3, 3, 3, 3, 4, 4]);
   expect(teamsText(15)).toBe("5대5, 세 팀");
   const people = Array.from({ length: 15 }, (_, i) => ({ id: i, attended: i !== 3, team: null as number | null }));
   const out = shuffleTeams(people);

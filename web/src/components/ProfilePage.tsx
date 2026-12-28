@@ -86,7 +86,7 @@ function Season({ profile, card, now }: Mine) {
           <>
             이번 {season.word},
             <br />
-            {past.length ? `${timesText(past.length)} 뛰었어요` : "첫 매치를 기다려요"}
+            {past.length ? `${timesText(past.length)} 뛰었어요` : "첫 픽업을 기다려요"}
           </>
         }
         top={
@@ -114,7 +114,7 @@ function Season({ profile, card, now }: Mine) {
       )}
 
       {!!profile?.upcoming.length && (
-        <Section title="다가오는 매치">
+        <Section title="다가오는 픽업">
           {profile.upcoming.map((m) => (
             <ListRow key={m.id} href={`/match/${m.id}`} title={whenText(m.starts_at, now)} badge={MY_STATUS[m.my_status]} hot name={placeText(m)} photo={m.venue?.photo_url ?? null} />
           ))}
@@ -183,11 +183,11 @@ function Season({ profile, card, now }: Mine) {
         </>
       ) : (
         <div className="mt-6">
-          <p className="text-[17px] font-semibold">매치에서 뛰면 여기부터 쌓여요</p>
+          <p className="text-[17px] font-semibold">픽업에서 뛰면 여기부터 쌓여요</p>
           <p className={`mt-1 ${sub}`}>이긴 게임과 같이 뛴 사람들의 한마디가 남아요</p>
           {!profile?.upcoming.length && (
             <Link href="/" className={`mt-5 ${cta}`}>
-              매치 보기
+              픽업 보기
             </Link>
           )}
           {!card && (
@@ -308,7 +308,7 @@ function Account() {
       const code = e instanceof Error ? e.message : "";
       say(
         code === "has_match"
-          ? "신청한 매치나 돌려받을 돈이 있어요. 끝난 뒤에 탈퇴할 수 있어요."
+          ? "신청한 픽업이나 돌려받을 돈이 있어요. 끝난 뒤에 탈퇴할 수 있어요."
           : code === "admin_account"
             ? "운영자 계정은 여기서 탈퇴할 수 없어요"
             : "처리하지 못했어요. 다시 시도해 주세요.",

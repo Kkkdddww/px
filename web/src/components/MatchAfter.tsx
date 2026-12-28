@@ -43,7 +43,7 @@ export function MatchAfter({ id }: { id: string }) {
   if (data === null) return <StepPage back="/"><Loading /></StepPage>;
   if (typeof data === "string") {
     const text: Record<string, [string, string]> = {
-      not_done: ["아직 끝나지 않은 매치예요", "끝나면 결과를 볼 수 있어요"],
+      not_done: ["아직 끝나지 않은 픽업이에요", "끝나면 결과를 볼 수 있어요"],
       not_attended: ["뛴 기록을 찾지 못했어요", "문자로 받은 링크로 들어와 주세요"],
       link_not_found: ["쓸 수 없는 링크예요", "문자로 받은 링크가 맞는지 확인해 주세요"],
       other_person: ["다른 사람의 링크예요", "이 브라우저에는 이미 내 기록이 있어요"],
@@ -61,7 +61,7 @@ export function MatchAfter({ id }: { id: string }) {
               </Link>
             )}
             <Link href="/" className={ctaGray}>
-              매치 보기
+              픽업 보기
             </Link>
           </Notice>
         ) : (
@@ -100,12 +100,12 @@ export function MatchAfter({ id }: { id: string }) {
         <p className={`mt-2 ${sub}`}>{when}</p>
         <div className="mt-8">
           <Rows>
-            <Row label="뛴 매치">{data.nth}번째</Row>
+            <Row label="뛴 픽업">{data.nth}번째</Row>
             <Row label="게임">{wins + losses ? `${wins}승 ${losses}패` : "기록이 없어요"}</Row>
             <Row label="같이 뛴 사람">{people.length}명</Row>
           </Rows>
         </div>
-        <p className="mt-6 text-[16px] font-medium text-t2">같이 뛴 사람에게 한마디 남겨 볼까요? 매치가 끝나고 하루 동안 남길 수 있어요.</p>
+        <p className="mt-6 text-[16px] font-medium text-t2">같이 뛴 사람에게 한마디 남겨 볼까요? 픽업이 끝나고 하루 동안 남길 수 있어요.</p>
       </StepPage>
     );
 
@@ -231,7 +231,7 @@ export function MatchAfter({ id }: { id: string }) {
       <div className="flex-1 pb-8">
         <div className="mt-5">
           <Rows>
-            <Row label="뛴 매치">{data.nth}번째</Row>
+            <Row label="뛴 픽업">{data.nth}번째</Row>
             <Row label="게임">{wins + losses ? `${wins}승 ${losses}패` : "기록이 없어요"}</Row>
             <Row label="가장 빛난 사람">{data.mvp === null ? <Wait>{later}</Wait> : data.mvp.length ? data.mvp.join(", ") : <Wait>표가 모자라요</Wait>}</Row>
           </Rows>
@@ -249,7 +249,7 @@ export function MatchAfter({ id }: { id: string }) {
                 ))}
               </ul>
             ) : (
-              <p className={sub}>이번에는 없었어요. 다음 매치에서 받아 봐요.</p>
+              <p className={sub}>이번에는 없었어요. 다음 픽업에서 받아 봐요.</p>
             )}
           </section>
         )}
@@ -260,7 +260,7 @@ export function MatchAfter({ id }: { id: string }) {
         )}
         {next && (
           <section className="mt-5">
-            <h2 className="flex min-h-11 items-center text-[17px] font-bold">다음 매치</h2>
+            <h2 className="flex min-h-11 items-center text-[17px] font-bold">다음 픽업</h2>
             <ListRow href={`/match/${next.id}`} title={`${shortDay(next.starts_at)} ${clock(next.starts_at)}`} name={placeText(next)} strong={`${next.left}자리 남음`} photo={next.venue?.photo_url ?? null} />
           </section>
         )}
@@ -270,7 +270,7 @@ export function MatchAfter({ id }: { id: string }) {
           내 시즌 보기
         </Link>
         <Link href={next ? `/match/${next.id}` : "/"} className={cta}>
-          {next ? "다음 매치 신청" : "매치 보기"}
+          {next ? "다음 픽업 신청" : "픽업 보기"}
         </Link>
       </div>
       {toast}

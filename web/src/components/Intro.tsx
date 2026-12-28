@@ -92,7 +92,7 @@ export function Intro() {
           </h1>
           {level && <p className="mt-2 text-[16px] font-semibold">{levelText(level)}로 시작해요. 뛰다 보면 수준을 맞춰 드려요.</p>}
           <button type="button" onClick={() => (next === "/profile" ? router.replace("/") : leave())} className={`mt-7 ${cta}`}>
-            {next.startsWith("/match/") ? "보던 매치로 가기" : "매치 보기"}
+            {next.startsWith("/match/") ? "보던 픽업으로 가기" : "픽업 보기"}
           </button>
         </div>
       </main>

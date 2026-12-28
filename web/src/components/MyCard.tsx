@@ -169,8 +169,8 @@ export function MyCard() {
 
         {canJoin && (
           <Link href="/season" className="rounded-[22px] bg-white p-5">
-            <p className="text-[17px] font-bold">매치 알림 받기</p>
-            <p className="mt-0.5 text-sm font-medium text-[#6B7684]">뛰고 싶은 시간을 고르면 매치가 열릴 때 문자로 알려 드려요</p>
+            <p className="text-[17px] font-bold">픽업 알림 받기</p>
+            <p className="mt-0.5 text-sm font-medium text-[#6B7684]">뛰고 싶은 시간을 고르면 픽업이 열릴 때 문자로 알려 드려요</p>
           </Link>
         )}
 

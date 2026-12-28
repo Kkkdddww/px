@@ -138,7 +138,7 @@ export function AdminPlay({ id }: { id: string }) {
   };
 
   return (
-    <StepPage back={back} foot={<button type="button" disabled={busy} onClick={finish} className={cta}>{match.status === "done" ? "저장하기" : "매치 끝내기"}</button>}>
+    <StepPage back={back} foot={<button type="button" disabled={busy} onClick={finish} className={cta}>{match.status === "done" ? "저장하기" : "픽업 끝내기"}</button>}>
       <h1 className={h1}>
         이긴 팀을
         <br />

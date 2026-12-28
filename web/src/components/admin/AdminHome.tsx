@@ -20,7 +20,7 @@ export function AdminHome() {
   return (
     <main className="mx-auto min-h-dvh max-w-[560px] bg-white px-5 pt-[max(20px,env(safe-area-inset-top))] pb-16">
       <header className="flex items-center justify-between">
-        <h1 className="text-[28px] font-extrabold tracking-[-0.9px]">매치 관리</h1>
+        <h1 className="text-[28px] font-extrabold tracking-[-0.9px]">픽업 관리</h1>
         <Link href="/admin/new" className="flex h-11 items-center rounded-[14px] bg-t1 px-4 text-[16px] font-bold text-white">
           올리기
         </Link>
@@ -48,16 +48,16 @@ function List({ home, now }: { home: AdminHomeData; now: number }) {
         </div>
       ) : (
         home.account && (
-          <Notice title="올린 매치가 없어요">
+          <Notice title="올린 픽업이 없어요">
             <Link href="/admin/new" className={cta}>
-              매치 올리기
+              픽업 올리기
             </Link>
           </Notice>
         )
       )}
       {past.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-[15px] font-bold text-[#6B7684]">지난 매치</h2>
+          <h2 className="text-[15px] font-bold text-[#6B7684]">지난 픽업</h2>
           <div className="divide-y divide-line">
             {past.map((m) => (
               <Item key={m.id} m={m} now={now} />
@@ -67,7 +67,7 @@ function List({ home, now }: { home: AdminHomeData; now: number }) {
       )}
       <nav className="mt-10 flex gap-5 text-[15px] font-semibold text-[#6B7684]">
         <Link href="/admin/early" className="py-2 underline underline-offset-4">
-          사전등록
+          알림 신청
         </Link>
         <Link href="/admin/settings" className="py-2 underline underline-offset-4">
           계좌와 체육관
@@ -112,7 +112,7 @@ function Item({ m, now }: { m: AdminMatchRow; now: number }) {
         {m.venue ? "" : ", 체육관 미정"}
       </p>
       <p className="mt-2 text-[16px] font-bold">
-        {m.status === "canceled" ? "취소한 매치" : `신청 ${m.joined}명 · 입금 ${m.paid}명`}
+        {m.status === "canceled" ? "취소한 픽업" : `신청 ${m.joined}명 · 입금 ${m.paid}명`}
       </p>
     </Link>
   );

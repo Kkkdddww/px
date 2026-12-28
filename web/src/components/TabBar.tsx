@@ -7,7 +7,7 @@ export const TABS: { key: Tab; href: string; label: string; icon: React.ReactNod
   {
     key: "match",
     href: "/",
-    label: "매치",
+    label: "픽업",
     icon: (
       <>
         <circle cx="12" cy="12" r="8.500" />

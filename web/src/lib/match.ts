@@ -320,8 +320,8 @@ export const MATCH_LEVELS: Record<MatchLevel, string> = {
 };
 export const GENDERS: Record<Gender, string> = { all: "남녀 모두", female: "여자", male: "남자" };
 
-/** 온 사람 수로 나눌 팀 수 (한 팀 5명쯤, 2~4팀) */
-export const teamCount = (people: number) => Math.min(4, Math.max(2, Math.round(people / 5)));
+/** 온 사람 수로 나눌 팀 수. 픽업게임은 보통 18~21명이 세 팀으로 돌아가며 뛰어서 23명까지 세 팀으로 둔다. */
+export const teamCount = (people: number) => (people < 13 ? 2 : people < 24 ? 3 : 4);
 const KOREAN_COUNT = ["", "한", "두", "세", "네"];
 export const teamsText = (capacity: number) => `5대5, ${KOREAN_COUNT[teamCount(capacity)]} 팀`;
 
@@ -346,8 +346,8 @@ export function phoneText(v: string): string {
 const ERRORS: Record<string, string> = {
   invalid_name: "이름을 확인해 주세요",
   invalid_phone: "휴대폰 번호를 확인해 주세요",
-  match_not_found: "없는 매치예요",
-  match_closed: "신청이 끝난 매치예요",
+  match_not_found: "없는 픽업이에요",
+  match_closed: "신청이 끝난 픽업이에요",
   match_full: "자리가 다 찼어요",
   already_joined: "이미 신청한 번호예요",
   no_account: "아직 입금받을 계좌가 없어요",
@@ -358,7 +358,7 @@ const ERRORS: Record<string, string> = {
   past_time: "이미 지난 시간이에요",
   too_small: "이미 신청한 사람보다 인원이 적어요",
   fee_locked: "신청한 사람이 있어서 참가비는 바꿀 수 없어요",
-  too_early: "매치가 시작한 뒤에 끝낼 수 있어요",
+  too_early: "픽업이 시작한 뒤에 끝낼 수 있어요",
   nobody_attended: "온 사람을 먼저 체크해 주세요",
   not_enough_matches: "3번 뛴 뒤부터 맞출 수 있어요",
   no_profile: "사이트로 신청한 적이 없는 사람이에요",

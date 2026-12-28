@@ -15,8 +15,8 @@ const paperlogy = localFont({
   display: "swap",
 });
 
-const TITLE = "탭인 | 농구 매치 소셜 플랫폼";
-const DESCRIPTION = "혼자 와도 되는 5대5 농구 매치, 탭인. 날짜를 고르고 한 자리만 신청하면 체육관에서 같이 뛸 팀이 생겨요.";
+const TITLE = "탭인 | 농구 픽업게임 소셜 플랫폼";
+const DESCRIPTION = "농구 픽업게임을 더 편하게, 탭인. 시간, 체육관, 수준, 참가비를 한눈에 보고 한 자리만 신청하세요.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MatchAfter } from "@/components/MatchAfter";
 
-export const metadata: Metadata = { title: "매치 결과 | 탭인", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "픽업 결과 | 탭인", robots: { index: false, follow: false } };
 
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   return <MatchAfter id={(await params).id} />;

@@ -159,13 +159,13 @@ const where = (m: Match) => `${placeText(m)}${m.venue?.address ? ` (${m.venue.ad
 export function noticeText(m: Match, origin: string): string {
   const head = `${shortDay(m.starts_at)} ${clock(m.starts_at)}`;
   if (m.status === "canceled")
-    return `[탭인] ${head} 매치가 취소됐어요. 죄송해요.${m.fee ? `\n참가비 ${feeText(m.fee)}은 전액 돌려드려요. 돌려받을 계좌를 답장으로 보내 주세요.` : ""}`;
+    return `[탭인] ${head} 픽업이 취소됐어요. 죄송해요.${m.fee ? `\n참가비 ${feeText(m.fee)}은 전액 돌려드려요. 돌려받을 계좌를 답장으로 보내 주세요.` : ""}`;
   if (m.status === "confirmed")
-    return [`[탭인] ${head} 매치가 확정됐어요!`, `장소: ${where(m)}`, m.note, "못 오게 되면 꼭 알려 주세요.", `${origin}/match/${m.id}`].filter(Boolean).join("\n");
-  return [`[탭인] ${head} 매치 안내예요.`, `장소: ${where(m)}`, `${origin}/match/${m.id}`].join("\n");
+    return [`[탭인] ${head} 픽업이 확정됐어요!`, `장소: ${where(m)}`, m.note, "못 오게 되면 꼭 알려 주세요.", `${origin}/match/${m.id}`].filter(Boolean).join("\n");
+  return [`[탭인] ${head} 픽업 안내예요.`, `장소: ${where(m)}`, `${origin}/match/${m.id}`].join("\n");
 }
 export const payText = (m: Match, origin: string, discount = 0) =>
-  `[탭인] ${shortDay(m.starts_at)} ${clock(m.starts_at)} 매치 참가비 ${feeText(m.fee - discount)}이 아직 확인되지 않았어요. 계좌는 여기서 볼 수 있어요.\n${origin}/match/${m.id}`;
+  `[탭인] ${shortDay(m.starts_at)} ${clock(m.starts_at)} 픽업 참가비 ${feeText(m.fee - discount)}이 아직 확인되지 않았어요. 계좌는 여기서 볼 수 있어요.\n${origin}/match/${m.id}`;
 /** 끝난 뒤 한 사람에게 보내는 개인 링크 */
 export const resultText = (m: Match, s: Signup, origin: string) =>
   `[탭인] ${s.name}님, 오늘 결과를 볼 수 있어요. 같이 뛴 사람에게 한마디도 남겨 주세요.\n${origin}/match/${m.id}/after?t=${s.token}`;

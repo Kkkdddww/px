@@ -83,7 +83,7 @@ export function AdminMatch({ id }: { id: string }) {
       {live && !started && (
         <p className="mt-4 rounded-2xl bg-brand-tint px-4 py-3 text-[15px] font-bold text-[#B4531D]">
           {m.status === "confirmed"
-            ? "확정한 매치예요. 입금한 사람에게 안내 문자를 보내 주세요."
+            ? "확정한 픽업이에요. 입금한 사람에게 안내 문자를 보내 주세요."
             : need > 0
               ? `${need}명 더 입금하면 코트를 결제하세요. 아직 결제하지 마세요.`
               : m.venue
@@ -154,7 +154,7 @@ export function AdminMatch({ id }: { id: string }) {
                 사람 직접 넣기
               </button>
               <button type="button" onClick={() => setSheet("cancel")} className={`${link} text-[#D04545]!`}>
-                매치 취소
+                픽업 취소
               </button>
             </>
           )}
@@ -191,8 +191,8 @@ export function AdminMatch({ id }: { id: string }) {
         </Sheet>
       )}
       {sheet === "cancel" && (
-        <Sheet label="매치 취소" onClose={() => setSheet(null)}>
-          <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">매치를 취소할까요?</h2>
+        <Sheet label="픽업 취소" onClose={() => setSheet(null)}>
+          <h2 className="text-[22px] font-extrabold tracking-[-0.5px]">픽업을 취소할까요?</h2>
           <p className="mt-2 text-[16px] font-medium text-t2">
             되돌릴 수 없어요. {m.fee && paid.length + by("sent").length ? `돈을 보낸 ${paid.length + by("sent").length}명이 ‘돌려줄 돈’에 남아요. ` : ""}안내 문자는 직접 보내야 해요.
           </p>
@@ -200,7 +200,7 @@ export function AdminMatch({ id }: { id: string }) {
             <button type="button" onClick={() => setSheet(null)} className={ctaGray}>
               그대로 둘게요
             </button>
-            <button type="button" disabled={busy} onClick={() => run(() => setMatchStatus(id, "canceled"), "매치를 취소했어요")} className="h-14 rounded-2xl bg-[#D04545] text-[17px] font-bold text-white disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={() => run(() => setMatchStatus(id, "canceled"), "픽업을 취소했어요")} className="h-14 rounded-2xl bg-[#D04545] text-[17px] font-bold text-white disabled:opacity-50">
               취소할게요
             </button>
           </div>

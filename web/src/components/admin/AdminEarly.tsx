@@ -29,7 +29,7 @@ export function AdminEarly() {
   }, []);
   return (
     <StepPage back="/admin">
-      <h1 className="text-[26px] font-bold tracking-[-1px]">사전등록{Array.isArray(rows) && ` ${rows.length}명`}</h1>
+      <h1 className="text-[26px] font-bold tracking-[-1px]">알림 신청{Array.isArray(rows) && ` ${rows.length}명`}</h1>
       {rows === null ? (
         <Loading />
       ) : rows === "failed" ? (
@@ -44,14 +44,14 @@ export function AdminEarly() {
           }}
         />
       ) : (
-        <Notice title="아직 등록한 사람이 없어요" text="첫 화면이나 사전등록 링크를 친구에게 보내 보세요" />
+        <Notice title="아직 등록한 사람이 없어요" text="첫 화면이나 알림 신청 링크를 친구에게 보내 보세요" />
       )}
     </StepPage>
   );
 }
 
 function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) {
-  const [text, setText] = useState(() => `(광고) [탭인] ${phaseOf(Date.now()) === "open" ? "시즌 1 매치" : "시즌 1 테스트 매치"}가 열렸어요!\n${location.origin}\n그만 받으려면 ‘그만’이라고 답장해 주세요.`);
+  const [text, setText] = useState(() => `(광고) [탭인] ${phaseOf(Date.now()) === "open" ? "시즌 1 픽업" : "시즌 1 테스트 픽업"}이 열렸어요!\n${location.origin}\n그만 받으려면 ‘그만’이라고 답장해 주세요.`);
   /** 권역의 키이거나 구와 시의 id. 비어 있으면 모두 */
   const [where, setWhere] = useState("");
   const [sent, setSent] = useState(readSent);
@@ -89,7 +89,7 @@ function Body({ rows, drop }: { rows: EarlyRow[]; drop: (id: string) => void }) 
           <label htmlFor="early-text">보낼 문자</label>
         </h2>
         <textarea id="early-text" value={text} onChange={(e) => setText(e.target.value)} rows={5} className="mt-2 w-full rounded-2xl bg-fill p-4 text-[16px] leading-relaxed font-medium outline-brand" />
-        <p className={`mt-1.5 ${sub}`}>매치 주소로 바꿔 보내면 더 좋아요. 밤 9시부터 아침 8시까지는 보내지 마세요.</p>
+        <p className={`mt-1.5 ${sub}`}>픽업 주소로 바꿔 보내면 더 좋아요. 밤 9시부터 아침 8시까지는 보내지 마세요.</p>
         <label className="mt-5 block text-[17px] font-bold">
           받을 사람
           <select value={where} onChange={(e) => setWhere(e.target.value)} className="mt-2 h-14 w-full rounded-2xl bg-fill px-4 text-[16px] font-semibold outline-brand">

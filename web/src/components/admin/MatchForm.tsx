@@ -38,8 +38,8 @@ export function MatchForm({ id = null }: { id?: string | null }) {
           time: from ? clock(at) : "18:00",
           minutes: from?.minutes ?? 120,
           fee: from?.fee ?? 10000,
-          capacity: from?.capacity ?? 15,
-          min_paid: from?.min_paid ?? 8,
+          capacity: from?.capacity ?? 18,
+          min_paid: from?.min_paid ?? 10,
           level: from?.level ?? "any",
           gender: from?.gender ?? "all",
           note: from?.note ?? "",
@@ -83,7 +83,7 @@ export function MatchForm({ id = null }: { id?: string | null }) {
   return (
     <form onSubmit={submit}>
       <StepPage back={back} foot={<button type="submit" disabled={busy} className={cta}>{id ? "저장하기" : "올리기"}</button>}>
-        <h1 className="mb-6 text-[28px] font-extrabold tracking-[-0.9px]">{id ? "매치 고치기" : "매치 올리기"}</h1>
+        <h1 className="mb-6 text-[28px] font-extrabold tracking-[-0.9px]">{id ? "픽업 고치기" : "픽업 올리기"}</h1>
         <Rows>
           <Line label="장소">
             <Select value={form.venue_id} onChange={(v) => set("venue_id", v)} options={{ "": "아직 미정", ...Object.fromEntries(home.venues.map((v) => [v.id, v.name])) }} />

@@ -40,9 +40,9 @@ export function MatchDetail({ id }: { id: string }) {
         ) : state === "failed" ? (
           <Failed />
         ) : (
-          <Notice title="없는 매치예요">
+          <Notice title="없는 픽업이에요">
             <Link href="/" className={ctaGray}>
-              다른 매치 보기
+              다른 픽업 보기
             </Link>
           </Notice>
         )}
@@ -75,7 +75,7 @@ export function MatchDetail({ id }: { id: string }) {
       description: `${placeText(m)} · ${feeText(m.fee)}`,
       url: `${location.origin}/match/${m.id}`,
       imageUrl: `${location.origin}/brand/share.jpg`,
-      button: "매치 보기",
+      button: "픽업 보기",
     });
     if (result === "copied") say("링크를 복사했어요");
   };
@@ -88,7 +88,7 @@ export function MatchDetail({ id }: { id: string }) {
           ? "맡아 둔 자리가 다른 사람에게 넘어가요."
           : canRefund(m, now)
             ? "보낸 돈은 전액 돌려드려요. 돌려받을 계좌는 문자로 여쭤볼게요."
-            : "매치 2일 전이 지나서 환불이 어려울 수 있어요. 확인하고 문자로 알려 드릴게요."}
+            : "픽업 2일 전이 지나서 환불이 어려울 수 있어요. 확인하고 문자로 알려 드릴게요."}
         {off > 0 && " 쿠폰은 다시 쓸 수 있어요."}
       </p>
       <div className="mt-6 grid grid-cols-2 gap-2.5">
@@ -142,7 +142,7 @@ export function MatchDetail({ id }: { id: string }) {
         </p>
         <div className="mt-8">
           <Rows>
-            <Row label="매치">
+            <Row label="픽업">
               {shortDay(m.starts_at)} {clock(m.starts_at)}
             </Row>
             {(off > 0 || (waiting && !!m.coupon)) && (
@@ -163,7 +163,7 @@ export function MatchDetail({ id }: { id: string }) {
             <Row label="보내는 이름">{me.name}</Row>
           </Rows>
         </div>
-        <p className={`mt-4 ${sub}`}>매치가 열리지 않으면 전액 돌려드려요</p>
+        <p className={`mt-4 ${sub}`}>픽업이 열리지 않으면 전액 돌려드려요</p>
         <LoginLine next={`/match/${id}`} className="mt-2">로그인하면 다른 휴대폰에서도 볼 수 있어요</LoginLine>
         <Cancel onClick={() => setAsking(true)} />
         {cancelSheet}
@@ -176,13 +176,13 @@ export function MatchDetail({ id }: { id: string }) {
   const joined = me?.status === "paid";
   const status =
     m.status === "canceled"
-      ? "취소된 매치예요"
+      ? "취소된 픽업이에요"
       : me?.status === "refund"
         ? "신청을 취소했어요. 환불은 문자로 알려 드릴게요."
         : m.status === "done"
-          ? "끝난 매치예요"
+          ? "끝난 픽업이에요"
           : started
-            ? "이미 시작한 매치예요"
+            ? "이미 시작한 픽업이에요"
             : joined
               ? "신청을 마쳤어요"
               : null;
@@ -194,7 +194,7 @@ export function MatchDetail({ id }: { id: string }) {
       </Link>
     ) : closed ? (
       <Link href="/" className={ctaGray}>
-        다른 매치 보기
+        다른 픽업 보기
       </Link>
     ) : joined ? (
       <KakaoButton onClick={invite}>친구도 부르기</KakaoButton>
@@ -222,13 +222,13 @@ export function MatchDetail({ id }: { id: string }) {
     <main className="min-h-dvh bg-white">
       <div className="mx-auto max-w-[1104px] lg:px-5">
         <div className="hidden items-center justify-between py-3 lg:flex">
-          <BackLink href="/" label="매치 목록으로" />
+          <BackLink href="/" label="픽업 목록으로" />
           {share}
         </div>
         <div className="relative">
           <VenuePhoto url={m.venue?.photo_url} className="h-[230px] w-full sm:h-[320px] lg:h-[380px] lg:rounded-[20px]" />
           <div className="absolute top-[max(8px,env(safe-area-inset-top))] left-3 rounded-full bg-white/90 lg:hidden [&_a]:ml-0">
-            <BackLink href="/" label="매치 목록으로" />
+            <BackLink href="/" label="픽업 목록으로" />
           </div>
         </div>
 
@@ -246,7 +246,7 @@ export function MatchDetail({ id }: { id: string }) {
               <p className={`mt-0.5 ${sub}`}>{m.venue ? m.venue.address : "장소가 정해지면 문자로 알려 드려요"}</p>
             </header>
 
-            <Section title="매치 정보">
+            <Section title="픽업 정보">
               <Grid>
                 <Info icon="level">{m.level === "any" ? "모든 레벨" : `${MATCH_LEVELS[m.level]} 레벨`}</Info>
                 <Info icon="people">{GENDERS[m.gender]}</Info>
@@ -331,9 +331,9 @@ export function MatchDetail({ id }: { id: string }) {
             {m.fee > 0 && (
               <Section title="환불">
                 <Rows>
-                  <Row label="매치 2일 전까지">전액 환불</Row>
+                  <Row label="픽업 2일 전까지">전액 환불</Row>
                   <Row label="그 뒤에는">어려울 수 있어요</Row>
-                  <Row label="매치가 안 열리면">전액 환불</Row>
+                  <Row label="픽업이 안 열리면">전액 환불</Row>
                 </Rows>
               </Section>
             )}

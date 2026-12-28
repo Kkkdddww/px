@@ -63,14 +63,14 @@ export function CouponPage() {
         <Failed />
       ) : list.length ? (
         <>
-          <p className={`mt-1.5 ${sub}`}>매치를 신청하면 한 장이 저절로 빠져요</p>
+          <p className={`mt-1.5 ${sub}`}>픽업을 신청하면 한 장이 저절로 빠져요</p>
           <ul className="mt-5 grid gap-3">
             {list.map((c) => (
               <li key={c.id}>
                 <Ticket
                   off={c.state !== "free"}
                   amount={feeText(c.amount)}
-                  text={c.state === "used" && c.match_at ? `${shortDay(c.match_at)} 매치에 썼어요` : `친구 초대 쿠폰, ${monthDay(Date.parse(c.expires_at) - 1)}까지`}
+                  text={c.state === "used" && c.match_at ? `${shortDay(c.match_at)} 픽업에 썼어요` : `친구 초대 쿠폰, ${monthDay(Date.parse(c.expires_at) - 1)}까지`}
                   stub={{ free: "사용 가능", used: "썼어요", expired: "기한 지남" }[c.state]}
                 />
               </li>
@@ -80,7 +80,7 @@ export function CouponPage() {
         </>
       ) : (
         <>
-          <Notice title="아직 쿠폰이 없어요" text={`친구가 사전등록하면 ${COUPON.amount} 쿠폰이 생겨요`}>
+          <Notice title="아직 쿠폰이 없어요" text={`친구가 픽업 알림을 켜면 ${COUPON.amount} 쿠폰이 생겨요`}>
             <Link href="/" className={cta}>
               친구 부르러 가기
             </Link>
