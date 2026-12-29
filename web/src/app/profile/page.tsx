@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ProfilePage } from "@/components/ProfilePage";
+import { MyPage } from "@/components/my/MyPage";
 
 export const metadata: Metadata = { title: "MY | 탭인", robots: { index: false } };
 
 export default function Page() {
-  return <ProfilePage />;
+  return <MyPage />;
 }

@@ -5,9 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type EarlyHome, type TimeKey } from "@/lib/early";
+import { COUPON, COUPON_RULE, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type EarlyHome, type TimeKey } from "@/lib/early";
 import { loadMyCard } from "@/lib/cards";
-import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
+import { preloadKakao, shareSeason } from "@/lib/kakaoShare";
 import { errorText, MIN_AGE, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
 import { KakaoButton } from "./KakaoButton";
@@ -19,17 +19,6 @@ const PlacePicker = dynamic(() => import("./PlacePicker").then((m) => m.PlacePic
 
 const h1 = "mt-1 text-[26px] leading-[1.32] font-bold tracking-[-1px]";
 const flip = <K,>(list: K[], key: K) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
-
-export async function shareSeason(say: (text: string) => void, code?: string | null) {
-  const result = await shareToKakao({
-    message: "탭인 시즌 1, 같이 농구할래요?",
-    description: "원하는 시간과 동네를 고르면 픽업이 열릴 때 알려 줘요",
-    url: inviteUrl(location.origin, code),
-    imageUrl: `${location.origin}/brand/share.jpg`,
-    button: "픽업 알림 받기",
-  });
-  if (result === "copied") say("링크를 복사했어요. 친구에게 붙여 넣어 주세요.");
-}
 
 export function InviteButton({ code, say, children = "친구 부르기" }: { code?: string | null; say: (text: string) => void; children?: React.ReactNode }) {
   // 누른 뒤에 받으면 휴대폰이 카카오톡 창을 막는다.

@@ -2,10 +2,26 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
+import { preloadKakao, shareMatch } from "@/lib/kakaoShare";
 import {
-  canRefund, clock, errorText, FACILITIES, feeText, GENDERS, holdText, leaveMatch, lengthText, levelShare, loadMatch, longDay, markSent, MATCH_LEVELS, placeText, setMatchCoupon,
-  shortDay, teamsText, timeText, type MyMatch,
+  canRefund,
+  clock,
+  errorText,
+  FACILITIES,
+  feeText,
+  GENDERS,
+  holdText,
+  leaveMatch,
+  lengthText,
+  levelShare,
+  loadMatch,
+  markSent,
+  MATCH_LEVELS,
+  placeText,
+  setMatchCoupon,
+  shortDay,
+  teamsText,
+  type MyMatch,
 } from "@/lib/match";
 import { LEVEL_LABEL, LEVELS, levelText } from "@/lib/card";
 import { Icon, type IconName } from "./Icon";
@@ -69,16 +85,7 @@ export function MatchDetail({ id }: { id: string }) {
       setAsking(false);
     }
   };
-  const invite = async () => {
-    const result = await shareToKakao({
-      message: `${longDay(m.starts_at)} ${timeText(m.starts_at)}에 같이 농구할래요?`,
-      description: `${placeText(m)} · ${feeText(m.fee)}`,
-      url: `${location.origin}/match/${m.id}`,
-      imageUrl: `${location.origin}/brand/share.jpg`,
-      button: "픽업 보기",
-    });
-    if (result === "copied") say("링크를 복사했어요");
-  };
+  const invite = () => shareMatch(m, say);
 
   const cancelSheet = asking && (
     <Sheet label="신청 취소" onClose={() => setAsking(false)}>

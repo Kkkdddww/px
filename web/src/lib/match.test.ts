@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { nextGame, noticeText, pairs, record, shuffleTeams, smsLink, type Game } from "./admin";
-import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, playStyle, recordText, seasonOf, shortDay, sumUp, teamCount, teamsText, timesText, timeText, topMatch, whenText, type Match, type PastMatch } from "./match";
+import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, recordText, seasonOf, shortDay, teamCount, teamsText, timesText, timeText, topMatch, whenText, type Match, type PastMatch } from "./match";
 
 const at = (s: string) => Date.parse(`${s}+09:00`);
 const match = { id: "abc", starts_at: "2027-01-23T18:00:00+09:00", fee: 10000, area: "영등포구", venue: null, note: "", status: "open" } as Match;
@@ -75,16 +75,6 @@ it("신청한 사람의 레벨을 비율과 평균으로 보여 준다", () => {
   expect(r.share.map((s) => s.percent)).toEqual([25, 50, 25, 0]);
   expect(r.average).toEqual({ level: "starter", division: 2 });
   expect(levelShare([{ level: "elite", division: 1, count: 3 }])!.average).toEqual({ level: "elite", division: 1 });
-});
-
-it("칭찬과 승패를 쌓는다", () => {
-  const past = (praises: PastMatch["praises"], mvp = false) => ({ id: "a", starts_at: match.starts_at, place: "", wins: 2, losses: 1, mvp, praises }) as PastMatch;
-  const four = [past({ shot: 2, again: 3 }, true), past({ pass: 3, shot: 1, manner: 4 }), past({}), past({})];
-  const r = sumUp(four);
-  expect([r.played, r.mvps, r.winRate, r.praises, r.stats]).toEqual([4, 1, null, 13, [3, 0, 3, 0, 0]]);
-  expect(r.hearts[0]).toEqual({ key: "manner", count: 4 });
-  expect(sumUp([...four, past({})]).winRate).toBe(67);
-  expect([playStyle(r.stats), playStyle([1, 1, 1, 1, 0])]).toEqual(["외곽 슈터", null]);
 });
 
 it("12월부터 2월까지는 한 겨울 시즌", () => {

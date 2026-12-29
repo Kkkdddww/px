@@ -60,8 +60,10 @@ async function paint(marks: Mark[], photo: HTMLImageElement | null): Promise<Fil
     g.scale(SCALE, SCALE);
     g.fillStyle = g.strokeStyle = m.color;
     if (m.kind === "text") {
-      g.font = `${m.bold ? 800 : 500} ${m.size}px ${family}`;
-      await document.fonts.load(g.font, m.text);
+      const font = `${m.bold ? 800 : 500} ${m.size}px `;
+      g.font = font + family;
+      // 뒤에 붙은 대신 쓰는 글꼴(Arial)은 안드로이드에 없어서, 같이 부르면 통째로 실패한다
+      await document.fonts.load(font + family.split(",")[0], m.text).catch(() => {});
       let x = m.x;
       for (const ch of m.text) {
         g.fillText(ch, x, m.y);

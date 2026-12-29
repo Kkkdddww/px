@@ -98,11 +98,12 @@ export function madeUp(seed: number): Shape {
 
 export const place = (P: Shape, cx: number, cy: number, r: number): Point[] => P.map(([x, y]) => [cx + x * r, cy + y * r]);
 
-/** 매니저의 두 바퀴째. 그린 원을 조금 돌리고 줄여서 한 번 더 얹는다 */
+/** 매니저의 두 바퀴째. 그린 원을 조금만 돌리고 줄여서 바로 안쪽에 얹는다. 많이 돌리면 납작한 원끼리 엇갈려서 번호를 가린다 */
 export function again(P: Point[]): Point[] {
   const cx = P.reduce((a, p) => a + p[0], 0) / P.length;
   const cy = P.reduce((a, p) => a + p[1], 0) / P.length;
-  return P.map(([x, y]) => [cx - (y - cy) * 0.83, cy + (x - cx) * 0.83]);
+  const [c, s] = [0.9 * Math.cos(Math.PI / 10), 0.9 * Math.sin(Math.PI / 10)];
+  return P.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]);
 }
 
 /** 너비 w, 높이 h를 꽉 채우는 원 하나 */

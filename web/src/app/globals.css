@@ -79,6 +79,12 @@ body {
   border-radius: 8px;
 }
 
+/* 아래에서 올라오는 창 (components/Sheet.tsx) */
+.sheet-up { animation: sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.sheet-back { animation: enter-fade 0.2s linear; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .sheet-up, .sheet-back { animation: none; } }
+
 /* 레벨 배너가 천장에서 내려온다 (components/Intro.tsx) */
 @keyframes banner-drop { from { transform: translateY(-100%); } to { transform: none; } }
 

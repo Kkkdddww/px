@@ -1,0 +1,65 @@
+/* 레벨 화면과 레벨 안내 */
+.hero { position: relative; overflow: clip; text-align: center; }
+.back { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 20px; z-index: 2; }
+.banner { display: grid; justify-content: center; }
+.hero h1 { margin-top: 16px; padding: 0 var(--pad); }
+.under { margin-top: 6px; padding: 0 var(--pad); color: var(--t2); text-wrap: balance; }
+
+/* 계단. 두 줄은 다음 레벨과 아래 레벨의 경계다 */
+.stairs { position: relative; margin-top: 26px; }
+.stairs svg { display: block; }
+.stairs path { fill: none; stroke: #191f28; stroke-width: 4; }
+.stairs .line path { stroke: #e5e8eb; stroke-width: 1.5; }
+.stairs .rest { stroke: #d5dadf; }
+.stairs .up { stroke: #f08a4b; }
+.stairs .here { stroke: #f08a4b; stroke-width: 9; }
+.stairs .new { stroke-dasharray: 1; animation: pen 0.4s 0.5s ease-out both; }
+.stairs .here.new { animation-delay: 0.8s; }
+.stairs > :not(svg, button) { position: absolute; font-size: 13px; font-style: normal; font-weight: 500; line-height: 18px; color: #6b7684; }
+.stairs > b, .stairs > span { right: var(--pad); }
+.stairs > b { font-weight: 700; color: #191f28; }
+.stairs > em { font-weight: 700; color: #b4531d; }
+.stairs button { position: absolute; top: 0; height: 100%; }
+
+/* 고른 날에 왜 올랐는지, 왜 내렸는지 */
+.why { min-height: 124px; padding: 22px var(--pad) 0; }
+.why > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.why h2 { margin: 1px 0 3px; font-size: 17px; line-height: 1.35; font-weight: 800; letter-spacing: -0.4px; }
+.why p { color: var(--t2); }
+.why .label { font-size: 13px; color: var(--sub); }
+.swap { animation: fade 0.25s both; }
+.links { margin-top: auto; padding: 22px var(--pad) max(24px, env(safe-area-inset-bottom)); }
+.links button { display: flex; width: 100%; height: 54px; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 600; }
+
+/* 레벨 안내 */
+.guide { --pad: 24px; font-size: 15px; font-weight: 500; line-height: 1.4; color: #4e5968; }
+.page { --pad: 20px; }
+.guide > h2 { padding-top: 28px; font-size: 17px; line-height: 1.25; font-weight: 800; letter-spacing: -0.4px; color: #191f28; }
+.guide > h2:first-child { padding-top: 8px; }
+.page > h2:first-child { padding-top: 32px; }
+.guide .stairs { margin: 12px calc(var(--pad) * -1) 0; }
+.both { display: grid; gap: 12px; margin-top: 16px; }
+.both li { display: grid; grid-template-columns: 44px 60px 1fr; gap: 14px; align-items: center; }
+.both p { font-size: 17px; letter-spacing: -0.4px; }
+.both b { font-weight: 700; color: #191f28; }
+.rule { display: grid; gap: 10px; margin-top: 24px; }
+.rule li { text-wrap: pretty; }
+/* 열 단계가 나란히 걸려 있고, 가운데 온 배너만 다 내려온다 */
+.ten { display: flex; gap: 14px; height: 198px; margin: 16px calc(var(--pad) * -1) 0; padding: 0 calc(50% - 50px + var(--pad)); overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ten::-webkit-scrollbar { display: none; }
+.ten button { position: relative; flex: 0 0 100px; height: 192px; scroll-snap-align: center; opacity: 0.34; transform: translateY(-52px); transition: transform 0.45s cubic-bezier(0.3, 1.32, 0.45, 1), opacity 0.25s; }
+.ten button::before { content: ""; position: absolute; inset: -4px 0 100%; background: var(--c); }
+.ten [aria-pressed="true"] { opacity: 1; transform: none; }
+.one { min-height: 220px; margin-top: 14px; text-align: center; }
+.one h2 { font-size: 28px; line-height: 1.25; font-weight: 800; letter-spacing: -1px; color: #191f28; }
+.one > p { font-size: 17px; letter-spacing: -0.3px; }
+.one .label { margin-top: 14px; font-size: 13px; letter-spacing: -0.2px; color: #6b7684; }
+.one ul { display: grid; gap: 2px; margin-top: 3px; }
+.one .mine { margin-top: 10px; }
+
+@media (max-width: 359px) { .guide { --pad: 20px; } }
+@keyframes pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .stairs *, .why *, .ten * { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition: none !important; }
+}

@@ -21,22 +21,6 @@ export function useLogin(): LoginState | null {
   return state;
 }
 
-/** 로그인해야 하는 화면. 로그인하지 않았으면 로그인 창으로 보내고, 봐도 되면 true. 로그인을 아직 켜지 않았으면 막지 않는다. */
-export function useLoginGate(next: string): boolean {
-  const router = useRouter();
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    loadLogin()
-      .then((login) => (login.ready && !login.on ? router.replace(loginUrl(next)) : setOk(true)))
-      .catch((e: unknown) => {
-        console.error("로그인 확인 실패:", e);
-        setOk(true);
-      });
-    return () => setOk(false);
-  }, [next, router]);
-  return ok;
-}
-
 /** 로그인을 권하는 한 줄. 이미 했거나 아직 켜지 않았으면 아무것도 안 나온다. */
 export function LoginLine({ next, children, className = "mt-6" }: { next: string; children: React.ReactNode; className?: string }) {
   const login = useLogin();

@@ -132,6 +132,17 @@ export function StepPage({ back, action, foot, fill = false, children }: { back:
   );
 }
 
+/** 넓은 화면의 위쪽 메뉴. 휴대폰에서는 아래의 TabBar가 대신한다. */
+export const TopMenu = ({ active }: { active: Tab }) => (
+  <nav className="-mr-2 hidden gap-3 text-[16px] font-bold md:flex">
+    {TABS.map((t) => (
+      <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={`p-2 ${active === t.key ? "" : "text-[#6B7684]"}`}>
+        {t.label}
+      </Link>
+    ))}
+  </nav>
+);
+
 /** 로고와 메뉴가 있는 화면. 넓은 화면에서는 메뉴가 위에 있다. 탭에서 한 번 더 들어온 화면은 back을 주면 로고 자리에 뒤로 가기가 나온다. */
 export function TabPage({ active, title, back, action, bleed = false, children }: { active: Tab; title?: string; back?: string; bleed?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -140,13 +151,7 @@ export function TabPage({ active, title, back, action, bleed = false, children }
       {title && <h1 className="sr-only">{title}</h1>}
       <header className={`h-11 items-center justify-between ${bleed ? "mb-3 hidden md:flex" : "flex"}`}>
         {back ? <BackLink href={back} /> : <Logo />}
-        <nav className="-mr-2 hidden gap-3 text-[16px] font-bold md:flex">
-          {TABS.map((t) => (
-            <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={`p-2 ${active === t.key ? "" : "text-[#6B7684]"}`}>
-              {t.label}
-            </Link>
-          ))}
-        </nav>
+        <TopMenu active={active} />
         <div className="md:hidden">{action}</div>
       </header>
       {children}

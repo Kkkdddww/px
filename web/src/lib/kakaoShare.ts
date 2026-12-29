@@ -1,8 +1,10 @@
 // 카카오톡 공유. 카카오 JavaScript 키(NEXT_PUBLIC_KAKAO_MAP_KEY와 같은 키)와 등록된 도메인에서만 동작한다.
 // 안 되면(키 없음·SDK 실패·PC) 휴대폰 공유 창 → 링크 복사 순으로 대신한다.
 
-import { areaUrl } from "./people";
 import { cardHeadline, cardSummary, cardVersion, type Card } from "./card";
+import { inviteUrl } from "./early";
+import { feeText, longDay, placeText, timeText, type Match } from "./match";
+import { areaUrl } from "./people";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global {
@@ -105,6 +107,30 @@ export function shareCard(card: Card): Promise<ShareResult> {
     imageUrl: `${location.origin}/og/card/${card.slug}?v=${cardVersion(card)}`,
     button: "카드 보기",
   });
+}
+
+/** 픽업에 친구 부르기 */
+export async function shareMatch(m: Match, say: (text: string) => void) {
+  const result = await shareToKakao({
+    message: `${longDay(m.starts_at)} ${timeText(m.starts_at)}에 같이 농구할래요?`,
+    description: `${placeText(m)} · ${feeText(m.fee)}`,
+    url: `${location.origin}/match/${m.id}`,
+    imageUrl: `${location.origin}/brand/share.jpg`,
+    button: "픽업 보기",
+  });
+  if (result === "copied") say("링크를 복사했어요");
+}
+
+/** 픽업 알림에 친구 부르기. code가 있으면 친구가 등록했을 때 쿠폰을 받는다. */
+export async function shareSeason(say: (text: string) => void, code?: string | null) {
+  const result = await shareToKakao({
+    message: "탭인 시즌 1, 같이 농구할래요?",
+    description: "원하는 시간과 동네를 고르면 픽업이 열릴 때 알려 줘요",
+    url: inviteUrl(location.origin, code),
+    imageUrl: `${location.origin}/brand/share.jpg`,
+    button: "픽업 알림 받기",
+  });
+  if (result === "copied") say("링크를 복사했어요. 친구에게 붙여 넣어 주세요.");
 }
 
 /** 우리 동네 농구인 화면 공유 */

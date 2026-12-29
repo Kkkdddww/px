@@ -1,5 +1,5 @@
 // 매치: 목록, 신청, 끝난 뒤 투표, 프로필. SQL: 20270105000000_matches.sql
-import { cardTitle, fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, LEVELS, type Division, type Level, type Position, type Stats } from "./card";
+import { fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, LEVELS, type Division, type Level } from "./card";
 import type { Shape } from "./draw";
 import type { DayRow } from "./records";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
@@ -234,26 +234,6 @@ export const PRAISE_WHO: Record<PraiseKey, [who: string, short: string]> = {
   care: ["처음 온 사람을 챙기는 사람", "챙김"],
 };
 
-/** 지난 매치를 모아 프로필 숫자로 만든다. */
-export function sumUp(past: PastMatch[]) {
-  const count = (k: PraiseKey) => past.reduce((a, m) => a + (m.praises[k] ?? 0), 0);
-  const wins = past.reduce((a, m) => a + m.wins, 0);
-  const games = wins + past.reduce((a, m) => a + m.losses, 0);
-  const stats = SKILL_PRAISES.map(count) as Stats;
-  const hearts = HEART_PRAISES.map((key) => ({ key, count: count(key) })).sort((a, b) => b.count - a.count);
-  return {
-    played: past.length,
-    wins,
-    losses: games - wins,
-    mvps: past.filter((m) => m.mvp).length,
-    /** 5번 뛰기 전에는 우연이 커서 보여 주지 않는다 */
-    winRate: past.length >= 5 && games ? Math.round((wins / games) * 100) : null,
-    stats,
-    hearts,
-    praises: stats.reduce((a, b) => a + b, 0) + hearts.reduce((a, h) => a + h.count, 0),
-  };
-}
-
 /** 지난 매치를 시즌별로 묶는다. 최근 시즌부터 */
 export function bySeason(past: PastMatch[]) {
   const seasons = new Map<string, { name: string; from: number; past: PastMatch[] }>();
@@ -277,11 +257,6 @@ export function recordText(wins: number, losses: number): string {
   if (!wins) return `${timesText(losses)} 졌지만 잘 뛰었어요`;
   return `${timesText(wins)} 이기고 ${timesText(losses)} 졌어요`;
 }
-
-export const STYLE_MIN = 5;
-/** 받은 능력치 칭찬으로 정하는 별명. 5번 받기 전에는 null */
-export const playStyle = (stats: Stats, position: Position = "SG") =>
-  stats.reduce((a, b) => a + b, 0) >= STYLE_MIN ? cardTitle({ stats, position }) : null;
 
 /** 석 달짜리 시즌. 12~2월은 12월이 있는 해의 겨울 시즌 */
 export function seasonOf(at: string | number) {
