@@ -68,7 +68,17 @@ export function readNight(data: unknown): Night | null {
 
 const player = ({ id, level }: Person): Player => ({ id, team: 0, no: 0, level: level ? levelIndex(level) : NO_LEVEL });
 export const check = (n: Night, p: Person): Night => ({ ...n, here: n.here.some((x) => x.id === p.id) ? n.here.filter((x) => x.id !== p.id) : [...n.here, player(p)] });
-export const checkAll = (n: Night, people: Person[]): Night => ({ ...n, here: people.map(player) });
+export const checkAll = (n: Night, people: Person[]): Night => ({ ...n, here: people.map((p) => n.here.find((x) => x.id === p.id) ?? player(p)) });
+
+/** 가장 적은 팀의 비어 있는 첫 번호를 준다. 먼저 간 사람의 번호는 기록이 섞이지 않게 비워 둔다 */
+function seat(here: Player[], p: Player, teams: number): Player {
+  const size = (t: number) => here.filter((x) => x.team === t && x.to === undefined).length;
+  const team = Array.from({ length: teams }, (_, t) => t).sort((a, b) => size(a) - size(b))[0];
+  const used = new Set(here.filter((x) => x.team === team).map((x) => x.no));
+  let no = 1;
+  while (used.has(no)) no++;
+  return { ...p, team, no };
+}
 
 /** 온 사람을 섞어서 인원이 비슷한 팀으로 나누고, 팀마다 1번부터 번호를 준다 */
 export function deal(n: Night, random: Random = Math.random): Night {
@@ -80,6 +90,13 @@ export function deal(n: Night, random: Random = Math.random): Night {
   const teams = teamCount(here.length);
   return { ...n, stage: "vest", here: here.map((p, i) => ({ ...p, team: i % teams, no: Math.floor(i / teams) + 1 })) };
 }
+/** 조끼를 나눈다. 이미 나눴는데 출석만 고쳤으면 새로 온 사람에게만 번호를 준다 */
+export function dress(n: Night, random: Random = Math.random): Night {
+  const had = n.here.filter((p) => p.no);
+  const teams = teamCount(n.here.length);
+  if (new Set(had.map((p) => p.team)).size !== teams) return deal(n, random);
+  return { ...n, stage: "vest", here: n.here.filter((p) => !p.no).reduce((list, p) => [...list, seat(list, p, teams)], had) };
+}
 /** 두 사람의 조끼를 바꾼다 */
 export function swap(n: Night, a: string, b: string): Night {
   const [x, y] = [a, b].map((id) => n.here.find((p) => p.id === id)!);
@@ -89,11 +106,13 @@ export const teamsOf = (n: Night) => Math.max(...n.here.map((p) => p.team)) + 1;
 
 // ───────────── 경기 순서 ─────────────
 
-/** 만날 수 있는 두 팀. 세 팀이면 주황-검정, 검정-흰색, 흰색-주황 */
-export function pairs(teams: number): Game[] {
-  if (teams === 3) return [{ a: 0, b: 1 }, { a: 1, b: 2 }, { a: 2, b: 0 }];
-  return Array.from({ length: teams }, (_, a) => Array.from({ length: teams - a - 1 }, (_, i) => ({ a, b: a + i + 1 }))).flat();
-}
+const PAIRS: Record<number, [number, number][]> = {
+  2: [[0, 1]],
+  3: [[0, 1], [1, 2], [2, 0]],
+  4: [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]],
+};
+/** 만날 수 있는 두 팀을 뛰는 순서대로. 한 팀이 세 번 내리 뛰지 않는다 */
+export const pairs = (teams: number): Game[] => PAIRS[teams].map(([a, b]) => ({ a, b }));
 /** 순서대로 돌아가는 다음 경기 */
 export const turn = (games: Game[], teams: number): Game => pairs(teams)[games.length % pairs(teams).length];
 export const nextGame = (n: Night): Game => n.next ?? turn(n.games, teamsOf(n));
@@ -116,12 +135,8 @@ export function startNext(n: Night, now: number): Night {
 export const choosePair = (n: Night, next: Game, random: Random = Math.random): Night => plan({ ...n, next }, random);
 
 /** 늦게 온 사람은 가장 적은 팀에 들어가 다음 경기부터 뛴다 */
-export function arrive(n: Night, person: Person, random: Random = Math.random): Night {
-  const size = (t: number) => n.here.filter((p) => p.team === t && p.to === undefined).length;
-  const team = Array.from({ length: teamsOf(n) }, (_, t) => t).sort((a, b) => size(a) - size(b))[0];
-  const no = Math.max(0, ...n.here.filter((p) => p.team === team).map((p) => p.no)) + 1;
-  return plan({ ...n, here: [...n.here, { ...player(person), team, no, from: n.games.length + 1 }] }, random);
-}
+export const arrive = (n: Night, person: Person, random: Random = Math.random): Night =>
+  plan({ ...n, here: [...n.here, { ...seat(n.here, player(person), teamsOf(n)), from: n.games.length + 1 }] }, random);
 /** 먼저 간 사람은 방금 끝난 경기까지 뛴 것으로 적는다. 한 번도 못 뛰고 갔으면 온 사람에서 뺀다 */
 export const leave = (n: Night, id: string, random: Random = Math.random): Night =>
   plan({ ...n, here: n.here.flatMap((p) => (p.id !== id ? [p] : (p.from ?? 1) > n.games.length ? [] : [{ ...p, to: n.games.length }])) }, random);
@@ -132,7 +147,7 @@ export const squad = (n: Night, team: number, game = n.now) => n.here.filter((p)
 
 // ───────────── 경기 중 ─────────────
 
-export const leftAt = ({ left, since }: Clock, now: number) => (since === null ? left : Math.max(0, left - Math.floor((now - since) / 1000)));
+export const leftAt = ({ left, since }: Clock, now: number) => (since === null ? left : Math.max(0, left - Math.floor(Math.max(0, now - since) / 1000)));
 /** 시계를 멈추거나 다시 가게 한다 */
 export const toggleClock = (n: Night, now: number): Night => ({ ...n, clock: { left: leftAt(n.clock, now), since: n.clock.since === null ? now : null } });
 

@@ -27,6 +27,21 @@ describe("출석과 조끼", () => {
     expect(m.check(n, a).here.map((p) => p.id)).toEqual(["s1"]);
   });
 
+  it("조끼를 나눈 뒤 출석을 고치면 새로 온 사람에게만 번호를 준다. 팀 수가 달라지면 다시 나눈다", () => {
+    const [last, ...rest] = crowd(18).reverse();
+    const n = m.dress(m.checkAll(m.newNight(120, "폰"), rest), dice(6));
+    const gone = n.here.find((p) => p.team === 1 && p.no === 2)!;
+    const again = m.dress(m.check(m.check({ ...n, stage: "come" }, { ...last }), { id: gone.id, name: "", level: null }), dice(8));
+    expect(again.here).toHaveLength(17);
+    expect(again.here.filter((p) => p.id !== last.id)).toEqual(n.here.filter((p) => p.id !== gone.id));
+    const [new1] = again.here.filter((p) => p.id === last.id);
+    expect(m.squad(again, new1.team, 1).map((p) => p.no)).toEqual([1, 2, 3, 4, 5, 6].slice(0, m.squad(again, new1.team, 1).length));
+    const twelve = m.dress(m.checkAll(m.newNight(120, "폰"), crowd(12)), dice(6));
+    expect(m.teamsOf(twelve)).toBe(2);
+    expect(m.teamsOf(m.dress(m.checkAll(twelve, crowd(13)), dice(6)))).toBe(3);
+    expect(m.checkAll(n, crowd(18)).here.filter((p) => p.no)).toHaveLength(17);
+  });
+
   it("두 사람의 조끼를 바꾼다", () => {
     const n = m.deal(m.checkAll(m.newNight(120, "폰"), crowd(18)), dice(3));
     const [a, b] = [n.here[0], n.here[4]];
@@ -40,7 +55,13 @@ describe("출석과 조끼", () => {
 describe("경기", () => {
   it("다음 경기는 순서대로 돌아가고, 두 팀을 바꾸면 그 경기만 바뀐다", () => {
     expect(m.pairs(2)).toEqual([{ a: 0, b: 1 }]);
-    expect(m.pairs(4)).toHaveLength(6);
+    for (const teams of [3, 4]) {
+      const games = Array.from({ length: 24 }).reduce<{ a: number; b: number }[]>((list) => [...list, m.turn(list, teams)], []);
+      for (let t = 0; t < teams; t++) {
+        expect(games.filter((g) => g.a === t || g.b === t)).toHaveLength(48 / teams);
+        for (let i = 2; i < games.length; i++) expect(games.slice(i - 2, i + 1).every((g) => g.a === t || g.b === t)).toBe(false);
+      }
+    }
     let n = start();
     expect(n.games).toEqual([{ a: 0, b: 1 }]);
     n = m.startNext(m.choosePair(m.endGame(n, T0), { a: 0, b: 2 }, dice(1)), T0);
@@ -51,6 +72,7 @@ describe("경기", () => {
   it("시계는 화면을 닫았다 열어도 맞고, 멈췄다가 이어서 간다", () => {
     let n = start();
     expect(m.leftAt(n.clock, T0 + 90_500)).toBe(510);
+    expect(m.leftAt(n.clock, T0 - 900)).toBe(600);
     n = m.toggleClock(n, T0 + 90_500);
     expect(m.leftAt(n.clock, T0 + 500_000)).toBe(510);
     n = m.toggleClock(n, T0 + 500_000);
@@ -154,6 +176,9 @@ describe("하룻밤", () => {
     const { team } = n.here.find((p) => p.id === gone)!;
     expect(m.squad(left, team, 6)).toHaveLength(5);
     expect(m.squad(m.stay(left, gone, dice(4)), team, 6)).toHaveLength(6);
+    // 먼저 간 사람의 번호는 다시 쓰지 않는다
+    const after = m.arrive(left, { id: "뒤", name: "뒤", level: null }, dice(1)).here.at(-1)!;
+    expect(left.here.some((p) => p.team === after.team && p.no === after.no)).toBe(false);
     // 온 줄 알고 넣었는데 한 번도 못 뛰고 간 사람은 기록에 남지 않는다
     const wrong = m.leave(m.arrive(n, { id: "새", name: "새", level: null }, dice(1)), "새", dice(1));
     expect(wrong.here.map((p) => p.id)).toEqual(n.here.map((p) => p.id));

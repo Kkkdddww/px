@@ -2,8 +2,11 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { fixLevels, type Division, type Level } from "./card";
 import type { EarlyRow } from "./early";
+import type { Opened } from "./keeper";
+import type { Night, Report } from "./manager";
 import type { Gender, Match, MatchLevel, Venue } from "./match";
 import { clock, feeText, placeText, shortDay, teamCount } from "./match";
+import type { PersonDays } from "./records";
 
 export interface Account {
   bank: string;
@@ -99,6 +102,22 @@ export const loadEarlyRows = () => rpc<EarlyRow[]>("admin_early");
 export const dropEarly = (id: string, fake = false) => rpc<null>("admin_drop_early", { p_id: id, ...(fake && { p_fake: true }) });
 export const setLevel = (signup: string, level: Level, division: Division) =>
   rpc<null>("admin_set_level", { p_signup: signup, p_level: level, p_division: division });
+
+// ───────────── 매니저 기록지와 레벨 ─────────────
+
+/** 매니저가 여는 링크의 번호. renew면 새로 만들고, 앞에 보낸 링크는 열리지 않는다. */
+export const managerToken = (id: string, renew = false) => rpc<string>("admin_manager", { p_id: id, p_new: renew });
+// 아래 셋은 로그인 없이 링크 번호만으로 쓴다. 운영자로 로그인한 폰에서는 시간이 지나도 열린다.
+export const openNight = async (token: string) => {
+  if (!/^[\da-f-]{36}$/i.test(token)) throw new Error("link_not_found"); // 잘려서 온 링크
+  return rpc<Opened>("manager_open", { p_token: token });
+};
+export const saveNight = (token: string, rev: number, night: Night) => rpc<number>("manager_save", { p_token: token, p_rev: rev, p_data: night });
+export const finishNight = (token: string, rev: number, night: Night, p: Report) =>
+  rpc<number>("manager_finish", { p_token: token, p_rev: rev, p_data: night, p });
+/** 이 픽업에 온 사람들의 모든 날. 레벨이 바뀔 차례인지는 records.ts가 계산한다. */
+export const loadDays = (id: string) => rpc<PersonDays[]>("admin_days", { p_id: id });
+export const saveLevels = (p: { id: string; level?: Level; division?: Division; hold?: boolean }[]) => rpc<null>("admin_save_levels", { p });
 
 /** 휴대폰 사진은 커서 긴 쪽을 1200px로 줄여 올린다. 줄이면서 사진 속 위치 정보도 빠진다. */
 export async function uploadPhoto(file: File): Promise<string> {

@@ -12,7 +12,7 @@ export interface Drawn {
 
 /**
  * 번호판에 손가락으로 원을 그려서 한 번호를 고른다. 번호를 누르기만 해도 원이 그려진다.
- * 번호는 data-pick(고를 값)과 data-pen(펜 색)이 있는 button이다. size는 눌렀을 때 그려지는 원의 반지름이고,
+ * 번호는 data-pick(고를 값)과 data-pen(펜 색)이 있는 button이다. size는 눌렀을 때 그려지는 원의 반지름이고(칸이 좁으면 줄어든다),
  * twice면 그린 원에 한 바퀴를 더 얹는다(매니저). onMiss는 아무 번호도 감싸지 못했을 때 부른다.
  */
 export function Paper({ value, onDraw, onMiss, size = 42, line = 7, twice = false, className = "", children }: {
@@ -30,13 +30,13 @@ export function Paper({ value, onDraw, onMiss, size = 42, line = 7, twice = fals
   const more = useRef<SVGPathElement>(null);
   const points = useRef<Point[] | null>(null);
   const lifted = useRef(0);
-  const radius = useRef(size); // 그린 크기 그대로 남긴다
+  const radius = useRef<number | null>(null); // 그린 크기 그대로 남긴다
 
   const numbers = () => {
     const paper = box.current!.getBoundingClientRect();
     return [...box.current!.querySelectorAll<HTMLElement>("[data-pick]")].map((el) => {
       const r = el.getBoundingClientRect();
-      return { id: el.dataset.pick!, pen: el.dataset.pen!, x: r.left - paper.left + r.width / 2, y: r.top - paper.top + r.height / 2 };
+      return { id: el.dataset.pick!, pen: el.dataset.pen!, x: r.left - paper.left + r.width / 2, y: r.top - paper.top + r.height / 2, r: Math.min(size, r.width * 0.58) };
     });
   };
   const near = ([x, y]: Point) => numbers().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
@@ -50,7 +50,7 @@ export function Paper({ value, onDraw, onMiss, size = 42, line = 7, twice = fals
   useLayoutEffect(() => {
     const draw = () => {
       const at = value && numbers().find((n) => n.id === value.id);
-      if (at) paint(place(value.shape, at.x, at.y, radius.current), at.pen, twice);
+      if (at) paint(place(value.shape, at.x, at.y, radius.current ?? at.r), at.pen, twice);
       else paint([]);
     };
     draw();
@@ -69,7 +69,7 @@ export function Paper({ value, onDraw, onMiss, size = 42, line = 7, twice = fals
     paint([]);
     onMiss();
   };
-  const tap = (at: { id: string; x: number; y: number }) => choose(at, place(madeUp(Math.floor(Math.random() * 900) + 40), at.x, at.y, size));
+  const tap = (at: { id: string; x: number; y: number; r: number }) => choose(at, place(madeUp(Math.floor(Math.random() * 900) + 40), at.x, at.y, at.r));
   const spot = (e: { clientX: number; clientY: number }): Point => {
     const r = box.current!.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -106,7 +106,7 @@ export function Paper({ value, onDraw, onMiss, size = 42, line = 7, twice = fals
         const { w, h, mid } = extent(P);
         const at = near(mid);
         if (w < 26 && h < 26) return tap(at);
-        if (Math.hypot(at.x - mid[0], at.y - mid[1]) > size * 1.1 || w < 34 || h < 34) return miss();
+        if (Math.hypot(at.x - mid[0], at.y - mid[1]) > at.r * 1.1 || w < 34 || h < 34) return miss();
         choose(at, smooth(P));
       }}
       onPointerCancel={() => {

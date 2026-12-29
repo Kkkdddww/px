@@ -32,3 +32,10 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
     </svg>
   );
 }
+
+/** 줄 끝에 붙는 작은 화살표 */
+export const Go = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
+    <path d="M9 5l7 7-7 7" />
+  </svg>
+);

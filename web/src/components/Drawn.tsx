@@ -20,6 +20,9 @@ export function Ring({ w, h, color = "currentColor", seed = 9, line = 2.6, class
   );
 }
 
+/** 조끼 색으로 칠한 칸. 흰색은 흰 바탕에서 보이게 테두리를 둔다. */
+export const vestBox = (team: number) => ({ background: VESTS[team].bg, boxShadow: VESTS[team].name === "흰색" ? "inset 0 0 0 1.5px #D5DADF" : undefined });
+
 /** 그날 입은 조끼 번호. 매니저 동그라미를 받았으면 빨간 원이 있다. */
 export function Worn({ team, no, ring }: { team: number; no: number; ring: boolean }) {
   const v = VESTS[team];
@@ -28,7 +31,7 @@ export function Worn({ team, no, ring }: { team: number; no: number; ring: boole
       role="img"
       aria-label={`${vestText(team, no)}${ring ? ", 매니저 동그라미" : ""}`}
       className="relative grid h-[60px] w-[60px] shrink-0 place-items-center rounded-[14px]"
-      style={{ background: v.bg, boxShadow: v.name === "흰색" ? "inset 0 0 0 1.5px #D5DADF" : undefined }}
+      style={vestBox(team)}
     >
       <Digits text={no} height={26} color={v.ink} />
       {ring && <Ring w={48} h={46} color={v.red} seed={no + 4} line={3} className="absolute top-[7px] left-[6px]" />}
