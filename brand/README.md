@@ -9,6 +9,27 @@
 
 모양을 고치려면 `make_logo.py`를 고쳐 돌리고 `make_images.js`를 돌린다. `web/src/app/favicon.ico`와 `web/public/brand/share.jpg`는 따로 다시 만들어야 한다.
 
+## 브랜드 보드
+
+`identity` 폴더는 탭인을 어떤 모습으로 보여 줄지 정한 그림이다. 상징은 골대의 림에 배너가 걸린 모양이고, 합치면 T가 된다.
+
+- `board.jpg` 한 장으로 보는 브랜드, `guide.png` 쓰는 방법
+- `key-visual.jpg` 3840×2160 대표 그림, `poster-1`부터 `poster-3`까지 2160×2700 슬로건 포스터
+- `profile.png` 상징만 넣은 정사각형 그림
+- 위 폴더의 `symbol.svg`, `symbol-dark.svg`, `symbol-orange.svg`는 밝은 바탕, 어두운 바탕, 주황 바탕에 쓰는 상징
+
+슬로건은 세 가지다.
+
+- One game. Your legacy. 탭인을 한 줄로 말할 때
+- Play. Record. Evolve. 무엇을 하는 곳인지 보여 줄 때
+- Got next? Tap in 픽업에 사람을 부를 때
+
+사진은 흑백으로 쓰고 주황은 배경, 림, 뽑은 번호처럼 중요한 곳에만 쓴다. 사람에게는 림이나 동그라미를 두르지 않는다.
+
+영어 제목은 직접 그린 넓고 둥근 글자(`tapin-font.ttf`)를 쓴다. 한글과 설명 글은 페이퍼로지, 로고는 예전 글자 그대로다. 이 글꼴에는 영어 대문자와 숫자, 기호 몇 개만 있고 소문자를 쳐도 대문자로 나온다. 모양은 `promo/letters.mjs`에서 고치고 `promo/make_font.py`를 돌리면 글꼴 파일과 그림에 쓰는 글자가 같이 바뀐다.
+
+글과 배치는 `promo/identity.mjs`에서 고치고 `node promo/identity.mjs`를 돌린다. 뒤에 `poster-2`처럼 이름을 붙이면 그 그림만 다시 그린다. 사진은 Pexels 무료 사진(38398238, 15048601, 7513413)에서 다른 상표를 지우고 우리 로고와 번호, 배너를 넣은 것이다. 사진 속 사람은 탭인 참가자가 아니다. 화면 속 이름과 숫자는 예시다.
+
 ## 인스타 그림
 
 `insta` 폴더는 인스타그램과 쓰레드에 올리는 그림이다. 번호가 올리는 순서다. 그림마다 손으로 그린 동그라미가 가장 중요한 곳 하나를 짚는다.
