@@ -85,4 +85,6 @@ for name, parts in (("WORD", word()), ("SHORT", short())):
     if name == "WORD": (here / "tapin.svg").write_text(svg("#191F28")); (here / "tapin-dark.svg").write_text(svg("#FFFFFF"))
     else: (here / "ti-dark.svg").write_text(svg("#FFFFFF"))
     print(name, w, h, len(ink), len(orange))
+w, h, (d,) = data([ball(0, 0, BALL)])
+ts += f'/** i의 점으로 쓰는 공만 따로. {w}×{h} */\nexport const LOGO_BALL = "{d}";\n'
 (here / "../web/src/lib/logo.ts").write_text(ts)

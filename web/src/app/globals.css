@@ -79,6 +79,9 @@ body {
   border-radius: 8px;
 }
 
+/* 레벨 배너가 천장에서 내려온다 (components/Intro.tsx) */
+@keyframes banner-drop { from { transform: translateY(-100%); } to { transform: none; } }
+
 /* 선수 입장 (components/Entrance.tsx). 합쳐서 4.3초 */
 @keyframes enter-line {
   0% { opacity: 0; transform: translateY(28px) scale(0.94); }

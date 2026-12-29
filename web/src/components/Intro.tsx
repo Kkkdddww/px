@@ -83,8 +83,8 @@ export function Intro() {
       <main className="relative flex min-h-dvh flex-col justify-end bg-black text-white">
         <Image src={gym} alt="" fill preload placeholder="blur" sizes="100vw" className="object-cover object-[62%_50%]" />
         <span className="absolute inset-0 bg-linear-to-b from-black/10 from-30% to-black/85" />
+        {level && <LevelBadge {...level} className="absolute top-[-16px] left-1/2 w-[168px] -translate-x-1/2 motion-safe:animate-[banner-drop_.7s_cubic-bezier(.2,1.2,.4,1)]" />}
         <div className="relative mx-auto w-full max-w-[560px] px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
-          {level && <LevelBadge {...level} className="mb-5 w-[104px]" />}
           <h1 className="text-[30px] leading-[1.28] font-bold tracking-[-1px]">
             {cut(name) ? `${cut(name)}님,` : "준비됐어요,"}
             <br />
