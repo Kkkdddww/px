@@ -61,9 +61,9 @@ export function Menu({ mine, coupons, level, onClose }: { mine: Mine; coupons: n
       </Sheet>
     );
 
-  const go = (href: string, name: string, count?: string) => (
+  const go = (href: string, name: string, count?: string, onClick?: () => void) => (
     <li>
-      <Link href={href}>
+      <Link href={href} onClick={onClick}>
         {name}
         {count && <span>{count}</span>}
         <Go />
@@ -85,7 +85,7 @@ export function Menu({ mine, coupons, level, onClose }: { mine: Mine; coupons: n
         {go("/map", "우리 동네 농구인")}
         {go("/faq", "자주 묻는 질문")}
         {go("/refund", "환불 규칙")}
-        {(card || profile?.intro) && go(card ? "/card/new?edit=1" : "/start?next=/profile&edit=1", "내 정보 바꾸기")}
+        {(card || profile?.intro) && go(card ? "/card/new?edit=1" : "/start?next=/profile&edit=1", "내 정보 바꾸기", undefined, onClose)}
         {login?.on && (
           <li>
             <button type="button" disabled={busy} onClick={() => run(logout)}>

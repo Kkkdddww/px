@@ -37,7 +37,7 @@ export function MatchForm({ id = null }: { id?: string | null }) {
           date: from ? dayKey(at) : "",
           time: from ? clock(at) : "18:00",
           minutes: from?.minutes ?? 120,
-          fee: from?.fee ?? 10000,
+          fee: from?.fee ?? 12000,
           capacity: from?.capacity ?? 18,
           min_paid: from?.min_paid ?? 10,
           level: from?.level ?? "any",

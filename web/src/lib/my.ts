@@ -31,10 +31,12 @@ export function seenAs(past: PastMatch[]) {
   return best.length ? { who: PRAISE_WHO[best[0][0]][0], list: best.map(([k, n]) => `${PRAISE_WHO[k][1]} ${n}`).join(", ") } : null;
 }
 
-/** 첫 픽업까지 남은 날 */
-export function untilText(at: string, now: number): string {
+/** 이번 시즌의 평점이 아직 없을 때. played는 뛰었는데 매니저가 적은 기록이 없는 때 */
+export function waitingText(at: string | undefined, now: number, played: boolean): string {
+  if (!at) return played ? "다음 픽업을 기다려요" : "첫 픽업을 기다려요";
   const days = Math.round((Date.parse(dayKey(at)) - Date.parse(dayKey(now))) / 86400_000);
-  return days <= 0 ? "오늘이 첫 픽업이에요" : days === 1 ? "내일이 첫 픽업이에요" : `첫 픽업까지 ${days}일`;
+  if (days > 1) return `${played ? "다음" : "첫"} 픽업까지 ${days}일`;
+  return `${days === 1 ? "내일" : "오늘"}${played ? " 픽업이 있어요" : "이 첫 픽업이에요"}`;
 }
 
 /** "6승 2패", 비긴 경기가 있으면 "5승 1무 2패" */

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { PastMatch } from "./match";
-import { average, bannerLength, one, pointsPer, seenAs, totals, trendText, untilText, winText } from "./my";
+import { average, bannerLength, one, pointsPer, seenAs, totals, trendText, waitingText, winText } from "./my";
 import type { DayRow } from "./records";
 
 const day = (points: number) => ({ points }) as DayRow;
@@ -23,9 +23,11 @@ it("많이 받은 한마디가 나를 부르는 말이 된다", () => {
   expect([seenAs([]), seenAs([past({ praises: { pass: 0 } })])]).toEqual([null, null]);
 });
 
-it("첫 픽업까지 남은 날은 한국 날짜로 센다", () => {
+it("첫 픽업까지 남은 날은 한국 날짜로 센다. 기록 없이 뛴 적이 있으면 첫 픽업이라고 하지 않는다", () => {
   const now = Date.parse("2027-03-03T20:00:00+09:00");
-  expect(["2027-03-06T19:00:00+09:00", "2027-03-04T00:30:00+09:00", "2027-03-03T23:00:00+09:00"].map((at) => untilText(at, now))).toEqual(["첫 픽업까지 3일", "내일이 첫 픽업이에요", "오늘이 첫 픽업이에요"]);
+  const days = ["2027-03-06T19:00:00+09:00", "2027-03-04T00:30:00+09:00", "2027-03-03T23:00:00+09:00", undefined];
+  expect(days.map((at) => waitingText(at, now, false))).toEqual(["첫 픽업까지 3일", "내일이 첫 픽업이에요", "오늘이 첫 픽업이에요", "첫 픽업을 기다려요"]);
+  expect(days.map((at) => waitingText(at, now, true))).toEqual(["다음 픽업까지 3일", "내일 픽업이 있어요", "오늘 픽업이 있어요", "다음 픽업을 기다려요"]);
 });
 
 it("비긴 경기가 있을 때만 무승부를 적고, 낮은 평점도 배너는 보인다", () => {

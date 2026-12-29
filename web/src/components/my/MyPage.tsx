@@ -6,7 +6,7 @@ import { COUPON, loadEarly, type EarlyHome } from "@/lib/early";
 import { RULE } from "@/lib/engine";
 import { preloadKakao, shareMatch, shareSeason } from "@/lib/kakaoShare";
 import { longDay, monthDay, placeText, seasonOf, timeText, type Match, type PastMatch, type Profile } from "@/lib/match";
-import { average, bannerLength, one, pointsPer, seenAs, totals, trendText, untilText, winText } from "@/lib/my";
+import { average, bannerLength, one, pointsPer, seenAs, totals, trendText, waitingText, winText } from "@/lib/my";
 import type { OnePick } from "@/lib/poster";
 import { myRoad, pickOf, type Played } from "@/lib/records";
 import { LEFT, stepName } from "@/lib/road";
@@ -170,7 +170,7 @@ function Season({ days, past, coming, word, fresh, coupons, now }: { days: Playe
                 <Digits text={one(average(ratings))} height={40} />
               </span>
             ) : (
-              <h2 className={ui.h1}>{coming.length ? untilText(coming[0].starts_at, now) : "첫 픽업을 기다려요"}</h2>
+              <h2 className={ui.h1}>{waitingText(coming[0]?.starts_at, now, past.length > 0)}</h2>
             )}
           </div>
           <p>{trendText(ratings)}</p>

@@ -170,11 +170,12 @@ export function Star({ night, set, finish }: Pick<StepProps, "night" | "set"> & 
   );
 }
 
-/** 원픽 뽑기를 열었다. QR을 찍으면 뽑는 화면으로 간다 */
+/** 원픽 뽑기를 열었다. QR을 찍으면 뽑는 화면으로 간다. 뽑기가 끝난 뒤에 고치러 들어왔으면 QR은 없다 */
 export function End({ night, set, match, finish }: StepProps & { finish: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [over] = useState(() => Date.now() > Date.parse(match.starts_at) + match.minutes * 60_000 + 86400_000);
   const url = `${location.origin}/match/${match.id}/after`;
   const qr = useMemo(() => `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(url, { border: 0, whiteColor: "#ffffff", blackColor: "#191F28" }))}`, [url]);
   return (
@@ -185,12 +186,13 @@ export function End({ night, set, match, finish }: StepProps & { finish: () => P
       </div>
       <div className={css.done}>
         <h1 className={ui.h1}>
-          원픽 뽑기를
-          <br />열었어요
+          {over ? "지난 픽업의" : "원픽 뽑기를"}
+          <br />
+          {over ? "기록이에요" : "열었어요"}
         </h1>
-        <p>뛴 사람들에게 이 QR을 보여 주세요. 내일 이 시간까지 뽑을 수 있고, 결과는 그때 나와요.</p>
+        <p>{over ? "원픽 뽑기는 끝났어요. 기록은 고칠 수 있어요." : "뛴 사람들에게 이 QR을 보여 주세요. 내일 이 시간까지 뽑을 수 있고, 결과는 그때 나와요."}</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qr} alt="원픽 뽑기 QR 코드" className={css.qr} />
+        {!over && <img src={qr} alt="원픽 뽑기 QR 코드" className={css.qr} />}
       </div>
       <div className={`${css.part} ${css.last}`}>
         <p aria-live="polite">{error || (night.unsent ? "고친 기록은 아직 보내지 않았어요" : "기록은 모두 보냈어요. 이 화면을 닫아도 돼요.")}</p>
