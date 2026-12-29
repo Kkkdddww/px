@@ -1,25 +1,26 @@
 import { useId } from "react";
 import { levelText, type Division, type Level } from "@/lib/card";
+import { DIGIT } from "@/lib/draw";
 import { LOGO_BALL } from "@/lib/logo";
 
 // 체육관 천장에 거는 배너. 글자와 숫자는 로고처럼 굵기가 같은 획에 모서리만 둥글다.
 
-/** 부 숫자. 높이 152 안에 그린 [눈으로 본 가운데, 경로] */
-const NUMBER: Record<Division, [mid: number, path: string]> = {
+/** 부 숫자. 높이 152 안에 그린 [눈으로 본 가운데, 경로]. 배너에 다는 1은 받침이 있다 */
+export const NUMBER: Record<Division, [mid: number, path: string]> = {
   1: [57, "M22 17H57V152M18 135H96"],
-  2: [56, "M17 52V43A26 26 0 0 1 43 17H69A26 26 0 0 1 95 43V50A26 26 0 0 1 69 76H43A26 26 0 0 0 17 102V135H112"],
-  3: [56, "M8 17H69A26 26 0 0 1 95 43V50A26 26 0 0 1 69 76H36M69 76A26 26 0 0 1 95 102V109A26 26 0 0 1 69 135H8"],
-  4: [57, "M17 0V70A26 26 0 0 0 43 96H112M84 44V152"],
+  2: [56, DIGIT[2][1]],
+  3: [56, DIGIT[3][1]],
+  4: [57, DIGIT[4][1]],
 };
 /** 영어 이름. 소문자 높이 112 안에 그린 [너비, 경로] */
-const WORD: Record<Level, [width: number, path: string]> = {
+export const WORD: Record<Level, [width: number, path: string]> = {
   rookie: [640, "M12 112V36A24 24 0 0 1 36 12H84M136 12H180A24 24 0 0 1 204 36V76A24 24 0 0 1 180 100H136A24 24 0 0 1 112 76V36A24 24 0 0 1 136 12ZM268 12H312A24 24 0 0 1 336 36V76A24 24 0 0 1 312 100H268A24 24 0 0 1 244 76V36A24 24 0 0 1 268 12ZM376 -40V112M376 56H428A24 24 0 0 0 452 32V0M428 56A24 24 0 0 1 452 80V112M496 0V112M496 -40V-16M536 56H628V36A24 24 0 0 0 604 12H560A24 24 0 0 0 536 36V76A24 24 0 0 0 560 100H626"],
   starter: [742, "M104 12H34A22 22 0 0 0 34 56H80A22 22 0 0 1 80 100H8M142 -28V76A24 24 0 0 0 166 100H196M142 12H196M316 0V112M316 12H248A24 24 0 0 0 224 36V76A24 24 0 0 0 248 100H316M356 112V36A24 24 0 0 1 380 12H428M456 -28V76A24 24 0 0 0 480 100H510M456 12H510M538 56H630V36A24 24 0 0 0 606 12H562A24 24 0 0 0 538 36V76A24 24 0 0 0 562 100H628M670 112V36A24 24 0 0 1 694 12H742"],
   ace: [370, "M104 0V112M104 12H36A24 24 0 0 0 12 36V76A24 24 0 0 0 36 100H104M238 12H168A24 24 0 0 0 144 36V76A24 24 0 0 0 168 100H238M266 56H358V36A24 24 0 0 0 334 12H290A24 24 0 0 0 266 36V76A24 24 0 0 0 290 100H356"],
   elite: [410, "M12 56H104V36A24 24 0 0 0 80 12H36A24 24 0 0 0 12 36V76A24 24 0 0 0 36 100H102M144 -40V112M184 0V112M184 -40V-16M224 -28V76A24 24 0 0 0 248 100H278M224 12H278M306 56H398V36A24 24 0 0 0 374 12H330A24 24 0 0 0 306 36V76A24 24 0 0 0 330 100H396"],
 };
 /** top: 1부일 때 아래 줄 수. 부가 하나 낮아질 때마다 한 줄씩 준다. */
-const LOOK: Record<Level, { top: number; cloth: string; line: string; ink: string; rod: string; net: string }> = {
+export const LOOK: Record<Level, { top: number; cloth: string; line: string; ink: string; rod: string; net: string }> = {
   rookie: { top: 2, cloth: "#F5DDB8", line: "#C08A48", ink: "#191F28", rod: "#191F28", net: "#7A4A12" },
   starter: { top: 4, cloth: "#F08A4B", line: "#FFFFFF", ink: "#191F28", rod: "#191F28", net: "#5A1E00" },
   ace: { top: 3, cloth: "#191F28", line: "#F08A4B", ink: "#FFFFFF", rod: "#F08A4B", net: "#FFFFFF" },

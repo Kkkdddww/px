@@ -1,0 +1,12 @@
+/* 원픽 그림 (Poster.tsx). 인스타 스토리와 같은 9:16 */
+.story { position: relative; width: min(100%, 280px); aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px #e5e8eb; }
+.story[data-photo] { background: #626e7a; }
+.story p { position: absolute; inset: 16% 0 auto; text-align: center; font-size: 15px; font-weight: 500; color: #fff; }
+.pen { stroke-dasharray: 1; animation: pen 0.5s calc(0.5s + var(--i) * 0.34s) cubic-bezier(0.5, 0.1, 0.4, 1) both; }
+.kinds { display: flex; justify-content: center; margin-top: 8px; }
+.kinds button { height: 44px; padding: 0 14px; font-size: 15px; font-weight: 500; color: #6b7684; }
+.kinds [aria-pressed="true"] { color: #191f28; font-weight: 700; }
+.note { display: block; margin-top: 10px; text-align: center; font-size: 13px; font-weight: 500; color: #6b7684; }
+label.note { cursor: pointer; padding: 6px 0; margin-top: 4px; font-size: 15px; color: #4e5968; }
+@keyframes pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .pen { animation-duration: 0.01ms; animation-delay: 0s; } }

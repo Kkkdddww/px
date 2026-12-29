@@ -22,8 +22,8 @@ describe("하룻밤의 기록", () => {
 
   it("골은 점수로, 굿플레이는 횟수로 세고 이긴 경기를 더한다", () => {
     expect(scores(GAMES, taps)[0]).toEqual([5, 2]);
-    expect(by(night(people, GAMES, taps), "p0")).toMatchObject({ points: 7, good: 1, win: 2, played: 8 });
-    expect(by(night(people, GAMES, taps), "p1")).toMatchObject({ points: 2, good: 0, win: 0, played: 8 });
+    expect(by(night(people, GAMES, taps), "p0")).toMatchObject({ points: 7, good: 1, win: 2, lose: 0, played: 8 });
+    expect(by(night(people, GAMES, taps), "p1")).toMatchObject({ points: 2, good: 0, win: 0, lose: 1, played: 8 });
   });
 
   it("평점은 (득점 + 굿플레이 × 2 + 이긴 경기) ÷ 경기 수를 그날 온 사람끼리 견준 값이다", () => {
@@ -37,7 +37,7 @@ describe("하룻밤의 기록", () => {
   it("번호를 모르는 골은 팀 점수에만 들어간다", () => {
     const more = [...taps, tap(1, { team: 1, no: 0 }, 2), tap(1, { team: 1, no: 0 }, 2)];
     expect(scores(GAMES, more)[0]).toEqual([5, 6]);
-    expect(by(night(people, GAMES, more), "p1")).toMatchObject({ points: 2, win: 1 });
+    expect(by(night(people, GAMES, more), "p1")).toMatchObject({ points: 2, win: 1, lose: 0 });
   });
 
   it("되돌린 것은 누르지 않은 것과 같다", () => {
@@ -133,7 +133,7 @@ describe("레벨", () => {
     const just = day(6.7, true);
     const road = walk([...start, slump, slump, just, just, just], 4);
     expect(road).toMatchObject({ level: 4, at: 2 });
-    expect(road.steps.at(-1)).toMatchObject({ move: 1, wait: true });
+    expect(road.steps.at(-1)).toMatchObject({ move: 1, wait: "total" });
     const later = walk([...start, slump, slump, just, just, just, good, good], 4);
     expect(later.steps.map((s) => s.level).slice(-2)).toEqual([4, 5]);
     expect(later.steps.at(-1)!.wait).toBe(false);
@@ -148,6 +148,7 @@ describe("레벨", () => {
   it("운영진이 두기로 한 날에는 바뀌지 않고, 다음 잘한 날에 바뀐다", () => {
     const held = [...start, good, good, { ...good, hold: true }];
     expect(walk(held, 4)).toMatchObject({ level: 4, at: 2 });
+    expect(walk(held, 4).steps.at(-1)!.wait).toBe("hold");
     expect(walk([...held, good], 4)).toMatchObject({ level: 5, at: 0 });
   });
 

@@ -35,7 +35,7 @@ const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length;
 
 // ───────────── 하룻밤의 기록 ─────────────
 
-/** 그날의 경기에서 만난 두 팀. 첫 번째가 1경기다. 팀 번호는 admin.ts의 TEAMS 순서와 같다 */
+/** 그날의 경기에서 만난 두 팀. 첫 번째가 1경기다. 팀 번호는 vest.ts의 순서와 같다 */
 export interface Game {
   a: number;
   b: number;
@@ -79,7 +79,7 @@ export interface Day {
   peer?: number;
   /** 가장 많이 뛴 사람의 절반도 못 뛴 날. 평점은 나오지만 레벨에는 쓰지 않는다 */
   short?: boolean;
-  /** 운영진이 이번에는 레벨을 그대로 두기로 한 날 */
+  /** 운영진이 이번에는 레벨을 그대로 두기로 했거나 아직 확인하지 않은 날 */
   hold?: boolean;
 }
 
@@ -88,6 +88,7 @@ export interface Result extends Day {
   points: number;
   good: number;
   win: number;
+  lose: number;
   played: number;
 }
 
@@ -109,11 +110,10 @@ export function night(players: Player[], games: Game[], taps: Tap[], looks: Look
     const pressed = taps.filter((t) => t.team === p.team && t.no === p.no && mine.includes(t.game));
     const points = pressed.reduce((sum, t) => sum + goal(t), 0);
     const good = pressed.filter((t) => t.kind === "good").length;
-    const win = mine.filter((g) => {
-      const side = games[g - 1].a === p.team ? 0 : 1;
-      return board[g - 1][side] > board[g - 1][1 - side];
-    }).length;
-    return [{ p, points, good, win, played: mine.length, each: (points + RULE.good * good + win) / mine.length }];
+    const gaps = mine.map((g) => (board[g - 1][0] - board[g - 1][1]) * (games[g - 1].a === p.team ? 1 : -1));
+    const win = gaps.filter((x) => x > 0).length;
+    const lose = gaps.filter((x) => x < 0).length;
+    return [{ p, points, good, win, lose, played: mine.length, each: (points + RULE.good * good + win) / mine.length }];
   });
   if (!rows.length) return [];
 
@@ -125,9 +125,9 @@ export function night(players: Player[], games: Game[], taps: Tap[], looks: Look
   const spread = Math.max(RULE.spread, Math.sqrt(mean(full.map((x) => (x - middle) ** 2))));
   const group = round1(mean(rows.map((r) => r.p.level)));
 
-  return rows.map(({ p, points, good, win, played, each }) => {
+  return rows.map(({ p, points, good, win, lose, played, each }) => {
     const z = (each - middle) / spread;
-    const day: Result = { id: p.id, points, good, win, played, rating: ratingAt(z), group };
+    const day: Result = { id: p.id, points, good, win, lose, played, rating: ratingAt(z), group };
     if (isShort({ played })) day.short = true;
     const look = looks.find((l) => l.two.includes(p.id));
     const peer = look && players.find((o) => o.id !== p.id && look.two.includes(o.id));
@@ -164,8 +164,8 @@ export interface Step {
   usual: number | null;
   /** 누적: 최근 다섯 번을 레벨로 바꾼 값의 평균 */
   total: number | null;
-  /** 세 칸을 채웠지만 레벨이 아직 안 바뀐 날 */
-  wait: boolean;
+  /** 세 칸을 채웠지만 레벨이 안 바뀐 까닭. total: 최근 다섯 번이 아직 모자라다, hold: 운영진이 그대로 두었거나 아직 확인하지 않았다 */
+  wait: false | "total" | "hold";
 }
 
 /**
@@ -184,7 +184,7 @@ export function walk(days: Day[], own: number) {
     const total = last.length ? mean(last) : null;
     let normal: number | null = null;
     let move = 0;
-    let wait = false;
+    let wait: Step["wait"] = false;
     if (i === RULE.open - 1) level = firstLevel(days.slice(0, RULE.open), own);
     if (i >= RULE.open) {
       normal = usual(level, d.group);
@@ -196,7 +196,7 @@ export function walk(days: Day[], own: number) {
         const next = level + move;
         const ready = last.length === RULE.recent && (total! - level) * move >= 0.5 - 1e-9;
         if (next >= 0 && next <= RULE.top) {
-          wait = !ready || !!d.hold;
+          wait = !ready ? "total" : d.hold ? "hold" : false;
           if (!wait) {
             level = next;
             at = 0;
