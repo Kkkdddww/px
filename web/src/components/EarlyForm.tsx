@@ -11,8 +11,7 @@ import { preloadKakao, shareSeason } from "@/lib/kakaoShare";
 import { errorText, MIN_AGE, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
 import { KakaoButton } from "./KakaoButton";
-import { Pick } from "./MatchAfter";
-import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
+import { cta, field, Loading, Option, StepPage, sub, useToast } from "./MatchUi";
 
 // 지도 모양이 커서 이 단계에 왔을 때만 받는다.
 const PlacePicker = dynamic(() => import("./PlacePicker").then((m) => m.PlacePicker), { ssr: false, loading: () => <Loading /> });
@@ -168,9 +167,9 @@ export function EarlyForm() {
             <p className={`mt-1.5 mb-4 ${sub}`}>여러 개 골라도 돼요</p>
             <ul>
               {(Object.keys(TIMES) as TimeKey[]).map((k) => (
-                <Pick key={k} on={times.includes(k)} onClick={() => setTimes(flip(times, k))}>
+                <Option key={k} on={times.includes(k)} onClick={() => setTimes(flip(times, k))}>
                   {TIMES[k]}
-                </Pick>
+                </Option>
               ))}
             </ul>
           </>

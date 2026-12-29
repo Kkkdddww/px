@@ -2,7 +2,7 @@ import { useState } from "react";
 import { begin, check, checkAll, deal, dress, squad, swap, teamsOf } from "@/lib/manager";
 import { clock, countText, shortDay } from "@/lib/match";
 import { VESTS, vestText } from "@/lib/vest";
-import { Digits, vestBox } from "../Drawn";
+import { VestNo } from "../Drawn";
 import { Notice } from "../MatchUi";
 import ui from "../screen.module.css";
 import css from "./manager.module.css";
@@ -67,9 +67,7 @@ export function Vests({ night, set, people }: StepProps) {
           <div key={t} role="group" aria-label={`${VESTS[t].name} 팀`}>
             {list.map((p) => (
               <button key={p.id} type="button" aria-pressed={first === p.id} aria-label={`${nameOf(p.id)}, ${vestText(t, p.no)}`} onClick={() => pick(p.id)}>
-                <span className={css.no} style={vestBox(t)}>
-                  <Digits text={p.no} height={18} color={VESTS[t].ink} />
-                </span>
+                <VestNo team={t} no={p.no} />
                 <span>{nameOf(p.id)}</span>
               </button>
             ))}

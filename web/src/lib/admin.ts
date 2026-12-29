@@ -5,7 +5,7 @@ import type { EarlyRow } from "./early";
 import type { Opened } from "./keeper";
 import type { Night, Report } from "./manager";
 import type { Gender, Match, MatchLevel, Venue } from "./match";
-import { clock, feeText, placeText, shortDay, teamCount } from "./match";
+import { clock, feeText, placeText, shortDay } from "./match";
 import type { PersonDays } from "./records";
 
 export interface Account {
@@ -30,17 +30,15 @@ export interface Signup {
   /** 쿠폰으로 깎은 돈 */
   discount?: number;
   team: number | null;
+  /** 조끼 번호 */
+  no?: number | null;
   /** 환불 기한이 지나서 취소한 사람 */
   late: boolean;
   played: number;
   level: { level: Level; division: Division } | null;
 }
-export interface Game {
-  a: number;
-  b: number;
-  winner: number | null;
-}
-export type AdminMatchData = Match & { signups: Signup[]; games: Game[] };
+/** recorded: 매니저가 적은 기록이 있다. 20270114000000_records.sql을 실행하기 전에는 없는 값이다. */
+export type AdminMatchData = Match & { signups: Signup[]; recorded?: boolean };
 export interface MatchInput {
   venue_id: string;
   area: string;
@@ -91,17 +89,13 @@ export const signOut = () => admin().auth.signOut({ scope: "local" });
 export const loadHome = () => rpc<AdminHomeData>("admin_home");
 export const loadAdminMatch = (id: string) => rpc<AdminMatchData>("admin_match", { p_id: id });
 export const saveMatch = (id: string | null, p: MatchInput) => rpc<string>("admin_save_match", { p_id: id, p });
-export const setMatchStatus = (id: string, status: "confirmed" | "canceled" | "done") => rpc<null>("admin_set_status", { p_id: id, p_status: status });
+export const setMatchStatus = (id: string, status: "confirmed" | "canceled") => rpc<null>("admin_set_status", { p_id: id, p_status: status });
 export const setSignup = (id: string, status: "sent" | "paid" | "canceled") => rpc<null>("admin_set_signup", { p_signup: id, p_status: status });
 export const addSignup = (id: string, name: string, phone: string) => rpc<null>("admin_add_signup", { p_id: id, p_name: name, p_phone: phone });
-export const savePeople = (id: string, people: Pick<Signup, "id" | "attended" | "team">[]) => rpc<null>("admin_save_people", { p_id: id, p: people });
-export const saveGames = (id: string, games: Game[]) => rpc<null>("admin_save_games", { p_id: id, p: games });
 export const saveVenue = ({ id, ...p }: Omit<Venue, "id"> & { id: string | null }) => rpc<string>("admin_save_venue", { p_id: id, p });
 export const saveAccount = (a: Account) => rpc<null>("admin_save_account", { p_bank: a.bank, p_number: a.number, p_holder: a.holder });
 export const loadEarlyRows = () => rpc<EarlyRow[]>("admin_early");
 export const dropEarly = (id: string, fake = false) => rpc<null>("admin_drop_early", { p_id: id, ...(fake && { p_fake: true }) });
-export const setLevel = (signup: string, level: Level, division: Division) =>
-  rpc<null>("admin_set_level", { p_signup: signup, p_level: level, p_division: division });
 
 // ───────────── 매니저 기록지와 레벨 ─────────────
 
@@ -136,41 +130,6 @@ export async function uploadPhoto(file: File): Promise<string> {
   return bucket.getPublicUrl(path).data.publicUrl;
 }
 
-// ───────────── 팀과 경기 ─────────────
-
-export const TEAMS = ["주황", "검정", "흰색", "파랑"] as const;
-
-/** 온 사람을 섞어서 인원이 비슷한 팀으로 나눈다. */
-export function shuffleTeams<T extends { attended: boolean; team: number | null }>(people: T[], random: () => number = Math.random): T[] {
-  const here = people.filter((p) => p.attended);
-  for (let i = here.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [here[i], here[j]] = [here[j], here[i]];
-  }
-  const n = teamCount(here.length);
-  const team = new Map(here.map((p, i) => [p, i % n]));
-  return people.map((p) => ({ ...p, team: team.get(p) ?? null }));
-}
-
-/** 만날 수 있는 두 팀. 세 팀이면 주황-검정, 검정-흰색, 흰색-주황 */
-export function pairs(teams: number): [number, number][] {
-  if (teams === 3) return [[0, 1], [1, 2], [2, 0]];
-  const all: [number, number][] = [];
-  for (let a = 0; a < teams; a++) for (let b = a + 1; b < teams; b++) all.push([a, b]);
-  return all;
-}
-/** 다음 경기: 순서대로 돌아간다. */
-export function nextGame(games: Game[], teams: number): Game {
-  const order = pairs(teams);
-  const [a, b] = order[games.length % order.length];
-  return { a, b, winner: null };
-}
-export function record(games: Game[], team: number): { wins: number; losses: number } {
-  const mine = games.filter((g) => g.winner !== null && (g.a === team || g.b === team));
-  const wins = mine.filter((g) => g.winner === team).length;
-  return { wins, losses: mine.length - wins };
-}
-
 // ───────────── 보낼 문자 ─────────────
 
 const where = (m: Match) => `${placeText(m)}${m.venue?.address ? ` (${m.venue.address})` : ""}`;
@@ -185,8 +144,11 @@ export function noticeText(m: Match, origin: string): string {
 }
 export const payText = (m: Match, origin: string, discount = 0) =>
   `[탭인] ${shortDay(m.starts_at)} ${clock(m.starts_at)} 픽업 참가비 ${feeText(m.fee - discount)}이 아직 확인되지 않았어요. 계좌는 여기서 볼 수 있어요.\n${origin}/match/${m.id}`;
+/** 매니저에게 보내는 기록지 링크 */
+export const managerText = (m: Match, url: string) =>
+  `[탭인] ${shortDay(m.starts_at)} ${clock(m.starts_at)} 픽업 기록지예요. 시작 10분 전에 열어서 온 사람부터 눌러 주세요.\n${url}\n이 링크는 다른 사람에게 보내지 말아 주세요.`;
 /** 끝난 뒤 한 사람에게 보내는 개인 링크 */
 export const resultText = (m: Match, s: Signup, origin: string) =>
-  `[탭인] ${s.name}님, 오늘 결과를 볼 수 있어요. 같이 뛴 사람에게 한마디도 남겨 주세요.\n${origin}/match/${m.id}/after?t=${s.token}`;
+  `[탭인] ${s.name}님, 오늘 기록이 나왔어요. 원픽도 한 명 뽑아 주세요.\n${origin}/match/${m.id}/after?t=${s.token}`;
 /** 문자 앱을 열고 내용을 채운다 (아이폰, 안드로이드 모두) */
 export const smsLink = (phone: string, text: string) => `sms:${phone}?&body=${encodeURIComponent(text)}`;

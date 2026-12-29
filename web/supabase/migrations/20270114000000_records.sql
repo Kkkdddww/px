@@ -181,6 +181,7 @@ begin
   v_closed := m.done_at + interval '24 hours' <= now();
   return jsonb_build_object(
     'match', public.match_json(m), 'closed', v_closed, 'wins', coalesce(d.win, r.wins), 'losses', coalesce(d.lose, r.losses),
+    'played', coalesce(d.played, r.wins + r.losses),
     'team', s.team, 'no', s.no,
     'people', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'team', p.team, 'no', p.no) order by p.name, p.id)
       from public.match_signups p where p.match_id = p_id and p.status = 'paid' and p.attended and p.id <> s.id), '[]'::jsonb),
@@ -191,12 +192,13 @@ begin
             where x.user_id = s.user_id and x.status = 'paid' and x.attended and y.status = 'done' and y.starts_at <= m.starts_at),
     'praises', case when v_closed then public.match_praise_count(s.id) end,
     'mvp', case when v_closed then (select coalesce(jsonb_agg(p.name order by p.name), '[]'::jsonb)
-            from public.match_signups p where p.id in (select public.match_mvps(p_id))) end);
+            from public.match_signups p where p.id in (select public.match_mvps(p_id))) end,
+    'star', v_closed and s.id in (select public.match_mvps(p_id)));
 end;
 $$;
 
 -- 원픽과 한마디. 번호를 나눈 픽업에서 쓰고, 상대 팀 사람만 고를 수 있다. p_shape는 손으로 그린 원, p_praises는 match_vote와 같다.
--- 다시 보내면 통째로 바뀐다. 번호가 없는 픽업은 예전 화면대로 match_vote를 쓴다.
+-- 다시 보내면 통째로 바뀐다. 예전 앱이 쓰던 match_vote는 그대로 둔다. 이 파일을 먼저 실행하고 앱을 나중에 올려도 되게 하려는 것이다.
 create or replace function public.match_pick(p_id text, p_target uuid, p_shape jsonb, p_praises jsonb) returns void
 language plpgsql security definer set search_path = public
 as $$

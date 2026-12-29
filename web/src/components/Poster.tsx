@@ -156,7 +156,7 @@ export function PickSheet({ pick, day, onClose }: { pick: OnePick; day: string; 
   const input = <input type="file" accept="image/*" className="sr-only" onChange={(e) => choose(e.target.files?.[0])} />;
 
   return (
-    <Sheet label="원픽" onClose={onClose}>
+    <Sheet tall label="원픽" onClose={onClose}>
       <div className={css.story} data-photo={onPhoto || undefined}>
         {photo && onPhoto && (
           // eslint-disable-next-line @next/next/no-img-element

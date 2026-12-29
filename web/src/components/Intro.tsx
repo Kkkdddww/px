@@ -9,8 +9,7 @@ import { INTRO_POSITIONS, loadProfile, saveIntro, type Intro as Answer, type Int
 import gym from "../../public/brand/gym.jpg";
 import { LevelBadge } from "./LevelBadge";
 import { LevelList } from "./LevelList";
-import { Pick } from "./MatchAfter";
-import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
+import { cta, field, Loading, Option, StepPage, sub, useToast } from "./MatchUi";
 
 const h1 = "text-[26px] leading-[1.32] font-bold tracking-[-1px]";
 const cut = (s: string) => [...s.trim()].slice(0, NAME_MAX).join("").trim();
@@ -145,13 +144,13 @@ export function Intro() {
             <h1 className={`mt-1 ${h1}`}>주로 어디서 뛰어요?</h1>
             <ul className="mt-5">
               {(Object.keys(INTRO_POSITIONS) as IntroPosition[]).map((p) => (
-                <Pick key={p} on={position === p} onClick={() => setPosition(p)}>
+                <Option key={p} on={position === p} onClick={() => setPosition(p)}>
                   {INTRO_POSITIONS[p]}
-                </Pick>
+                </Option>
               ))}
-              <Pick on={position === "unknown"} onClick={() => setPosition("unknown")}>
+              <Option on={position === "unknown"} onClick={() => setPosition("unknown")}>
                 아직 잘 몰라요
-              </Pick>
+              </Option>
             </ul>
           </>
         )}

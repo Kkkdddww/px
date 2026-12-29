@@ -23,6 +23,15 @@ export function Ring({ w, h, color = "currentColor", seed = 9, line = 2.6, class
 /** 조끼 색으로 칠한 칸. 흰색은 흰 바탕에서 보이게 테두리를 둔다. */
 export const vestBox = (team: number) => ({ background: VESTS[team].bg, boxShadow: VESTS[team].name === "흰색" ? "inset 0 0 0 1.5px #D5DADF" : undefined });
 
+/** 이름 앞에 붙는 작은 조끼 번호 */
+export function VestNo({ team, no }: { team: number; no: number }) {
+  return (
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px]" style={vestBox(team)}>
+      <Digits text={no} height={18} color={VESTS[team].ink} />
+    </span>
+  );
+}
+
 /** 그날 입은 조끼 번호. 매니저 동그라미를 받았으면 빨간 원이 있다. */
 export function Worn({ team, no, ring }: { team: number; no: number; ring: boolean }) {
   const v = VESTS[team];

@@ -60,6 +60,8 @@ export interface PersonDays {
 export interface Review {
   id: string;
   name: string;
+  /** 이 픽업의 기록 */
+  day: DayRow;
   /** 이 픽업에서 레벨이 바뀔 차례였다 */
   turn: { from: number; to: number } | null;
   /** 운영진의 답 */
@@ -82,6 +84,7 @@ export function reviewLevels(people: PersonDays[]): Review[] {
     return {
       id,
       name,
+      day: days[at],
       turn: step.before >= 0 && step.level !== step.before ? { from: step.before, to: step.level } : null,
       hold: days[at].hold,
       first: at === RULE.open - 1 ? step.level : null,

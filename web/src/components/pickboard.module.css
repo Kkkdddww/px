@@ -1,0 +1,13 @@
+/* 원픽 뽑기 (PickBoard.tsx). 뒤로 가기와 건너뛰기가 위에 있다 */
+.top { display: flex; align-items: center; justify-content: space-between; padding: max(8px, env(safe-area-inset-top)) var(--pad) 0; }
+.top button { height: 44px; margin-right: -12px; padding: 0 12px; color: var(--sub); }
+.top + div { padding-top: 6px; }
+/* 낮은 화면이나 상대가 세 팀일 때는 번호가 작아져서 한 화면에 들어온다. 팀 수와 줄 수는 번호판이 넣는다 */
+.board { --row: clamp(44px, calc((100svh - 330px - 32px * var(--teams)) / var(--rows)), 88px); }
+.board div > button { height: var(--row); }
+.board button > svg { width: auto; height: min(var(--digit), var(--row) * 0.614); }
+
+@media (max-width: 359px) {
+  .top + div h1 { font-size: 25px; }
+  .board button > svg { height: min(46px, var(--digit), var(--row) * 0.614); }
+}

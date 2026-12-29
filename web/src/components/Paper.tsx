@@ -36,7 +36,7 @@ export function Paper({ value, onDraw, onMiss, size = 42, line = 7, twice = fals
     const paper = box.current!.getBoundingClientRect();
     return [...box.current!.querySelectorAll<HTMLElement>("[data-pick]")].map((el) => {
       const r = el.getBoundingClientRect();
-      return { id: el.dataset.pick!, pen: el.dataset.pen!, x: r.left - paper.left + r.width / 2, y: r.top - paper.top + r.height / 2, r: Math.min(size, r.width * 0.58) };
+      return { id: el.dataset.pick!, pen: el.dataset.pen!, x: r.left - paper.left + r.width / 2, y: r.top - paper.top + r.height / 2, r: Math.min(size, r.width * 0.58, r.height * 0.6) };
     });
   };
   const near = ([x, y]: Point) => numbers().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];

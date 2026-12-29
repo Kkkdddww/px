@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { nextGame, type Game as Saved } from "./admin";
 import { LEVEL_STEPS } from "./card";
-import { duos, habits, night, onePick, RULE, scores, usual, walk, type Day, type Player, type Tap } from "./engine";
+import { duos, habits, night, onePick, RULE, scores, usual, walk, type Day, type Game, type Player, type Tap } from "./engine";
+import { turn } from "./manager";
 
-/** 여섯 명씩 세 팀, 열두 경기. 운영자 화면이 다음 경기를 정하는 순서 그대로다 */
-const GAMES = Array.from({ length: 12 }).reduce<Saved[]>((list) => [...list, nextGame(list, 3)], []);
+/** 여섯 명씩 세 팀, 열두 경기. 매니저 화면이 다음 경기를 정하는 순서 그대로다 */
+const GAMES = Array.from({ length: 12 }).reduce<Game[]>((list) => [...list, turn(list, 3)], []);
 const everyone = (level: (i: number) => number = () => 4): Player[] => Array.from({ length: 18 }, (_, i) => ({ id: `p${i}`, team: i % 3, no: Math.floor(i / 3) + 1, level: level(i) }));
 const tap = (game: number, p: { team: number; no: number }, kind: Tap["kind"]): Tap => ({ game, team: p.team, no: p.no, kind });
 const by = <T extends { id: string }>(list: T[], id: string) => list.find((x) => x.id === id)!;

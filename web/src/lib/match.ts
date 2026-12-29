@@ -71,6 +71,8 @@ export interface AfterMatch {
   closed: boolean;
   wins: number;
   losses: number;
+  /** 뛴 경기 수. 비긴 경기도 센다 */
+  played?: number;
   /** 내 팀과 조끼 번호. 번호를 나누지 않은 픽업에는 없다 */
   team?: number | null;
   no?: number | null;
@@ -80,6 +82,8 @@ export interface AfterMatch {
   /** 내가 받은 칭찬. 투표가 끝나야 나온다. */
   praises: Praises | null;
   mvp: string[] | null;
+  /** 내가 원픽이다 */
+  star?: boolean;
 }
 
 /** 아래쪽 여섯은 20270114000000_records.sql을 실행한 뒤에 나온다 */
@@ -151,9 +155,6 @@ export async function loadAfter(id: string): Promise<AfterMatch> {
   if (!supabase || !(await supabase.auth.getSession()).data.session) throw new Error("not_attended");
   return rpc("match_after", { p_id: id });
 }
-/** 번호를 나누지 않은 픽업의 투표 */
-export const sendVote = (id: string, mvp: string | null, praises: Record<string, PraiseKey[]>) =>
-  rpc<null>("match_vote", { p_id: id, p_mvp: mvp, p_praises: praises });
 /** 원픽으로 고른 상대 팀 사람과 손으로 그린 원, 우리 팀에게 남긴 한마디. 다시 보내면 통째로 바뀐다. */
 export const sendPick = (id: string, target: string | null, shape: Shape | null, praises: Record<string, PraiseKey[]>) =>
   rpc<null>("match_pick", { p_id: id, p_target: target, p_shape: shape, p_praises: praises });
@@ -362,6 +363,7 @@ const ERRORS: Record<string, string> = {
   hold_expired: "입금 기한이 지났어요. 다시 신청해 주세요.",
   no_coupon: "쓸 수 있는 쿠폰이 없어요",
   vote_closed: "투표가 끝났어요",
+  invalid_vote: "명단이 바뀌었어요. 새로고침하고 다시 뽑아 주세요.",
   venue_required: "먼저 체육관을 정해 주세요",
   past_time: "이미 지난 시간이에요",
   too_small: "이미 신청한 사람보다 인원이 적어요",
@@ -370,6 +372,10 @@ const ERRORS: Record<string, string> = {
   nobody_attended: "온 사람을 먼저 체크해 주세요",
   not_enough_matches: "3번 뛴 뒤부터 맞출 수 있어요",
   no_profile: "사이트로 신청한 적이 없는 사람이에요",
+  link_not_found: "열 수 없는 링크예요. 운영진에게 새 링크를 받아 주세요.",
+  manager_closed: "기록할 수 있는 시간이 지났어요. 운영진에게 말해 주세요.",
+  changed_elsewhere: "다른 폰에서 먼저 적었어요. 새로고침해 주세요.",
+  invalid_record: "기록이 너무 커서 저장하지 못했어요",
 };
 export function errorText(e: unknown): string {
   const code = e instanceof Error ? e.message : "";

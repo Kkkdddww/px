@@ -176,6 +176,22 @@ export function Chip({ on, onClick, children }: { on: boolean; onClick: () => vo
   );
 }
 
+/** 고르는 줄. 고르면 주황 글자와 체크 표시가 된다 */
+export function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <li>
+      <button type="button" aria-pressed={on} onClick={onClick} className={`flex min-h-[54px] w-full items-center justify-between gap-4 py-2 text-left text-[19px] ${on ? "font-bold text-[#B4531D]" : "font-semibold"}`}>
+        {children}
+        {on && (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F08A4B" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
+            <path d="M5 12.500l4.500 4.500L19 7.500" />
+          </svg>
+        )}
+      </button>
+    </li>
+  );
+}
+
 export function Loading() {
   return <p className="mt-24 text-center text-[15px] font-semibold text-[#6B7684]">불러오는 중…</p>;
 }
@@ -183,7 +199,7 @@ export function Notice({ title, text, children }: { title: string; text?: string
   return (
     <div className="mt-24 text-center">
       <p className="text-[22px] font-extrabold tracking-[-0.5px]">{title}</p>
-      {text && <p className="mt-2 text-[16px] font-medium text-t2">{text}</p>}
+      {text && <p className="mt-2 text-[16px] font-medium text-balance text-t2">{text}</p>}
       {children && <div className="mx-auto mt-7 grid max-w-[280px] gap-2.5">{children}</div>}
     </div>
   );
