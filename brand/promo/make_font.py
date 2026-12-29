@@ -71,5 +71,6 @@ fb.setupPost()
 pairs = "".join(f"pos {NAME.get(a, a)} {NAME.get(b, b)} {round(v * kx)};" for (a, b), v in ((tuple(k), v) for k, v in src["KERN"].items()))
 addOpenTypeFeaturesFromString(fb.font, f"languagesystem DFLT dflt; languagesystem latn dflt; feature kern {{ {pairs} }} kern;")
 fb.save(HERE.parent / "tapin-font.ttf")
+fb.save(HERE.parent.parent / "web/src/app/fonts/tapin-font.ttf")  # 소개 페이지의 영어 제목
 (HERE / "src/letters.json").write_text(json.dumps({"glyph": pictures, "kern": {k: round(v * 1000 / H * X, 1) for k, v in src["KERN"].items()}}, ensure_ascii=False, separators=(",", ":")) + "\n")
 print("글자", len(pictures), "개")

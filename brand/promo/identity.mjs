@@ -1,4 +1,4 @@
-// 브랜드 보드, 대표 그림, 슬로건 포스터, 사용 규칙을 그린다
+// 브랜드 보드, 대표 그림, 슬로건 포스터, 사용 규칙, 사이트에 올리는 그림을 그린다
 // node --no-warnings brand/promo/identity.mjs [이름…] [--small]
 import fs from "node:fs";
 import path from "node:path";
@@ -6,6 +6,7 @@ import { C, chromium, digits, FONT, img, logo, loop, pen } from "./kit.mjs";
 import { fit, flag, rim, symbol, word } from "./face.mjs";
 
 const OUT = path.join(import.meta.dirname, "../identity");
+const WEB = path.join(import.meta.dirname, "../../web/public/brand");
 const L = { ...C, paper: "#ECEFF2", mid: "#8B95A1" };
 const W = "#fff";
 const pics = {};
@@ -85,6 +86,16 @@ function guide(w) {
   ].join("");
 }
 
+// 보드의 칸들. 가로판과 폰용 세로판이 같이 쓴다
+const T = {
+  legacy: (w, h) => legacy(w, h, { ph: 1500, px: 640, py: 160 }, split(h, 90, 136, 34)),
+  symbol: (w, h) => rect(0, 0, w, h, C.ink) + symbol(w / 2, h / 2, 500, C.orange, W),
+  logo: (w, h) => rect(0, 0, w, h, W) + logo((w - 520) / 2, (h - 203) / 2, 520, C.ink),
+  next: (w, h) => next(w, h, [-22, -30, 944, 1419], stack(["GOT NEXT?", TAP], 70, h - 280, fit("GOT NEXT?", 760), 24, W)),
+  evolve: (w, h) => evolve(w, h, { m: 62, gap: 38, len: [540, 800, 1100], tail: 60, cap: 96, end: 46, ring: { y: 262, a: 0.72 } }),
+  gym: () => image("gym.jpg", -412, -96, 2438, 1625),
+};
+
 const PAGES = {
   "key-visual": [3840, 2160, (w, h) => legacy(w, h, { ph: 2500, px: 1890, py: 60 }, split(h, 190, 304, 72) + logo(w - 490, 190, 300, C.ink, W))],
   "poster-1": [2160, 2700, (w, h) => legacy(w, h, { ph: 2700, px: 0, py: 520 }, word("ONE GAME.", 130, 130, fit("ONE GAME.", 1900), C.ink).svg + word("YOUR LEGACY.", 130, 420, fit("YOUR LEGACY.", 1900), C.ink).svg)],
@@ -93,16 +104,26 @@ const PAGES = {
   profile: [1080, 1080, (w, h) => rect(0, 0, w, h, C.ink) + symbol(w / 2, h / 2 + 8, 590, C.orange, W)],
   guide: [2160, 6260, guide],
   board: [3600, 2700, () => [
-    at(0, 0, 6, 5, (w, h) => legacy(w, h, { ph: 1500, px: 640, py: 160 }, split(h, 90, 136, 34))),
-    at(6, 0, 3, 3, (w, h) => rect(0, 0, w, h, C.ink) + symbol(w / 2, h / 2, 500, C.orange, W)),
-    at(6, 3, 3, 2, (w, h) => rect(0, 0, w, h, W) + logo((w - 520) / 2, (h - 203) / 2, 520, C.ink)),
-    at(9, 0, 3, 5, (w, h) => next(w, h, [-22, -30, 944, 1419], stack(["GOT NEXT?", TAP], 70, h - 280, fit("GOT NEXT?", 760), 24, W))),
-    at(0, 5, 3, 4, (w, h) => evolve(w, h, { m: 62, gap: 38, len: [540, 800, 1100], tail: 60, cap: 96, end: 46, ring: { y: 262, a: 0.72 } })),
-    at(3, 5, 6, 2.5, (w, h) => image("gym.jpg", -412, -96, 2438, 1625)),
-    at(3, 7.5, 3, 1.5, (w, h) => type(w, h)),
-    at(6, 7.5, 3, 1.5, (w, h) => palette(w, h)),
-    at(9, 5, 3, 4, (w, h) => phone(w, h)),
+    at(0, 0, 6, 5, T.legacy),
+    at(6, 0, 3, 3, T.symbol),
+    at(6, 3, 3, 2, T.logo),
+    at(9, 0, 3, 5, T.next),
+    at(0, 5, 3, 4, T.evolve),
+    at(3, 5, 6, 2.5, T.gym),
+    at(3, 7.5, 3, 1.5, type),
+    at(6, 7.5, 3, 1.5, palette),
+    at(9, 5, 3, 4, phone),
   ].join("")],
+  // 폰에서 읽히게 세로로 다시 짠 보드
+  "board-phone": [1800, 5400, () => [
+    at(0, 0, 3, 3, T.symbol), at(0, 3, 3, 2, T.logo), at(3, 0, 3, 5, T.next),
+    at(0, 5, 6, 5, T.legacy),
+    at(0, 10, 3, 4, T.evolve), at(3, 10, 3, 4, phone),
+    at(0, 14, 6, 2.5, T.gym),
+    at(0, 16.5, 3, 1.5, type), at(3, 16.5, 3, 1.5, palette),
+  ].join("")],
+  // 링크를 보내면 뜨는 미리보기 그림
+  share: [1200, 630, (w, h) => legacy(w, h, { ph: 730, px: 616, py: 16 }, split(h, 56, 88, 21) + logo(w - 56 - 100, 56, 100, C.ink, W))],
 };
 
 function type(w, h) {
@@ -121,7 +142,8 @@ function phone(w, h) {
   return rect(0, 0, w, h, C.orange) + text("화면 속 이름과 숫자는 예시예요", w / 2, 72, 30, C.ink, { weight: 500, anchor: "middle" }) + rect(x, y, pw, ph, C.ink, 'rx="84"') + `<clipPath id="ph"><rect x="${x + 16}" y="${y + 16}" width="${pw - 32}" height="${ph - 32}" rx="70"/></clipPath><g clip-path="url(#ph)">${rect(x, y, pw, ph, W)}${image("my.png", x + 16, y + 16, pw - 32, (pw - 32) * 2.182, "xMidYMin meet")}</g>`;
 }
 
-const PHOTO = ["board", "key-visual", "poster-1", "poster-3"];
+const PHOTO = ["board", "board-phone", "key-visual", "poster-1", "poster-3", "share"];
+const SITE = { board: "board.jpg", "board-phone": "board-phone.jpg", share: "share.jpg" }; // 사이트에도 두는 그림
 const small = process.argv.includes("--small");
 const names = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const dir = small ? process.env.PREVIEW : OUT;
@@ -135,6 +157,7 @@ await Promise.all(
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(400);
     await p.screenshot(small || !PHOTO.includes(name) ? { path: path.join(dir, `${name}.png`) } : { path: path.join(dir, `${name}.jpg`), type: "jpeg", quality: 95 });
+    if (!small && SITE[name]) fs.copyFileSync(path.join(dir, `${name}.jpg`), path.join(WEB, SITE[name]));
     await p.close();
   }),
 );
