@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LEVEL_STEPS, levelIndex, levelText, NAME_MAX, type LevelStep } from "@/lib/card";
+import { LEVEL_STEPS, levelIndex, NAME_MAX, type LevelStep } from "@/lib/card";
 import { loadLogin, safeNext } from "@/lib/login";
 import { INTRO_POSITIONS, loadProfile, saveIntro, type Intro as Answer, type IntroPosition } from "@/lib/match";
 import gym from "../../public/brand/gym.jpg";
-import { LevelBadge } from "./LevelBadge";
+import { Hanging } from "./Hanging";
 import { LevelList } from "./LevelList";
 import { cta, field, Loading, Option, StepPage, sub, useToast } from "./MatchUi";
 
@@ -82,14 +82,17 @@ export function Intro() {
       <main className="relative flex min-h-dvh flex-col justify-end bg-black text-white">
         <Image src={gym} alt="" fill preload placeholder="blur" sizes="100vw" className="object-cover object-[62%_50%]" />
         <span className="absolute inset-0 bg-linear-to-b from-black/10 from-30% to-black/85" />
-        {level && <LevelBadge {...level} className="absolute top-[-16px] left-1/2 w-[168px] -translate-x-1/2 motion-safe:animate-[banner-drop_.7s_cubic-bezier(.2,1.2,.4,1)]" />}
+        {/* MY에 걸릴 빈 배너. 고른 수준은 세 번 뛴 뒤 첫 레벨을 정할 때 쓴다 */}
+        <span className="absolute top-0 left-1/2 -translate-x-1/2 motion-safe:animate-[banner-drop_.7s_cubic-bezier(.2,1.2,.4,1)]">
+          <Hanging played={0} level={-1} />
+        </span>
         <div className="relative mx-auto w-full max-w-[560px] px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
           <h1 className="text-[30px] leading-[1.28] font-bold tracking-[-1px]">
             {cut(name) ? `${cut(name)}님,` : "준비됐어요,"}
             <br />
             이제 코트에서 만나요
           </h1>
-          {level && <p className="mt-2 text-[16px] font-semibold">{levelText(level)}로 시작해요. 뛰다 보면 수준을 맞춰 드려요.</p>}
+          <p className="mt-2 text-[16px] font-semibold">픽업에서 세 번 뛰면 내 레벨이 나와요</p>
           <button type="button" onClick={() => (next === "/profile" ? router.replace("/") : leave())} className={`mt-7 ${cta}`}>
             {next.startsWith("/match/") ? "보던 픽업으로 가기" : "픽업 보기"}
           </button>

@@ -26,38 +26,29 @@ export const LOOK: Record<Level, { top: number; cloth: string; line: string; ink
   ace: { top: 3, cloth: "#191F28", line: "#F08A4B", ink: "#FFFFFF", rod: "#F08A4B", net: "#FFFFFF" },
   elite: { top: 5, cloth: "#F3B944", line: "#191F28", ink: "#191F28", rod: "#191F28", net: "#5A3A00" },
 };
-const NET = Array.from({ length: 18 }, (_, i) => (9 + (i - 6) * 13.7).toFixed(1)).map((x) => `M${x} 7l77 148M${x} 7l-77 148`).join("");
 
-/** 레벨 배지. 색이 레벨, 숫자가 부다. 엘리트는 숫자 대신 로고의 공을 단다. 작게 쓸 때는 영어 이름과 그물 무늬를 뺀다. */
-export function LevelBadge({ level, division, small = false, className = "" }: { level: Level; division: Division; small?: boolean; className?: string }) {
+/** 목록에 쓰는 작은 레벨 배지. 색이 레벨, 숫자가 부다. 엘리트는 숫자 대신 로고의 공을 단다. 크게 걸린 배너는 Hanging.tsx의 Banner */
+export function LevelBadge({ level, division, className = "" }: { level: Level; division: Division; className?: string }) {
   const clip = useId();
   const c = LOOK[level];
   const [mid, number] = NUMBER[division];
-  const [width, word] = WORD[level];
-  const elite = level === "elite";
-  const end = small ? 124 : 148;
-  const notch = end - 18;
-  const size = (small ? 64 : 49) / 152;
-  const y = small ? 54 : elite ? 64 : 66;
-  const ball = (small ? 34 : 22.5) / 25.2;
-  const lines = Array.from({ length: small ? 1 : c.top - division + 1 }, (_, i) => notch - (small ? 9 : 7) - i * (elite ? 6 : 6.6));
+  const size = 64 / 152;
+  const ball = 34 / 25.2;
   return (
-    <svg viewBox={`0 0 100 ${end + 2}`} role="img" aria-label={`${levelText({ level, division })} 배지`} className={`shrink-0 ${className}`}>
+    <svg viewBox="0 0 100 126" role="img" aria-label={`${levelText({ level, division })} 배지`} className={`shrink-0 ${className}`}>
       <clipPath id={clip}>
-        <path d={`M9 7H91V${end}L50 ${notch}L9 ${end}Z`} />
+        <path d="M9 7H91V124L50 106L9 124Z" />
       </clipPath>
       <g clipPath={`url(#${clip})`} fill="none">
-        <path d="M0 0H100V150H0Z" fill={c.cloth} />
-        {!small && <path d={NET} stroke={c.net} strokeOpacity=".11" />}
-        <path d={lines.map((l) => `M-10 ${l + 26.3}L50 ${l}L110 ${l + 26.3}`).join("")} stroke={c.line} strokeWidth={small ? 5 : 2.9} />
+        <path d="M0 0H100V126H0Z" fill={c.cloth} />
+        <path d="M-10 123.3L50 97L110 123.3" stroke={c.line} strokeWidth="5" />
       </g>
-      {!small && <path d={word} transform={`translate(${50 - (width * 9.6) / 224} 22.2) scale(${9.6 / 112})`} fill="none" stroke={c.ink} strokeWidth="25" />}
-      {elite ? (
-        <path d={LOGO_BALL} transform={`translate(${50 - 25.2 * ball} ${y - 25.2 * ball}) scale(${ball})`} fill={c.ink} />
+      {level === "elite" ? (
+        <path d={LOGO_BALL} transform={`translate(${50 - 25.2 * ball} ${54 - 25.2 * ball}) scale(${ball})`} fill={c.ink} />
       ) : (
-        <path d={number} transform={`translate(${50 - mid * size} ${y - 76 * size}) scale(${size})`} fill="none" stroke={c.ink} strokeWidth="34" />
+        <path d={number} transform={`translate(${50 - mid * size} ${54 - 76 * size}) scale(${size})`} fill="none" stroke={c.ink} strokeWidth="34" />
       )}
-      <rect x="2" y="2" width="96" height={small ? 9 : 7} rx={small ? 4.5 : 3.5} fill={c.rod} />
+      <rect x="2" y="2" width="96" height="9" rx="4.5" fill={c.rod} />
     </svg>
   );
 }

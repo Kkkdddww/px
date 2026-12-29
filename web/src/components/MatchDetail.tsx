@@ -330,8 +330,8 @@ export function MatchDetail({ id }: { id: string }) {
             <Section title="이렇게 뛰어요">
               <ul className="grid list-disc gap-1.5 pl-5 text-[16px] font-medium text-t2 marker:text-t4">
                 <li>온 사람을 비슷한 인원으로 나눠서 팀을 만들어요</li>
-                <li>팀끼리 돌아가며 뛰고, 이긴 경기가 기록돼요</li>
-                <li>끝나면 같이 뛴 사람에게 한마디를 남겨요. 받은 한마디는 내 시즌에 쌓여요</li>
+                <li>팀끼리 돌아가며 뛰고, 매니저가 득점과 굿플레이를 적어요</li>
+                <li>끝나면 평점이 나와요. 다음엔 같은 팀으로 뛰고 싶은 원픽도 한 명 뽑아요</li>
               </ul>
             </Section>
 
