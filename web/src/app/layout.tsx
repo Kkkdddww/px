@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     siteName: "탭인",
     type: "website",
-    images: [{ url: "/brand/share.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" }],
+    images: [{ url: "/brand/share.jpg", width: 1200, height: 630, alt: "ONE GAME. YOUR LEGACY. 탭인" }],
   },
   twitter: { card: "summary_large_image", images: ["/brand/share.jpg"] },
   appleWebApp: { capable: true, title: "탭인", statusBarStyle: "default" },
