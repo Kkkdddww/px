@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { curve, lineUp } from "../../web/src/lib/draw.ts";
+import { curve, lineUp, madeUp, place, stroke } from "../../web/src/lib/draw.ts";
 import { LOGO_WORD } from "../../web/src/lib/logo.ts";
 
 export const { chromium } = createRequire(import.meta.url)("playwright");
@@ -15,9 +15,19 @@ export const FONT = [["5Medium", 500], ["7Bold", 700], ["8ExtraBold", 800]]
   .map(([n, w]) => `@font-face{font-family:P;font-weight:${w};src:url(data:font/woff2;base64,${read(`../../web/src/app/fonts/Paperlogy-${n}.woff2`).toString("base64")})}`)
   .join("");
 
-/** 앱의 레벨 배너 한 장. 0 루키 2부 … 5 스타터 1부 … 9 엘리트 */
-export const banner = (i, x, y, w) =>
-  read(`src/banner-${i}.svg`).toString().replaceAll(/id="([^"]+)"/g, `id="b${i}"`).replaceAll(/url\(#([^)]+)\)/g, `url(#b${i})`).replace("<svg", `<svg x="${x}" y="${y}" width="${w}" height="${(w * 157) / 82}"`);
+/** 앱의 레벨 배너 한 장. 0 루키 2부 … 5 스타터 1부 … 9 엘리트. up을 주면 그만큼 위로 천이 더 길다 (w가 82일 때의 길이) */
+export function banner(i, x, y, w, up = 0) {
+  const far = 170 + up;
+  const net = Array.from({ length: Math.ceil(480 / 13.7) + 2 * Math.ceil(up / 27.4) }, (_, n) => -191.8 + (n - Math.ceil(up / 27.4)) * 13.7);
+  return read(`src/banner-${i}.svg`)
+    .toString()
+    .replaceAll(/id="([^"]+)"/g, `id="b${i}"`)
+    .replaceAll(/url\(#([^)]+)\)/g, `url(#b${i})`)
+    .replaceAll("M0 0H82V157", `M0 ${-up}H82V157`)
+    .replace(/M-191\.8 -7l85 170[^"]*/, net.map((v) => `M${v - up / 2} ${-7 - up}l${far / 2} ${far}M${v + up / 2} ${-7 - up}l${-far / 2} ${far}`).join(""))
+    .replace('viewBox="0 0 82 157"', `viewBox="0 ${-up} 82 ${157 + up}"`)
+    .replace("<svg", `<svg x="${x}" y="${y}" width="${w}" height="${(w * (157 + up)) / 82}"`);
+}
 export const thumb = (x, y, w) =>
   `<clipPath id="thumb"><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="${w * 0.23}"/></clipPath><g clip-path="url(#thumb)">${read("src/thumb.svg").toString().replace("<svg", `<svg x="${x}" y="${y}" width="${w}" height="${w}"`)}</g>`;
 
@@ -31,14 +41,14 @@ export function digits(text, x, y, h, color, align = 0.5) {
 }
 
 const mix = (a, b, t) => a + (b - a) * t;
-export const bezier = (a, b, c, d, n = 40) =>
+export const bezier = (a, b, c, d, n = 120) =>
   Array.from({ length: n }, (_, i) => {
     const t = i / (n - 1);
     const u = 1 - t;
     return [0, 1].map((j) => u ** 3 * a[j] + 3 * u * u * t * b[j] + 3 * u * t * t * c[j] + t ** 3 * d[j]);
   });
 /** 손으로 그린 원의 점들. from도에서 시계 방향으로 sweep도만큼 */
-export const loop = (cx, cy, rx, ry, from, sweep, { tilt = -8, grow = 0.05, seed = 1, n = 72 } = {}) =>
+export const loop = (cx, cy, rx, ry, from, sweep, { tilt = -8, grow = 0.05, seed = 1, n = 360 } = {}) =>
   Array.from({ length: n }, (_, i) => {
     const t = i / (n - 1);
     const a = ((from + sweep * t) * Math.PI) / 180;
@@ -59,8 +69,8 @@ function even(P, gap) {
     return [mix(P[j - 1][0], P[j][0], f), mix(P[j - 1][1], P[j][1], f)];
   });
 }
-/** 펜으로 그은 선. 굵기는 w에서 to로 변하고, 열린 끝(다음 장으로 이어지는 쪽)은 가늘어지지 않는다 */
-export function pen(points, color, w, { to = w, head = true, tail = true } = {}) {
+/** 펜으로 그은 선. 굵기 w는 숫자거나, 선을 따라 0에서 1로 가는 t의 함수. head와 tail을 끄면 그 끝은 화면 밖으로 이어진다 */
+export function pen(points, color, w, { head = true, tail = true } = {}) {
   const P = even(points, 16);
   const n = P.length;
   const [L, B] = [[], []];
@@ -68,7 +78,7 @@ export function pen(points, color, w, { to = w, head = true, tail = true } = {})
     const [a, b, t] = [P[Math.max(0, i - 1)], P[Math.min(n - 1, i + 1)], i / (n - 1)];
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
     const l = Math.hypot(dx, dy) || 1;
-    const h = (mix(w, to, t) * (head ? 0.75 + 0.25 * Math.min(1, t / 0.08) : 1) * (tail ? 1 - 0.55 * Math.max(0, (t - 0.86) / 0.14) ** 1.5 : 1) * (1 + 0.07 * Math.sin(t * 13))) / 2;
+    const h = ((typeof w === "function" ? w(t) : w) * (head ? 0.75 + 0.25 * Math.min(1, t / 0.08) : 1) * (tail ? 1 - 0.55 * Math.max(0, (t - 0.86) / 0.14) ** 1.5 : 1) * (1 + 0.07 * Math.sin(t * 13))) / 2;
     L.push([x - (dy / l) * h, y + (dx / l) * h]);
     B.unshift([x + (dy / l) * h, y - (dx / l) * h]);
   });
@@ -76,6 +86,16 @@ export function pen(points, color, w, { to = w, head = true, tail = true } = {})
   const [e, s] = [cap(L[n - 1], B[0]), cap(L[0], B[n - 1])];
   const f = (p) => p.map((v) => v.toFixed(1)).join(" ");
   return `<path fill="${color}" d="M${curve(L)}A${e} ${e} 0 0 0 ${f(B[0])}L${curve(B)}A${s} ${s} 0 0 0 ${f(L[0])}Z"/>`;
+}
+
+/** 천장에 걸린 평점 배너. 앱의 my.module.css와 같은 모양이고, up만큼 위로 더 길다 */
+export function rating(value, x, s, up, { last = false, ring = 0 } = {}) {
+  const [w, L] = [42 * s, up + Math.max(48, 48 + (value - 5) * 24) * s];
+  const [cloth, ink] = last ? [C.orange, C.ink] : [C.ink, "#fff"];
+  const y = L - (ring ? 40.5 : 32.5) * s;
+  const v = (d) => (L - d * s).toFixed(1);
+  return `<g transform="translate(${x})"><path fill="${cloth}" d="M0 -20H${w}V${L}L${w / 2} ${v(10)}L0 ${L}Z"/><path fill="#fff" d="M0 ${v(9.6)}L${w / 2} ${v(19.6)}L${w} ${v(9.6)}V${v(7)}L${w / 2} ${v(17)}L0 ${v(7)}Z"/>
+    ${digits(value.toFixed(1), w / 2, y, 13 * s, ink)}${ring ? `<path fill="${last ? "#fff" : C.orange}" d="${stroke(place(madeUp(ring), w / 2, y, 17.4 * s), 2.6 * s)}"/>` : ""}</g>`;
 }
 
 /** 여러 장을 한꺼번에 그려서 저장한다. page: { file, bg, html, svg, photo }. 사진이 큰 장(photo)은 jpg로 저장한다 */

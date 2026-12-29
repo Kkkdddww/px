@@ -2,7 +2,7 @@
 import path from "node:path";
 import { again, madeUp, place, stroke } from "../../web/src/lib/draw.ts";
 import { VESTS } from "../../web/src/lib/vest.ts";
-import { banner, bezier, C, digits, img, logo, loop, pen, shoot, thumb } from "./kit.mjs";
+import { banner, bezier, C, digits, img, logo, loop, pen, rating, shoot, thumb } from "./kit.mjs";
 
 const W = 1320;
 const M = 100;
@@ -14,16 +14,6 @@ const right = (y, size, color, text) => say(M, y, size, 500, color, text, `width
 /** 앱 화면을 찍은 그림 */
 const app = (file, x, y, s, width) => `<img src="${img(file)}" style="position:absolute;left:${x}px;top:${y}px;width:${width * s}px">`;
 const note = (H, color = "#8B95A1") => say(M, H - 104, 30, 500, color, "화면 속 이름과 숫자는 예시예요");
-
-/** 천장에 걸린 평점 배너. 앱의 my.module.css와 같은 모양이고, up만큼 위로 더 길다 */
-function rating(value, x, s, up, { last = false, ring = 0 } = {}) {
-  const [w, L] = [42 * s, up + Math.max(48, 48 + (value - 5) * 24) * s];
-  const [cloth, ink] = last ? [C.orange, C.ink] : [C.ink, "#fff"];
-  const y = L - (ring ? 40.5 : 32.5) * s;
-  const v = (d) => (L - d * s).toFixed(1);
-  return `<g transform="translate(${x})"><path fill="${cloth}" d="M0 -20H${w}V${L}L${w / 2} ${v(10)}L0 ${L}Z"/><path fill="#fff" d="M0 ${v(9.6)}L${w / 2} ${v(19.6)}L${w} ${v(9.6)}V${v(7)}L${w / 2} ${v(17)}L0 ${v(7)}Z"/>
-    ${digits(value.toFixed(1), w / 2, y, 13 * s, ink)}${ring ? `<path fill="${last ? "#fff" : C.orange}" d="${stroke(place(madeUp(ring), w / 2, y, 17.4 * s), 2.6 * s)}"/>` : ""}</g>`;
-}
 
 /** 레벨 계단. 앱의 Stairs.tsx와 같은 규칙: 한 칸이 픽업 한 번, 주황색은 오늘 */
 function stairs(y, s, P, next, low) {
@@ -52,7 +42,7 @@ export function frames(H) {
     const top = H - 2189 * k;
     const cy = top + 1461 * k;
     const ring = loop(cx, cy, r, r * 0.9, -122, 374, { tilt: -9 });
-    const [e, d] = [ring.at(-1), ring.at(-3)];
+    const [e, d] = [ring.at(-1), ring.at(-12)];
     const l = Math.hypot(e[0] - d[0], e[1] - d[1]);
     const go = (n) => [e[0] + ((e[0] - d[0]) / l) * n, e[1] + ((e[1] - d[1]) / l) * n];
     const out = [W + 40, seat - 56];
@@ -71,7 +61,7 @@ export function frames(H) {
     F.push({
       bg: "#fff",
       html: `${title(y0, "혼자 와도<br>한 자리면 충분해요", "시간과 남은 자리를 보고 바로 신청해요")}${app("list.png", 0, list - (298 * S - 928), 1, W)}<div style="position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(0deg,#fff 150px,#ffffff00)"></div>${note(H)}`,
-      svg: pen([...bezier([-40, seat - 56], [140, seat - 58], [320, seat - 52], ring[0], 14).slice(0, -1), ...ring], C.orange, 25, { to: 10, head: false }),
+      svg: pen([...bezier([-40, seat - 56], [140, seat - 58], [320, seat - 52], ring[0]).slice(0, -1), ...ring], C.orange, (t) => 25 - 15 * t, { head: false }),
     });
   }
   // 3. 매니저
@@ -129,7 +119,7 @@ function wide() {
   const [w, k] = [1024, 0.355];
   const [cx, cy] = [806, 326];
   const ring = loop(cx, cy, 102, 92, -122, 374, { tilt: -9 });
-  const [e, d] = [ring.at(-1), ring.at(-3)];
+  const [e, d] = [ring.at(-1), ring.at(-12)];
   const l = Math.hypot(e[0] - d[0], e[1] - d[1]);
   const go = (n) => [e[0] + ((e[0] - d[0]) / l) * n, e[1] + ((e[1] - d[1]) / l) * n];
   return {
