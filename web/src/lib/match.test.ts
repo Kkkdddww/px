@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { nextGame, noticeText, pairs, record, shuffleTeams, smsLink, type Game } from "./admin";
-import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, playStyle, recordText, seasonOf, shortDay, sumUp, teamCount, teamsText, timesText, timeText, topMatch, whenText, type Match, type PastMatch } from "./match";
+import { managerText, noticeText, resultText, smsLink, type Signup } from "./admin";
+import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, recordText, seasonOf, shortDay, teamCount, teamsText, timesText, timeText, topMatch, whenText, type Match, type PastMatch } from "./match";
 
 const at = (s: string) => Date.parse(`${s}+09:00`);
 const match = { id: "abc", starts_at: "2027-01-23T18:00:00+09:00", fee: 10000, area: "영등포구", venue: null, note: "", status: "open" } as Match;
@@ -43,29 +43,17 @@ it("전화번호에 줄을 넣는다", () => {
   expect(["010", "0101234", "01012345678", "0101234567", "010-1234-56789"].map(phoneText)).toEqual(["010", "010-1234", "010-1234-5678", "010-123-4567", "010-1234-5678"]);
 });
 
-it("온 사람만 비슷한 인원으로 나눈다", () => {
-  expect([6, 10, 12, 13, 14, 15, 20, 30].map(teamCount)).toEqual([2, 2, 2, 3, 3, 3, 4, 4]);
+it("팀은 여섯 명쯤씩 두 팀에서 네 팀까지", () => {
+  expect([6, 10, 12, 13, 15, 18, 21, 23, 24, 30].map(teamCount)).toEqual([2, 2, 2, 3, 3, 3, 3, 3, 4, 4]);
   expect(teamsText(15)).toBe("5대5, 세 팀");
-  const people = Array.from({ length: 15 }, (_, i) => ({ id: i, attended: i !== 3, team: null as number | null }));
-  const out = shuffleTeams(people);
-  expect(out[3].team).toBeNull();
-  expect([0, 1, 2].map((t) => out.filter((p) => p.team === t).length).sort()).toEqual([4, 5, 5]);
-  expect(out.map((p) => p.id)).toEqual(people.map((p) => p.id));
-});
-
-it("경기는 돌아가며 붙고, 비긴 경기는 세지 않는다", () => {
-  expect(pairs(2)).toEqual([[0, 1]]);
-  expect(pairs(4)).toHaveLength(6);
-  let games: Game[] = [];
-  for (const winner of [0, 2, 0, 1, 2, 0]) games = [...games, { ...nextGame(games, 3), winner }];
-  expect([0, 1, 2].map((t) => record(games, t))).toEqual([{ wins: 3, losses: 1 }, { wins: 1, losses: 3 }, { wins: 2, losses: 2 }]);
-  expect(record([{ a: 0, b: 1, winner: null }], 0)).toEqual({ wins: 0, losses: 0 });
 });
 
 it("안내 문자는 매치 상태에 맞춘다", () => {
   expect(noticeText({ ...match, status: "canceled" }, "https://x")).toContain("전액 돌려드려요");
   expect(noticeText({ ...match, status: "canceled", fee: 0 }, "https://x")).not.toContain("돌려");
   expect(noticeText({ ...match, status: "confirmed" }, "https://x")).toContain("확정됐어요");
+  expect(managerText(match, "https://x/manager/1")).toContain("1월 23일 토 18:00 픽업 기록지예요");
+  expect(resultText(match, { name: "예시", token: "t1" } as Signup, "https://x")).toMatch(/^\[탭인\] 예시님.*\nhttps:\/\/x\/match\/abc\/after\?t=t1$/);
   expect(smsLink("01012345678", "안녕 & 또")).toBe("sms:01012345678?&body=%EC%95%88%EB%85%95%20%26%20%EB%98%90");
 });
 
@@ -75,16 +63,6 @@ it("신청한 사람의 레벨을 비율과 평균으로 보여 준다", () => {
   expect(r.share.map((s) => s.percent)).toEqual([25, 50, 25, 0]);
   expect(r.average).toEqual({ level: "starter", division: 2 });
   expect(levelShare([{ level: "elite", division: 1, count: 3 }])!.average).toEqual({ level: "elite", division: 1 });
-});
-
-it("칭찬과 승패를 쌓는다", () => {
-  const past = (praises: PastMatch["praises"], mvp = false) => ({ id: "a", starts_at: match.starts_at, place: "", wins: 2, losses: 1, mvp, praises }) as PastMatch;
-  const four = [past({ shot: 2, again: 3 }, true), past({ pass: 3, shot: 1, manner: 4 }), past({}), past({})];
-  const r = sumUp(four);
-  expect([r.played, r.mvps, r.winRate, r.praises, r.stats]).toEqual([4, 1, null, 13, [3, 0, 3, 0, 0]]);
-  expect(r.hearts[0]).toEqual({ key: "manner", count: 4 });
-  expect(sumUp([...four, past({})]).winRate).toBe(67);
-  expect([playStyle(r.stats), playStyle([1, 1, 1, 1, 0])]).toEqual(["외곽 슈터", null]);
 });
 
 it("12월부터 2월까지는 한 겨울 시즌", () => {

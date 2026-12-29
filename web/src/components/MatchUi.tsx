@@ -132,6 +132,17 @@ export function StepPage({ back, action, foot, fill = false, children }: { back:
   );
 }
 
+/** 넓은 화면의 위쪽 메뉴. 휴대폰에서는 아래의 TabBar가 대신한다. */
+export const TopMenu = ({ active }: { active: Tab }) => (
+  <nav className="-mr-2 hidden gap-3 text-[16px] font-bold md:flex">
+    {TABS.map((t) => (
+      <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={`p-2 ${active === t.key ? "" : "text-[#6B7684]"}`}>
+        {t.label}
+      </Link>
+    ))}
+  </nav>
+);
+
 /** 로고와 메뉴가 있는 화면. 넓은 화면에서는 메뉴가 위에 있다. 탭에서 한 번 더 들어온 화면은 back을 주면 로고 자리에 뒤로 가기가 나온다. */
 export function TabPage({ active, title, back, action, bleed = false, children }: { active: Tab; title?: string; back?: string; bleed?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -140,13 +151,7 @@ export function TabPage({ active, title, back, action, bleed = false, children }
       {title && <h1 className="sr-only">{title}</h1>}
       <header className={`h-11 items-center justify-between ${bleed ? "mb-3 hidden md:flex" : "flex"}`}>
         {back ? <BackLink href={back} /> : <Logo />}
-        <nav className="-mr-2 hidden gap-3 text-[16px] font-bold md:flex">
-          {TABS.map((t) => (
-            <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={`p-2 ${active === t.key ? "" : "text-[#6B7684]"}`}>
-              {t.label}
-            </Link>
-          ))}
-        </nav>
+        <TopMenu active={active} />
         <div className="md:hidden">{action}</div>
       </header>
       {children}
@@ -171,6 +176,22 @@ export function Chip({ on, onClick, children }: { on: boolean; onClick: () => vo
   );
 }
 
+/** 고르는 줄. 고르면 주황 글자와 체크 표시가 된다 */
+export function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <li>
+      <button type="button" aria-pressed={on} onClick={onClick} className={`flex min-h-[54px] w-full items-center justify-between gap-4 py-2 text-left text-[19px] ${on ? "font-bold text-[#B4531D]" : "font-semibold"}`}>
+        {children}
+        {on && (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F08A4B" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
+            <path d="M5 12.500l4.500 4.500L19 7.500" />
+          </svg>
+        )}
+      </button>
+    </li>
+  );
+}
+
 export function Loading() {
   return <p className="mt-24 text-center text-[15px] font-semibold text-[#6B7684]">불러오는 중…</p>;
 }
@@ -178,7 +199,7 @@ export function Notice({ title, text, children }: { title: string; text?: string
   return (
     <div className="mt-24 text-center">
       <p className="text-[22px] font-extrabold tracking-[-0.5px]">{title}</p>
-      {text && <p className="mt-2 text-[16px] font-medium text-t2">{text}</p>}
+      {text && <p className="mt-2 text-[16px] font-medium text-balance text-t2">{text}</p>}
       {children && <div className="mx-auto mt-7 grid max-w-[280px] gap-2.5">{children}</div>}
     </div>
   );

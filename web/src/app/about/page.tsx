@@ -9,7 +9,7 @@ import season from "../../../public/brand/season.jpg";
 import gym from "../../../public/brand/gym.jpg";
 import { TapinMark } from "@/components/TapinMark";
 
-const title = "탭인 소개 | 혼자 와도 되는 농구 매치";
+const title = "탭인 소개 | 농구 픽업게임을 더 편하게";
 const description = "탭인이 체육관을 빌리고 사람을 모아요. 한 자리만 신청하고 오세요.";
 const image = { url: "/brand/share.jpg", width: 1200, height: 630, alt: "한 자리로 시작해, 한 시즌이 돼요" };
 
@@ -44,27 +44,27 @@ export default function Page() {
             <br />한 시즌이 돼요
           </>
         }
-        text="혼자 와도 되는 5대5 농구 매치, 탭인"
+        text="농구 픽업게임을 더 편하게, 탭인"
       />
 
       <section className="py-16 md:py-20">
         <h2 className={h2}>
-          농구는 좋은데
+          픽업은 좋은데
           <br />
-          열 명 모으기가 제일 어려워요
+          찾고 신청하는 게 번거로워요
         </h2>
-        <p className={body}>단톡방에 물어보면 늘 서너 명이에요. 그래서 탭인이 체육관을 빌리고 사람을 모아요. 한 자리만 신청하고 오면 돼요.</p>
+        <p className={body}>게시판을 뒤지고, 문자를 보내고, 답장을 기다려요. 가&nbsp;봐야 수준을 알 때도 많아요. 탭인은 필요한 걸 한 화면에 모아서, 한 자리만 신청하고 오면 되게 해요.</p>
       </section>
 
       <div className="space-y-14 md:space-y-20">
         <Scene image={gym} title="날짜를 고르고 한 자리만 신청해요">
-          매치마다 시간, 체육관, 수준, 참가비가 적혀 있어요. 사람이 모자라 매치가 안 열리면 참가비는 전액 돌려드려요.
+          픽업게임마다 시간, 체육관, 수준, 참가비가 적혀 있어요. 사람이 모자라 픽업게임이 안 열리면 참가비는 전액 돌려드려요.
         </Scene>
         <Scene image={season} title="혼자 와도 팀이 있어요" flip>
-          온 사람을 비슷한 인원으로 나눠서 팀을 만들어요. 15명이면 세 팀이 돌아가며 뛰어요.
+          온 사람을 비슷한 인원으로 나눠서 팀을 만들어요. 18명이면 세 팀이 돌아가며 뛰어요.
         </Scene>
         <Scene image={hands} title="뛸수록 내 시즌이 쌓여요">
-          이긴 게임과 가장 빛난 순간이 남아요. 매치가 끝나면 같이 뛴 사람들이 한마디도 남겨 줘요.
+          뛸 때마다 득점과 평점이 남고, 세 번 뛰면 내 레벨이 나와요. 픽업게임이 끝나면 같이 뛴 사람들이 원픽을 뽑고 한마디도 남겨 줘요.
         </Scene>
       </div>
 
@@ -79,7 +79,7 @@ export default function Page() {
       </section>
 
       <Link href="/" className={cta}>
-        매치 보기
+        픽업게임 보기
       </Link>
       <SiteFooter />
     </main>

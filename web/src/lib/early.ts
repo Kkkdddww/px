@@ -67,7 +67,7 @@ export interface EarlyHome {
 
 /** 금액과 장수, 기한은 20270110000000_early.sql과 같아야 한다. */
 export const COUPON = { amount: "2,000원", max: 5, until: "3월 31일" } as const;
-export const COUPON_RULE = `최대 ${COUPON.max}장, 매치마다 한 장씩, ${COUPON.until}까지`;
+export const COUPON_RULE = `최대 ${COUPON.max}장, 픽업마다 한 장씩, ${COUPON.until}까지`;
 
 export interface Coupon {
   id: string;
@@ -103,9 +103,9 @@ export const phaseOf = (now: number): Phase =>
   now < Date.parse("2027-02-01T00:00:00+09:00") ? "early" : now < Date.parse("2027-03-01T00:00:00+09:00") ? "test" : "open";
 /** 첫 화면 사진 위에 적는 말 */
 export const PHASE_TEXT: Record<Phase, { title: string; text: string }> = {
-  early: { title: "탭인 시즌 1 사전등록", text: "2월 테스트 매치, 3월 정식 오픈" },
-  test: { title: "탭인 시즌 1 테스트 매치", text: "3월 정식 오픈 전에 먼저 뛰어 봐요" },
-  open: { title: "탭인 시즌 1 오픈", text: "서울 체육관에서 5대5로 뛰어요" },
+  early: { title: "픽업게임, 탭인에서 편하게", text: "2월 테스트, 3월 정식 오픈" },
+  test: { title: "첫 픽업을 준비하고 있어요", text: "2월은 테스트, 3월에 정식으로 열어요" },
+  open: { title: "픽업게임, 탭인에서 편하게", text: "다음 픽업을 준비하고 있어요" },
 };
 
 const inOrder = <K extends string>(names: Record<K, string>, keys: K[]) => (Object.keys(names) as K[]).filter((k) => keys.includes(k));

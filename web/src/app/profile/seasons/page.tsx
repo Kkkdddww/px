@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { SeasonsPage } from "@/components/ProfilePage";
+import { PastPage } from "@/components/my/PastPage";
 
-export const metadata: Metadata = { title: "지난 시즌 | 탭인", robots: { index: false } };
+export const metadata: Metadata = { title: "지난 픽업 | 탭인", robots: { index: false } };
 
 export default function Page() {
-  return <SeasonsPage />;
+  return <PastPage />;
 }

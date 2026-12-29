@@ -5,31 +5,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { COUPON, COUPON_RULE, inviteUrl, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type EarlyHome, type TimeKey } from "@/lib/early";
+import { COUPON, COUPON_RULE, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type EarlyHome, type TimeKey } from "@/lib/early";
 import { loadMyCard } from "@/lib/cards";
-import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
+import { preloadKakao, shareSeason } from "@/lib/kakaoShare";
 import { errorText, MIN_AGE, phoneDigits, phoneText } from "@/lib/match";
 import hands from "../../public/brand/hands.jpg";
 import { KakaoButton } from "./KakaoButton";
-import { Pick } from "./MatchAfter";
-import { cta, field, Loading, StepPage, sub, useToast } from "./MatchUi";
+import { cta, field, Loading, Option, StepPage, sub, useToast } from "./MatchUi";
 
 // 지도 모양이 커서 이 단계에 왔을 때만 받는다.
 const PlacePicker = dynamic(() => import("./PlacePicker").then((m) => m.PlacePicker), { ssr: false, loading: () => <Loading /> });
 
 const h1 = "mt-1 text-[26px] leading-[1.32] font-bold tracking-[-1px]";
 const flip = <K,>(list: K[], key: K) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
-
-export async function shareSeason(say: (text: string) => void, code?: string | null) {
-  const result = await shareToKakao({
-    message: "탭인 시즌 1, 같이 농구할래요?",
-    description: "원하는 시간과 동네를 고르면 매치가 열릴 때 알려 줘요",
-    url: inviteUrl(location.origin, code),
-    imageUrl: `${location.origin}/brand/share.jpg`,
-    button: "사전등록하기",
-  });
-  if (result === "copied") say("링크를 복사했어요. 친구에게 붙여 넣어 주세요.");
-}
 
 export function InviteButton({ code, say, children = "친구 부르기" }: { code?: string | null; say: (text: string) => void; children?: React.ReactNode }) {
   // 누른 뒤에 받으면 휴대폰이 카카오톡 창을 막는다.
@@ -120,7 +108,7 @@ export function EarlyForm() {
             <br />
             {!hasCard ? "이제 농구 카드를 만들어요" : opened ? "코트에서 만나요" : "시즌 1에서 만나요"}
           </h1>
-          <p className="mt-2 text-[16px] font-semibold">매치가 열리면 {phoneText(phone)}로 알려 드려요</p>
+          <p className="mt-2 text-[16px] font-semibold">픽업이 열리면 {phoneText(phone)}로 알려 드려요</p>
           {!hasCard && (
             <>
               <p className="mt-6 text-[16px] font-semibold">사는 동네를 고르면 농구인 지도에 올라가요</p>
@@ -168,20 +156,20 @@ export function EarlyForm() {
         }
         foot={
           <button type="submit" disabled={!ok || busy} className={cta}>
-            {busy ? "잠시만요…" : step === 1 && places.length ? `다음 (${places.length}곳)` : step < 2 ? "다음" : had ? "바꾸기" : opened ? "알림 받기" : "사전등록하기"}
+            {busy ? "잠시만요…" : step === 1 && places.length ? `다음 (${places.length}곳)` : step < 2 ? "다음" : had ? "바꾸기" : "알림 받기"}
           </button>
         }
       >
-        <p className="text-[15px] font-semibold text-[#B4531D]">{opened ? "매치 알림" : "시즌 1 사전등록"} {step + 1} / 3</p>
+        <p className="text-[15px] font-semibold text-[#B4531D]">픽업 알림 {step + 1} / 3</p>
         {step === 0 && (
           <>
             <h1 className={h1}>언제 뛰고 싶어요?</h1>
             <p className={`mt-1.5 mb-4 ${sub}`}>여러 개 골라도 돼요</p>
             <ul>
               {(Object.keys(TIMES) as TimeKey[]).map((k) => (
-                <Pick key={k} on={times.includes(k)} onClick={() => setTimes(flip(times, k))}>
+                <Option key={k} on={times.includes(k)} onClick={() => setTimes(flip(times, k))}>
                   {TIMES[k]}
-                </Pick>
+                </Option>
               ))}
             </ul>
           </>
@@ -198,7 +186,7 @@ export function EarlyForm() {
               <label htmlFor="early-phone">어디로 알려 드릴까요?</label>
             </h1>
             <input id="early-phone" value={phoneText(phone)} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="010-0000-0000" className={`${field} mt-6!`} />
-            <p className={`mt-2.5 ${sub}`}>매치 소식을 보낼 때만 써요</p>
+            <p className={`mt-2.5 ${sub}`}>픽업 소식을 보낼 때만 써요</p>
             <div className="mt-7 grid gap-1">
               <Check on={adult} set={setAdult}>
                 만 {MIN_AGE}세 이상이고,{" "}
@@ -208,7 +196,7 @@ export function EarlyForm() {
                 에 동의해요
               </Check>
               <Check on={sms} set={setSms}>
-                매치 소식을 광고 문자로 받는 데 동의해요
+                픽업 소식을 광고 문자로 받는 데 동의해요
               </Check>
             </div>
           </>

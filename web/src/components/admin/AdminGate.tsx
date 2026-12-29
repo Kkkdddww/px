@@ -42,10 +42,10 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       {state === "loading" ? (
         <Loading />
       ) : state === "off" ? (
-        <Notice title="데이터베이스를 연결해 주세요" text="연습 모드에서는 매치를 관리할 수 없어요" />
+        <Notice title="데이터베이스를 연결해 주세요" text="연습 모드에서는 픽업을 관리할 수 없어요" />
       ) : (
         <form onSubmit={submit} className="pt-16">
-          <h1 className="text-[28px] font-extrabold tracking-[-0.9px]">매치 관리</h1>
+          <h1 className="text-[28px] font-extrabold tracking-[-0.9px]">픽업 관리</h1>
           <label className="mt-8 block text-[15px] font-bold">
             이메일
             <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />

@@ -1,0 +1,37 @@
+/* 천장에 걸린 배너와 그 움직임 (Hanging.tsx) */
+.level { position: relative; display: block; width: 100px; aspect-ratio: 82 / 157; }
+@media (max-width: 359px) { .level { width: 88px; } }
+.cloth { display: block; }
+.blank { position: absolute; inset: 0 0 auto; }
+.open .blank, .level:not(.open) .cloth { display: none; }
+
+/* 한 번 뛸 때마다 색이 한 칸씩 오른다 */
+.fill { transform: translateY(var(--to)); }
+.more .fill, .reveal .fill { animation: fill 0.6s 0.1s cubic-bezier(0.3, 0.9, 0.4, 1) both; }
+
+/* 세 번째 픽업: 색이 끝까지 차고, 빈 배너가 올라가고, 레벨 배너가 내려온다 */
+.reveal .blank { display: block; animation: lift 0.32s 0.62s cubic-bezier(0.5, 0, 0.9, 0.5) both; }
+.reveal .blank svg svg path:last-child { animation: ink 0.15s 0.12s both; }
+.reveal .cloth { animation: drop 0.8s 0.9s both; }
+.reveal .chev { animation: fade 0.3s 1.86s both; }
+.reveal .chev:nth-child(4) { animation-delay: 1.5s; }
+.reveal .chev:nth-child(3) { animation-delay: 1.62s; }
+.reveal .chev:nth-child(2) { animation-delay: 1.74s; }
+
+/* 레벨이 바뀌는 순간: 있던 배너가 올라가고 새 배너가 내려온다 */
+.change .blank { display: block; animation: lift 0.32s 0.15s cubic-bezier(0.5, 0, 0.9, 0.5) both; }
+.change .cloth { animation: drop 0.8s 0.45s both; }
+
+@keyframes fill { from { transform: translateY(var(--from)); } }
+@keyframes ink { to { fill: #191f28; } }
+@keyframes lift { to { transform: translateY(-110%); } }
+@keyframes drop {
+  0% { transform: translateY(-105%); }
+  55% { transform: translateY(6px); }
+  78% { transform: translateY(-2px); }
+  100% { transform: none; }
+}
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .level * { animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+}

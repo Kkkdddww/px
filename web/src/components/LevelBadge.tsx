@@ -1,56 +1,54 @@
 import { useId } from "react";
 import { levelText, type Division, type Level } from "@/lib/card";
+import { DIGIT } from "@/lib/draw";
+import { LOGO_BALL } from "@/lib/logo";
 
-/** 120×140 유니폼: 몸통, 목 두 줄, 옆선 */
-const BODY = "M43 7L23 14.5Q19.5 16 21 19.5C25 28 25 38 24.5 47C21 54 18 58 13 61.5V125Q13 134 22 134H98Q107 134 107 125V61.5C102 58 99 54 95.5 47C95 38 95 28 99 19.5Q100.5 16 97 14.5L77 7Q60 15 43 7Z";
-const COLLAR = "M48.5 9C49 19 54 23.5 60 26.5C66 23.5 71 19 71.5 9M39 8.5C40 24 50 32 60 36C70 32 80 24 81 8.5";
-const SIDES = "M24 47V94Q24 99.5 20 103.5L12.4 111.1M96 47V94Q96 99.5 100 103.5L107.6 111.1";
-/** 모서리를 깎은 등번호. 32×44 안에 그린다. */
-const MARK = {
-  1: "M8 11L14 5H17V40M8 40H26",
-  2: "M5 14V10L10 5H22L27 10V17L5 36V40H27",
-  3: "M5 13V10L10 5H22L27 10V17L22 22H13M22 22L27 27V35L22 40H10L5 35V32",
-  4: "M22 40V5H20L5 26V31H28",
-  elite: "M26 5H6V40H26M6 22H21",
-} as const;
-const LOOK: Record<Level, { word: string; body: string; edge: string; line: string; ink: string }> = {
-  rookie: { word: "ROOKIE", body: "#FFFFFF", edge: "#F08A4B", line: "#F08A4B", ink: "#191F28" },
-  starter: { word: "STARTER", body: "#F08A4B", edge: "#F08A4B", line: "#FFFFFF", ink: "#191F28" },
-  ace: { word: "ACE", body: "#A93A1E", edge: "#A93A1E", line: "#FFFFFF", ink: "#FFFFFF" },
-  elite: { word: "ELITE", body: "#191F28", edge: "#191F28", line: "#F2B84B", ink: "#F2B84B" },
+// 체육관 천장에 거는 배너. 글자와 숫자는 로고처럼 굵기가 같은 획에 모서리만 둥글다.
+
+/** 부 숫자. 높이 152 안에 그린 [눈으로 본 가운데, 경로]. 배너에 다는 1은 받침이 있다 */
+export const NUMBER: Record<Division, [mid: number, path: string]> = {
+  1: [57, "M22 17H57V152M18 135H96"],
+  2: [56, DIGIT[2][1]],
+  3: [56, DIGIT[3][1]],
+  4: [57, DIGIT[4][1]],
+};
+/** 영어 이름. 소문자 높이 112 안에 그린 [너비, 경로] */
+export const WORD: Record<Level, [width: number, path: string]> = {
+  rookie: [640, "M12 112V36A24 24 0 0 1 36 12H84M136 12H180A24 24 0 0 1 204 36V76A24 24 0 0 1 180 100H136A24 24 0 0 1 112 76V36A24 24 0 0 1 136 12ZM268 12H312A24 24 0 0 1 336 36V76A24 24 0 0 1 312 100H268A24 24 0 0 1 244 76V36A24 24 0 0 1 268 12ZM376 -40V112M376 56H428A24 24 0 0 0 452 32V0M428 56A24 24 0 0 1 452 80V112M496 0V112M496 -40V-16M536 56H628V36A24 24 0 0 0 604 12H560A24 24 0 0 0 536 36V76A24 24 0 0 0 560 100H626"],
+  starter: [742, "M104 12H34A22 22 0 0 0 34 56H80A22 22 0 0 1 80 100H8M142 -28V76A24 24 0 0 0 166 100H196M142 12H196M316 0V112M316 12H248A24 24 0 0 0 224 36V76A24 24 0 0 0 248 100H316M356 112V36A24 24 0 0 1 380 12H428M456 -28V76A24 24 0 0 0 480 100H510M456 12H510M538 56H630V36A24 24 0 0 0 606 12H562A24 24 0 0 0 538 36V76A24 24 0 0 0 562 100H628M670 112V36A24 24 0 0 1 694 12H742"],
+  ace: [370, "M104 0V112M104 12H36A24 24 0 0 0 12 36V76A24 24 0 0 0 36 100H104M238 12H168A24 24 0 0 0 144 36V76A24 24 0 0 0 168 100H238M266 56H358V36A24 24 0 0 0 334 12H290A24 24 0 0 0 266 36V76A24 24 0 0 0 290 100H356"],
+  elite: [410, "M12 56H104V36A24 24 0 0 0 80 12H36A24 24 0 0 0 12 36V76A24 24 0 0 0 36 100H102M144 -40V112M184 0V112M184 -40V-16M224 -28V76A24 24 0 0 0 248 100H278M224 12H278M306 56H398V36A24 24 0 0 0 374 12H330A24 24 0 0 0 306 36V76A24 24 0 0 0 330 100H396"],
+};
+/** top: 1부일 때 아래 줄 수. 부가 하나 낮아질 때마다 한 줄씩 준다. */
+export const LOOK: Record<Level, { top: number; cloth: string; line: string; ink: string; rod: string; net: string }> = {
+  rookie: { top: 2, cloth: "#F5DDB8", line: "#C08A48", ink: "#191F28", rod: "#191F28", net: "#7A4A12" },
+  starter: { top: 4, cloth: "#F08A4B", line: "#FFFFFF", ink: "#191F28", rod: "#191F28", net: "#5A1E00" },
+  ace: { top: 3, cloth: "#191F28", line: "#F08A4B", ink: "#FFFFFF", rod: "#F08A4B", net: "#FFFFFF" },
+  elite: { top: 5, cloth: "#F3B944", line: "#191F28", ink: "#191F28", rod: "#191F28", net: "#5A3A00" },
 };
 
-/** 레벨 배지: 농구 유니폼. 색이 레벨, 등번호가 부다. 작게 쓸 때는 영어 이름과 안쪽 목선을 뺀다. */
-export function LevelBadge({ level, division, small = false, className = "" }: { level: Level; division: Division; small?: boolean; className?: string }) {
-  const arc = useId();
+/** 목록에 쓰는 작은 레벨 배지. 색이 레벨, 숫자가 부다. 엘리트는 숫자 대신 로고의 공을 단다. 크게 걸린 배너는 Hanging.tsx의 Banner */
+export function LevelBadge({ level, division, className = "" }: { level: Level; division: Division; className?: string }) {
+  const clip = useId();
   const c = LOOK[level];
-  const size = small ? 1.5 : 1.15;
+  const [mid, number] = NUMBER[division];
+  const size = 64 / 152;
+  const ball = 34 / 25.2;
   return (
-    <svg viewBox="6 0 108 140" role="img" aria-label={`${levelText({ level, division })} 배지`} className={`shrink-0 ${className}`}>
-      <path d={BODY} fill={c.body} stroke={c.edge} strokeWidth="4" strokeLinejoin="round" />
-      <g fill="none" stroke={c.line} strokeWidth={small ? 5 : 3.5} strokeLinejoin="round">
-        <path d={small ? COLLAR.slice(COLLAR.lastIndexOf("M")) : COLLAR} />
-        {!small && <path d={SIDES} />}
+    <svg viewBox="0 0 100 126" role="img" aria-label={`${levelText({ level, division })} 배지`} className={`shrink-0 ${className}`}>
+      <clipPath id={clip}>
+        <path d="M9 7H91V124L50 106L9 124Z" />
+      </clipPath>
+      <g clipPath={`url(#${clip})`} fill="none">
+        <path d="M0 0H100V126H0Z" fill={c.cloth} />
+        <path d="M-10 123.3L50 97L110 123.3" stroke={c.line} strokeWidth="5" />
       </g>
-      {!small && (
-        <>
-          <path id={arc} d="M26 62Q60 47 94 62" fill="none" />
-          <text textAnchor="middle" fontWeight="800" fontSize="11.5" letterSpacing=".4" fill={c.ink}>
-            <textPath href={`#${arc}`} startOffset="50%">
-              {c.word}
-            </textPath>
-          </text>
-        </>
+      {level === "elite" ? (
+        <path d={LOGO_BALL} transform={`translate(${50 - 25.2 * ball} ${54 - 25.2 * ball}) scale(${ball})`} fill={c.ink} />
+      ) : (
+        <path d={number} transform={`translate(${50 - mid * size} ${54 - 76 * size}) scale(${size})`} fill="none" stroke={c.ink} strokeWidth="34" />
       )}
-      <path
-        d={MARK[level === "elite" ? "elite" : division]}
-        transform={`translate(${60 - 16 * size} ${small ? 50 : 68}) scale(${size})`}
-        fill="none"
-        stroke={c.ink}
-        strokeWidth={small ? 8 : 7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <rect x="2" y="2" width="96" height="9" rx="4.5" fill={c.rod} />
     </svg>
   );
 }

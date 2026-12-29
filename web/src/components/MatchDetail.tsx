@@ -2,10 +2,26 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { preloadKakao, shareToKakao } from "@/lib/kakaoShare";
+import { preloadKakao, shareMatch } from "@/lib/kakaoShare";
 import {
-  canRefund, clock, errorText, FACILITIES, feeText, GENDERS, holdText, leaveMatch, lengthText, levelShare, loadMatch, longDay, markSent, MATCH_LEVELS, placeText, setMatchCoupon,
-  shortDay, teamsText, timeText, type MyMatch,
+  canRefund,
+  clock,
+  errorText,
+  FACILITIES,
+  feeText,
+  GENDERS,
+  holdText,
+  leaveMatch,
+  lengthText,
+  levelShare,
+  loadMatch,
+  markSent,
+  MATCH_LEVELS,
+  placeText,
+  setMatchCoupon,
+  shortDay,
+  teamsText,
+  type MyMatch,
 } from "@/lib/match";
 import { LEVEL_LABEL, LEVELS, levelText } from "@/lib/card";
 import { Icon, type IconName } from "./Icon";
@@ -40,9 +56,9 @@ export function MatchDetail({ id }: { id: string }) {
         ) : state === "failed" ? (
           <Failed />
         ) : (
-          <Notice title="없는 매치예요">
+          <Notice title="없는 픽업이에요">
             <Link href="/" className={ctaGray}>
-              다른 매치 보기
+              다른 픽업 보기
             </Link>
           </Notice>
         )}
@@ -69,16 +85,7 @@ export function MatchDetail({ id }: { id: string }) {
       setAsking(false);
     }
   };
-  const invite = async () => {
-    const result = await shareToKakao({
-      message: `${longDay(m.starts_at)} ${timeText(m.starts_at)}에 같이 농구할래요?`,
-      description: `${placeText(m)} · ${feeText(m.fee)}`,
-      url: `${location.origin}/match/${m.id}`,
-      imageUrl: `${location.origin}/brand/share.jpg`,
-      button: "매치 보기",
-    });
-    if (result === "copied") say("링크를 복사했어요");
-  };
+  const invite = () => shareMatch(m, say);
 
   const cancelSheet = asking && (
     <Sheet label="신청 취소" onClose={() => setAsking(false)}>
@@ -88,7 +95,7 @@ export function MatchDetail({ id }: { id: string }) {
           ? "맡아 둔 자리가 다른 사람에게 넘어가요."
           : canRefund(m, now)
             ? "보낸 돈은 전액 돌려드려요. 돌려받을 계좌는 문자로 여쭤볼게요."
-            : "매치 2일 전이 지나서 환불이 어려울 수 있어요. 확인하고 문자로 알려 드릴게요."}
+            : "픽업 2일 전이 지나서 환불이 어려울 수 있어요. 확인하고 문자로 알려 드릴게요."}
         {off > 0 && " 쿠폰은 다시 쓸 수 있어요."}
       </p>
       <div className="mt-6 grid grid-cols-2 gap-2.5">
@@ -142,7 +149,7 @@ export function MatchDetail({ id }: { id: string }) {
         </p>
         <div className="mt-8">
           <Rows>
-            <Row label="매치">
+            <Row label="픽업">
               {shortDay(m.starts_at)} {clock(m.starts_at)}
             </Row>
             {(off > 0 || (waiting && !!m.coupon)) && (
@@ -163,7 +170,7 @@ export function MatchDetail({ id }: { id: string }) {
             <Row label="보내는 이름">{me.name}</Row>
           </Rows>
         </div>
-        <p className={`mt-4 ${sub}`}>매치가 열리지 않으면 전액 돌려드려요</p>
+        <p className={`mt-4 ${sub}`}>픽업이 열리지 않으면 전액 돌려드려요</p>
         <LoginLine next={`/match/${id}`} className="mt-2">로그인하면 다른 휴대폰에서도 볼 수 있어요</LoginLine>
         <Cancel onClick={() => setAsking(true)} />
         {cancelSheet}
@@ -176,13 +183,13 @@ export function MatchDetail({ id }: { id: string }) {
   const joined = me?.status === "paid";
   const status =
     m.status === "canceled"
-      ? "취소된 매치예요"
+      ? "취소된 픽업이에요"
       : me?.status === "refund"
         ? "신청을 취소했어요. 환불은 문자로 알려 드릴게요."
         : m.status === "done"
-          ? "끝난 매치예요"
+          ? "끝난 픽업이에요"
           : started
-            ? "이미 시작한 매치예요"
+            ? "이미 시작한 픽업이에요"
             : joined
               ? "신청을 마쳤어요"
               : null;
@@ -194,7 +201,7 @@ export function MatchDetail({ id }: { id: string }) {
       </Link>
     ) : closed ? (
       <Link href="/" className={ctaGray}>
-        다른 매치 보기
+        다른 픽업 보기
       </Link>
     ) : joined ? (
       <KakaoButton onClick={invite}>친구도 부르기</KakaoButton>
@@ -222,13 +229,13 @@ export function MatchDetail({ id }: { id: string }) {
     <main className="min-h-dvh bg-white">
       <div className="mx-auto max-w-[1104px] lg:px-5">
         <div className="hidden items-center justify-between py-3 lg:flex">
-          <BackLink href="/" label="매치 목록으로" />
+          <BackLink href="/" label="픽업 목록으로" />
           {share}
         </div>
         <div className="relative">
           <VenuePhoto url={m.venue?.photo_url} className="h-[230px] w-full sm:h-[320px] lg:h-[380px] lg:rounded-[20px]" />
           <div className="absolute top-[max(8px,env(safe-area-inset-top))] left-3 rounded-full bg-white/90 lg:hidden [&_a]:ml-0">
-            <BackLink href="/" label="매치 목록으로" />
+            <BackLink href="/" label="픽업 목록으로" />
           </div>
         </div>
 
@@ -246,7 +253,7 @@ export function MatchDetail({ id }: { id: string }) {
               <p className={`mt-0.5 ${sub}`}>{m.venue ? m.venue.address : "장소가 정해지면 문자로 알려 드려요"}</p>
             </header>
 
-            <Section title="매치 정보">
+            <Section title="픽업 정보">
               <Grid>
                 <Info icon="level">{m.level === "any" ? "모든 레벨" : `${MATCH_LEVELS[m.level]} 레벨`}</Info>
                 <Info icon="people">{GENDERS[m.gender]}</Info>
@@ -323,17 +330,17 @@ export function MatchDetail({ id }: { id: string }) {
             <Section title="이렇게 뛰어요">
               <ul className="grid list-disc gap-1.5 pl-5 text-[16px] font-medium text-t2 marker:text-t4">
                 <li>온 사람을 비슷한 인원으로 나눠서 팀을 만들어요</li>
-                <li>팀끼리 돌아가며 뛰고, 이긴 경기가 기록돼요</li>
-                <li>끝나면 같이 뛴 사람에게 한마디를 남겨요. 받은 한마디는 내 시즌에 쌓여요</li>
+                <li>팀끼리 돌아가며 뛰고, 매니저가 득점과 굿플레이를 적어요</li>
+                <li>끝나면 평점이 나와요. 다음엔 같은 팀으로 뛰고 싶은 원픽도 한 명 뽑아요</li>
               </ul>
             </Section>
 
             {m.fee > 0 && (
               <Section title="환불">
                 <Rows>
-                  <Row label="매치 2일 전까지">전액 환불</Row>
+                  <Row label="픽업 2일 전까지">전액 환불</Row>
                   <Row label="그 뒤에는">어려울 수 있어요</Row>
-                  <Row label="매치가 안 열리면">전액 환불</Row>
+                  <Row label="픽업이 안 열리면">전액 환불</Row>
                 </Rows>
               </Section>
             )}

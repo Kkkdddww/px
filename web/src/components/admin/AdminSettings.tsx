@@ -88,7 +88,7 @@ export function AdminSettings() {
 
       <section className="mt-10">
         <h2 className="text-[18px] font-extrabold">체육관</h2>
-        <p className={`mt-0.5 ${sub}`}>사진은 한 번만 넣으면 매치마다 나와요</p>
+        <p className={`mt-0.5 ${sub}`}>사진은 한 번만 넣으면 픽업마다 나와요</p>
         <ul className="mt-2 divide-y divide-line">
           {home.venues.map((v) => (
             <li key={v.id}>

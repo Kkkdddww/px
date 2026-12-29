@@ -6,13 +6,13 @@ import { useEffect, useState } from "react";
 import { COUPON, COUPON_RULE, loadEarly, PHASE_TEXT, phaseOf, timesText, whereText, type EarlyHome } from "@/lib/early";
 import type { Card } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
-import { preloadKakao } from "@/lib/kakaoShare";
-import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
+import { preloadKakao, shareSeason } from "@/lib/kakaoShare";
+import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, teamsText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
 import gym from "../../public/brand/gym.jpg";
 import play from "../../public/brand/play.jpg";
 import season from "../../public/brand/season.jpg";
 import { CouponLink } from "./Coupon";
-import { InviteButton, shareSeason } from "./EarlyForm";
+import { InviteButton } from "./EarlyForm";
 import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
 import { useLogin } from "./Login";
 import { SiteFooter } from "./SiteFooter";
@@ -44,7 +44,7 @@ export function MatchList() {
   }, []);
 
   return (
-    <TabPage active="match" title="농구 매치" action={
+    <TabPage active="match" title="농구 픽업게임" action={
         login?.ready && !login.on && (
           <Link href="/login?next=/" className="-mr-2 flex h-11 items-center px-2 text-[16px] font-semibold">
             로그인
@@ -73,7 +73,7 @@ function Body({ list, early, card, now }: { list: Item[]; early: EarlyHome; card
         <Hero
           image={play}
           href={`/match/${top.id}`}
-          eyebrow={top.joined ? "내 다음 매치" : "가장 가까운 한 자리"}
+          eyebrow={top.joined ? "내 다음 픽업" : "가장 가까운 한 자리"}
           title={top.joined ? `${whenText(top.starts_at, now)}에 만나요` : `${whenText(top.starts_at, now)}, ${top.left}자리 남았어요`}
           text={top.joined ? placeText(top) : `${placeText(top)}, ${feeText(top.fee)}`}
         />
@@ -86,7 +86,7 @@ function Body({ list, early, card, now }: { list: Item[]; early: EarlyHome; card
               <br />한 시즌이 돼요
             </>
           }
-          text={list.length ? "지금 열린 매치는 자리가 다 찼어요" : "다음 매치를 준비하고 있어요"}
+          text={list.length ? "지금 열린 픽업은 자리가 다 찼어요" : "다음 픽업을 준비하고 있어요"}
         />
       )}
       {opened && (early.coupons ?? 0) > 0 && (
@@ -94,11 +94,11 @@ function Body({ list, early, card, now }: { list: Item[]; early: EarlyHome; card
           <CouponLink count={early.coupons!} />
         </div>
       )}
-      {opened && phaseOf(now) === "test" && <p className={`mt-3 ${sub}`}>2월은 테스트 매치예요. 3월에 정식으로 열어요.</p>}
+      {opened && phaseOf(now) === "test" && <p className={`mt-3 ${sub}`}>2월은 테스트 픽업이에요. 3월에 정식으로 열어요.</p>}
       {opened && <Days list={list} now={now} />}
       {opened && (
         <Link href="/season" className="mt-6 flex min-h-11 items-center justify-between gap-4">
-          <span className={sub}>{early.mine ? "새 매치가 열리면 문자로 알려 드려요" : list.length ? "맞는 시간이 없나요?" : "원하는 시간과 동네를 알려 주세요"}</span>
+          <span className={sub}>{early.mine ? "새 픽업이 열리면 문자로 알려 드려요" : list.length ? "맞는 시간이 없나요?" : "원하는 시간과 동네를 알려 주세요"}</span>
           <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">{early.mine ? "바꾸기" : "열리면 알림 받기"}</span>
         </Link>
       )}
@@ -112,12 +112,12 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
   const { toast, say } = useToast();
   const phase = phaseOf(now);
   return (
-    <section aria-label="시즌 1 사전등록">
+    <section aria-label="픽업 알림">
       <Hero tall image={season} title={PHASE_TEXT[phase].title} text={PHASE_TEXT[phase].text} />
       {mine ? (
         <div className="mt-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-[19px] font-bold tracking-[-0.4px]">사전등록했어요</h2>
+            <h2 className="text-[19px] font-bold tracking-[-0.4px]">픽업 알림을 켰어요</h2>
             <Link href="/season" className="flex h-11 items-center text-[16px] font-semibold text-[#6B7684]">
               바꾸기
             </Link>
@@ -163,12 +163,12 @@ function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 },
           <p className="mt-4 text-[17px] leading-snug font-semibold">
             원하는 시간과 동네를 고르면
             <br />
-            매치가 열릴 때 문자로 알려 드려요
+            픽업이 열릴 때 문자로 알려 드려요
           </p>
           <Link href="/season" className={`mt-4 ${cta}`}>
-            사전등록하기
+            픽업 알림 받기
           </Link>
-          {event && <p className={`mt-3 text-center ${sub}`}>등록하고 친구를 부르면 {COUPON.amount} 쿠폰도 드려요</p>}
+          {event && <p className={`mt-3 text-center ${sub}`}>알림을 켜고 친구를 부르면 {COUPON.amount} 쿠폰도 드려요</p>}
         </>
       )}
       {count && <p className={`mt-3 ${mine ? "" : "text-center"} ${sub}`}>지금 {count}명이 기다리고 있어요</p>}
@@ -203,7 +203,7 @@ function Days({ list, now }: { list: Item[]; now: number }) {
   const groups = [...has].filter((key) => key >= day).sort();
 
   return (
-    <section aria-label="날짜별 매치">
+    <section aria-label="날짜별 픽업">
       <div className="-mx-5 mt-4 flex gap-0.5 overflow-x-auto px-3.5 [scrollbar-width:none] md:mx-0 md:justify-between md:px-0">
         {nextDays(now).map((at, i) => {
           const key = dayKey(at);
@@ -217,7 +217,7 @@ function Days({ list, now }: { list: Item[]; now: number }) {
                 if (on && el?.parentElement) el.parentElement.scrollLeft = el.offsetLeft - (el.parentElement.clientWidth - el.offsetWidth) / 2;
               }}
               aria-pressed={on}
-              aria-label={`${longDay(at)}${has.has(key) ? ", 매치 있음" : ""}`}
+              aria-label={`${longDay(at)}${has.has(key) ? ", 픽업 있음" : ""}`}
               onClick={() => setDay(key)}
               className={`relative h-[66px] w-[47px] shrink-0 rounded-[14px] pt-2 text-center ${on ? "bg-t1 text-white" : ""}`}
             >
@@ -246,7 +246,7 @@ function Days({ list, now }: { list: Item[]; now: number }) {
       )}
 
       {!has.has(day) && (
-        <p className={`mt-4 ${sub}`}>{!list.length ? "날짜가 정해지면 여기에 올라와요" : groups.length ? "이날은 매치가 없어요. 다음 매치를 보여 드릴게요." : "이날부터는 아직 매치가 없어요"}</p>
+        <p className={`mt-4 ${sub}`}>{!list.length ? "날짜가 정해지면 여기에 올라와요" : groups.length ? "이날은 픽업이 없어요. 다음 픽업을 보여 드릴게요." : "이날부터는 아직 픽업이 없어요"}</p>
       )}
       {groups.map((key) => (
         <div key={key} className="mt-4">
@@ -263,20 +263,20 @@ function Days({ list, now }: { list: Item[]; now: number }) {
 }
 
 const STEPS = [
-  ["날짜를 고르고 신청해요", "혼자 와도 돼요. 팀은 저희가 나눠요"],
-  ["참가비를 보내면 자리가 잡혀요", "매치가 안 열리면 전액 돌려드려요"],
-  ["빌린 체육관에서 5대5로 뛰어요", "끝나면 기록과 한마디가 내 시즌에 쌓여요"],
+  ["보고 바로 신청해요", "시간, 수준, 남은 자리가 다 적혀 있어요"],
+  ["참가비를 보내면 자리가 잡혀요", "픽업이 안 열리면 전액 돌려드려요"],
+  ["가서 뛰면 돼요", "팀은 온 사람끼리 나누고, 끝나면 내 평점이 나와요"],
 ];
 
 /** 처음 온 사람과 검색 엔진에게: 탭인이 무엇인지. 뛰는 방법은 신청할 매치가 생긴 뒤에 보여 준다. */
 function About({ opened }: { opened: boolean }) {
   return (
     <section className="mt-9">
-      <h2 className="text-[17px] font-bold">혼자 와도 되는 농구 매치</h2>
-      <p className={`mt-1 text-pretty ${sub}`}>탭인은 농구 매치 소셜 플랫폼이에요. 체육관을 빌리고 사람을 모아서, 혼자 신청해도 같이 뛸 팀이 생겨요.</p>
+      <h2 className="text-[17px] font-bold">픽업게임을 더 편하게</h2>
+      <p className={`mt-1 text-pretty ${sub}`}>시간, 체육관, 수준, 참가비를 한눈에 보고 한 자리만 신청하세요. 혼자 와도 팀을 나눠 드려요.</p>
       {opened ? (
         <>
-          <h2 className="mt-9 text-[17px] font-bold">매치는 이렇게 뛰어요</h2>
+          <h2 className="mt-9 text-[17px] font-bold">픽업은 이렇게 뛰어요</h2>
           <ol className="mt-3 space-y-4">
             {STEPS.map(([title, text], i) => (
               <li key={title} className="flex gap-3">
@@ -330,7 +330,7 @@ function MatchRow({ match: m }: { match: Item }) {
       badge={m.joined ? "신청했어요" : full ? "마감" : few ? `${m.left}자리 남음` : undefined}
       hot={few || m.joined}
       name={placeText(m)}
-      strong="5대5"
+      strong={teamsText(m.capacity)}
       text={`${MATCH_LEVELS[m.level]}, ${feeText(m.fee)}`}
       photo={m.venue?.photo_url ?? null}
       dim={full}

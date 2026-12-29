@@ -1,0 +1,38 @@
+/* 매니저, MY, 레벨, 원픽 뽑기 화면이 같이 쓰는 바탕과 조각 */
+.screen {
+  --ink: #191f28;
+  --t2: #4e5968;
+  --sub: #6b7684;
+  --fill: #f2f4f6;
+  --orange: #f08a4b;
+  --deep: #b4531d;
+  --pad: 24px;
+  position: relative; display: flex; flex-direction: column; width: 100%; max-width: 430px; min-height: 100dvh; margin: 0 auto;
+  background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.4;
+}
+.screen button { cursor: pointer; touch-action: manipulation; }
+.screen button:disabled { cursor: default; }
+.screen button:focus-visible, .screen a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 6px; }
+
+.label { font-size: 13px; color: var(--sub); }
+.h1 { font-size: 28px; line-height: 1.25; font-weight: 800; letter-spacing: -1px; }
+.head { font-size: 17px; line-height: 1.25; font-weight: 800; letter-spacing: -0.4px; }
+.cta { display: flex; width: 100%; height: 56px; align-items: center; justify-content: center; border-radius: 16px; background: var(--orange); color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+.cta:active { background: #e27b3b; }
+.cta:disabled { background: var(--fill); color: var(--sub); }
+.skip { display: block; height: 44px; margin: 6px auto 0; padding: 0 12px; color: var(--sub); }
+
+/* 번호판에 원을 그리는 화면: 위에 묻는 말, 가운데 번호판, 아래 버튼 */
+.ask { padding: 26px var(--pad) 22px; }
+.ask .h1 { margin-top: 4px; }
+.team { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 18px 30px 14px; }
+.team > span { position: absolute; left: var(--pad); top: 14px; font-size: 13px; }
+.team button { height: 88px; display: grid; place-items: center; cursor: inherit; }
+.send { margin-top: auto; padding: 16px var(--pad) max(24px, env(safe-area-inset-bottom)); text-align: center; color: var(--t2); }
+.send b { font-weight: 700; color: var(--ink); }
+.send .cta { margin-top: 14px; }
+
+@media (max-width: 359px) {
+  .screen { --pad: 20px; }
+  .team { padding: 18px 14px 14px; }
+}

@@ -84,14 +84,14 @@ export function MatchApply({ id }: { id: string }) {
           전화번호
           <input value={phoneText(phone)} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="010-0000-0000" className={field} />
         </label>
-        <p className={`mt-2.5 ${sub}`}>매치와 환불을 알릴 때만 써요</p>
+        <p className={`mt-2.5 ${sub}`}>픽업과 환불을 알릴 때만 써요</p>
         {!!match.coupon && (
           <section className="mt-9">
             <h2 className="mb-2 text-[15px] font-bold">쿠폰</h2>
             <Ticket amount={feeText(match.coupon)} text={match.fee > match.coupon ? `${feeText(match.fee - match.coupon)}만 보내면 돼요` : "참가비를 안 내도 돼요"} stub="쓸게요" />
           </section>
         )}
-        {match.fee > 0 && <p className={`mt-6 ${sub}`}>매치 2일 전까지 취소하면 전액 돌려드려요. 그 뒤에는 환불이 어려울 수 있어요.</p>}
+        {match.fee > 0 && <p className={`mt-6 ${sub}`}>픽업 2일 전까지 취소하면 전액 돌려드려요. 그 뒤에는 환불이 어려울 수 있어요.</p>}
       </StepPage>
       {toast}
     </form>

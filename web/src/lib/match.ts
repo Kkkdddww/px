@@ -1,5 +1,7 @@
 // 매치: 목록, 신청, 끝난 뒤 투표, 프로필. SQL: 20270105000000_matches.sql
-import { cardTitle, fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, LEVELS, type Division, type Level, type Position, type Stats } from "./card";
+import { fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, LEVELS, type Division, type Level } from "./card";
+import type { Shape } from "./draw";
+import type { DayRow } from "./records";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
 export type MatchStatus = "open" | "confirmed" | "done" | "canceled";
@@ -69,22 +71,39 @@ export interface AfterMatch {
   closed: boolean;
   wins: number;
   losses: number;
-  people: { id: string; name: string }[];
-  vote: { mvp: string | null; praises: Record<string, PraiseKey[]> } | null;
+  /** 뛴 경기 수. 비긴 경기도 센다 */
+  played?: number;
+  /** 내 팀과 조끼 번호. 번호를 나누지 않은 픽업에는 없다 */
+  team?: number | null;
+  no?: number | null;
+  people: { id: string; name: string; team?: number | null; no?: number | null }[];
+  vote: { mvp: string | null; shape?: unknown; praises: Record<string, PraiseKey[]> } | null;
   nth: number;
   /** 내가 받은 칭찬. 투표가 끝나야 나온다. */
   praises: Praises | null;
   mvp: string[] | null;
+  /** 내가 원픽이다 */
+  star?: boolean;
 }
 
+/** 아래쪽 여섯은 20270114000000_records.sql을 실행한 뒤에 나온다 */
 export interface PastMatch {
   id: string;
   starts_at: string;
   place: string;
   wins: number;
   losses: number;
+  /** 원픽 */
   mvp: boolean;
   praises: Praises;
+  team?: number | null;
+  no?: number | null;
+  /** 그날 기록. 매니저가 적지 않은 픽업에는 없다 */
+  day?: DayRow | null;
+  can_vote?: boolean;
+  voted?: boolean;
+  /** 원픽일 때 받은 원 */
+  circles?: { team: number | null; shape: unknown }[] | null;
 }
 export const INTRO_POSITIONS = { guard: "가드", forward: "포워드", center: "센터" } as const;
 export type IntroPosition = keyof typeof INTRO_POSITIONS;
@@ -136,8 +155,9 @@ export async function loadAfter(id: string): Promise<AfterMatch> {
   if (!supabase || !(await supabase.auth.getSession()).data.session) throw new Error("not_attended");
   return rpc("match_after", { p_id: id });
 }
-export const sendVote = (id: string, mvp: string | null, praises: Record<string, PraiseKey[]>) =>
-  rpc<null>("match_vote", { p_id: id, p_mvp: mvp, p_praises: praises });
+/** 원픽으로 고른 상대 팀 사람과 손으로 그린 원, 우리 팀에게 남긴 한마디. 다시 보내면 통째로 바뀐다. */
+export const sendPick = (id: string, target: string | null, shape: Shape | null, praises: Record<string, PraiseKey[]>) =>
+  rpc<null>("match_pick", { p_id: id, p_target: target, p_shape: shape, p_praises: praises });
 
 /** 처음 온 사람에게 계정을 만들지 않도록, 이미 기록이 있을 수 있는 브라우저에서만 묻는다. */
 export async function loadProfile(): Promise<Profile | null> {
@@ -201,26 +221,19 @@ export const PRAISE_TEXT: Record<PraiseKey, string> = {
   unselfish: "욕심내지 않아요",
   care: "처음 온 사람을 챙겨요",
 };
-
-/** 지난 매치를 모아 프로필 숫자로 만든다. */
-export function sumUp(past: PastMatch[]) {
-  const count = (k: PraiseKey) => past.reduce((a, m) => a + (m.praises[k] ?? 0), 0);
-  const wins = past.reduce((a, m) => a + m.wins, 0);
-  const games = wins + past.reduce((a, m) => a + m.losses, 0);
-  const stats = SKILL_PRAISES.map(count) as Stats;
-  const hearts = HEART_PRAISES.map((key) => ({ key, count: count(key) })).sort((a, b) => b.count - a.count);
-  return {
-    played: past.length,
-    wins,
-    losses: games - wins,
-    mvps: past.filter((m) => m.mvp).length,
-    /** 5번 뛰기 전에는 우연이 커서 보여 주지 않는다 */
-    winRate: past.length >= 5 && games ? Math.round((wins / games) * 100) : null,
-    stats,
-    hearts,
-    praises: stats.reduce((a, b) => a + b, 0) + hearts.reduce((a, h) => a + h.count, 0),
-  };
-}
+/** "우리 팀이 본 나는" 다음에 오는 말과, 횟수 앞에 붙는 짧은 이름 */
+export const PRAISE_WHO: Record<PraiseKey, [who: string, short: string]> = {
+  shot: ["슛이 좋은 사람", "슛"],
+  dribble: ["드리블이 좋은 사람", "드리블"],
+  pass: ["패스가 좋은 사람", "패스"],
+  defense: ["수비가 단단한 사람", "수비"],
+  stamina: ["끝까지 뛰는 사람", "체력"],
+  again: ["또 같이 뛰고 싶은 사람", "또 같이"],
+  manner: ["매너가 좋은 사람", "매너"],
+  mood: ["분위기를 살리는 사람", "분위기"],
+  unselfish: ["욕심내지 않는 사람", "양보"],
+  care: ["처음 온 사람을 챙기는 사람", "챙김"],
+};
 
 /** 지난 매치를 시즌별로 묶는다. 최근 시즌부터 */
 export function bySeason(past: PastMatch[]) {
@@ -233,9 +246,11 @@ export function bySeason(past: PastMatch[]) {
   return [...seasons.values()].sort((a, b) => b.from - a.from);
 }
 
-const TIMES = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+const COUNT = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+/** 4, "명" → "네 명", 12, "명" → "12명" */
+export const countText = (n: number, unit: string) => (COUNT[n] ? `${COUNT[n]} ${unit}` : `${n}${unit}`);
 /** 3 → "세 번", 12 → "12번" */
-export const timesText = (n: number) => (TIMES[n] ? `${TIMES[n]} 번` : `${n}번`);
+export const timesText = (n: number) => countText(n, "번");
 /** "세 번 이기고 한 번 졌어요" */
 export function recordText(wins: number, losses: number): string {
   if (!wins && !losses) return "잘 뛰었어요";
@@ -243,11 +258,6 @@ export function recordText(wins: number, losses: number): string {
   if (!wins) return `${timesText(losses)} 졌지만 잘 뛰었어요`;
   return `${timesText(wins)} 이기고 ${timesText(losses)} 졌어요`;
 }
-
-export const STYLE_MIN = 5;
-/** 받은 능력치 칭찬으로 정하는 별명. 5번 받기 전에는 null */
-export const playStyle = (stats: Stats, position: Position = "SG") =>
-  stats.reduce((a, b) => a + b, 0) >= STYLE_MIN ? cardTitle({ stats, position }) : null;
 
 /** 석 달짜리 시즌. 12~2월은 12월이 있는 해의 겨울 시즌 */
 export function seasonOf(at: string | number) {
@@ -320,10 +330,9 @@ export const MATCH_LEVELS: Record<MatchLevel, string> = {
 };
 export const GENDERS: Record<Gender, string> = { all: "남녀 모두", female: "여자", male: "남자" };
 
-/** 온 사람 수로 나눌 팀 수 (한 팀 5명쯤, 2~4팀) */
-export const teamCount = (people: number) => Math.min(4, Math.max(2, Math.round(people / 5)));
-const KOREAN_COUNT = ["", "한", "두", "세", "네"];
-export const teamsText = (capacity: number) => `5대5, ${KOREAN_COUNT[teamCount(capacity)]} 팀`;
+/** 온 사람 수로 나눌 팀 수. 픽업게임은 보통 18~21명이 세 팀으로 돌아가며 뛰어서 23명까지 세 팀으로 둔다. */
+export const teamCount = (people: number) => (people < 13 ? 2 : people < 24 ? 3 : 4);
+export const teamsText = (capacity: number) => `5대5, ${countText(teamCount(capacity), "팀")}`;
 
 /** 전액 돌려받을 수 있는 때인지 (매치 2일 전까지) */
 export const canRefund = (m: Pick<Match, "starts_at">, now: number) => now <= Date.parse(m.starts_at) - 2 * 86400_000;
@@ -346,22 +355,27 @@ export function phoneText(v: string): string {
 const ERRORS: Record<string, string> = {
   invalid_name: "이름을 확인해 주세요",
   invalid_phone: "휴대폰 번호를 확인해 주세요",
-  match_not_found: "없는 매치예요",
-  match_closed: "신청이 끝난 매치예요",
+  match_not_found: "없는 픽업이에요",
+  match_closed: "신청이 끝난 픽업이에요",
   match_full: "자리가 다 찼어요",
   already_joined: "이미 신청한 번호예요",
   no_account: "아직 입금받을 계좌가 없어요",
   hold_expired: "입금 기한이 지났어요. 다시 신청해 주세요.",
   no_coupon: "쓸 수 있는 쿠폰이 없어요",
   vote_closed: "투표가 끝났어요",
+  invalid_vote: "명단이 바뀌었어요. 새로고침하고 다시 뽑아 주세요.",
   venue_required: "먼저 체육관을 정해 주세요",
   past_time: "이미 지난 시간이에요",
   too_small: "이미 신청한 사람보다 인원이 적어요",
   fee_locked: "신청한 사람이 있어서 참가비는 바꿀 수 없어요",
-  too_early: "매치가 시작한 뒤에 끝낼 수 있어요",
+  too_early: "픽업이 시작한 뒤에 끝낼 수 있어요",
   nobody_attended: "온 사람을 먼저 체크해 주세요",
   not_enough_matches: "3번 뛴 뒤부터 맞출 수 있어요",
   no_profile: "사이트로 신청한 적이 없는 사람이에요",
+  link_not_found: "열 수 없는 링크예요. 운영진에게 새 링크를 받아 주세요.",
+  manager_closed: "기록할 수 있는 시간이 지났어요. 운영진에게 말해 주세요.",
+  changed_elsewhere: "다른 폰에서 먼저 적었어요. 새로고침해 주세요.",
+  invalid_record: "기록이 너무 커서 저장하지 못했어요",
 };
 export function errorText(e: unknown): string {
   const code = e instanceof Error ? e.message : "";

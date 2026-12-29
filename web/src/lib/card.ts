@@ -38,18 +38,18 @@ export interface LevelStep {
   division: Division;
 }
 export const LEVEL_LABEL: Record<Level, string> = { rookie: "루키", starter: "스타터", ace: "에이스", elite: "엘리트" };
-/** 낮은 것부터 10단계. 본인이 고를 때와 운영자가 볼 때 같은 문장을 쓴다. */
-export const LEVEL_STEPS: (LevelStep & { text: string })[] = [
-  { level: "rookie", division: 2, text: "농구를 이제 시작했어요" },
-  { level: "rookie", division: 1, text: "규칙을 알고 5대5를 해 봤어요" },
-  { level: "starter", division: 4, text: "빈 곳으로 움직여서 슛을 던져요" },
-  { level: "starter", division: 3, text: "맡은 사람을 따라다니며 막아요" },
-  { level: "starter", division: 2, text: "속공과 리바운드에 꾸준히 참여해요" },
-  { level: "starter", division: 1, text: "드리블로 한 명은 제칠 수 있어요" },
-  { level: "ace", division: 3, text: "스크린과 도움 수비를 알고 움직여요" },
-  { level: "ace", division: 2, text: "공격과 수비 모두 제 몫을 해요" },
-  { level: "ace", division: 1, text: "동호회 경기에서 공격을 이끌어요" },
-  { level: "elite", division: 1, text: "대회에서 만나는 센 상대에게도 통해요" },
+/** 낮은 것부터 10단계. text는 레벨을 고를 때 읽는 한 줄이고, like는 어떤 모습인지 보여 주는 예시다. 예시로 레벨을 정하지는 않는다. */
+export const LEVEL_STEPS: (LevelStep & { text: string; like: string[] })[] = [
+  { level: "rookie", division: 2, text: "농구를 이제 시작했어요", like: ["골대 가까이에서 슛을 던져 봐요", "내가 막을 사람을 찾아요", "공을 받으러 다가가요"] },
+  { level: "rookie", division: 1, text: "규칙을 알고 5대5를 해 봤어요", like: ["앞이 비면 슛을 던져요", "맡은 사람 앞에 서요", "공격과 수비가 바뀌면 같이 뛰어요"] },
+  { level: "starter", division: 4, text: "빈 곳으로 움직여서 슛을 던져요", like: ["빈 곳에서 받아 바로 던져요", "상대와 골대 사이를 지켜요", "패스하고 나서 자리를 옮겨요"] },
+  { level: "starter", division: 3, text: "맡은 사람을 따라다니며 막아요", like: ["슛이 막히면 패스를 찾아요", "맡은 사람을 놓치지 않아요", "골대 쪽으로 뛰어들며 받아요"] },
+  { level: "starter", division: 2, text: "속공과 리바운드에 꾸준히 참여해요", like: ["속공 때 앞으로 먼저 달려요", "슛이 올라가면 자리부터 잡아요", "마지막 경기까지 뛰어다녀요"] },
+  { level: "starter", division: 1, text: "드리블로 한 명은 제칠 수 있어요", like: ["제친 뒤에 슛과 패스 중에 골라요", "돌파하는 상대 앞을 막아서요", "동료가 들어올 자리를 비워 줘요"] },
+  { level: "ace", division: 3, text: "스크린과 도움 수비를 알고 움직여요", like: ["스크린을 받아서 슛까지 가요", "동료가 뚫리면 도우러 가요", "공이 없을 때 스크린을 서요"] },
+  { level: "ace", division: 2, text: "공격과 수비 모두 제 몫을 해요", like: ["안에서도 밖에서도 점수를 내요", "상대가 잘하는 쪽을 막아요", "동료에게 자리를 말로 알려 줘요"] },
+  { level: "ace", division: 1, text: "동호회 경기에서 공격을 이끌어요", like: ["점수가 필요할 때 만들어 내요", "상대 팀 에이스를 맡아요", "경기 속도를 조절해요"] },
+  { level: "elite", division: 1, text: "대회에서 만나는 센 상대에게도 통해요", like: ["두 명이 붙어도 답을 찾아요", "가드도 센터도 막을 수 있어요", "팀 전체를 움직이게 해요"] },
 ];
 export const levelIndex = (c: LevelStep) => LEVEL_STEPS.findIndex((s) => s.level === c.level && s.division === c.division);
 
