@@ -190,6 +190,20 @@ describe("견줄 두 사람", () => {
     }
   });
 
+  it("2시간에 아홉 경기면 첫 경기부터 마지막 경기까지 하나씩이라 열여덟 명이 모두 나온다. 사람이 적으면 가운데 경기부터 쓴다", () => {
+    const nine = GAMES.slice(0, 9);
+    for (let seed = 1; seed <= 200; seed++) {
+      const r = dice(seed);
+      const list = duos(everyone(level(r)), nine, r);
+      expect(list.map((p) => p.game)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      expect(new Set(list.flatMap((p) => p.two)).size).toBe(18);
+    }
+    expect(duos(everyone().slice(0, 16), nine, dice(3)).map((p) => p.game)).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(duos(everyone().slice(0, 15), nine, dice(3)).map((p) => p.game)).toEqual([2, 3, 4, 5, 6, 7, 8]);
+    // 여섯 경기를 마치고 다시 고르면 남은 세 경기만 쓴다
+    expect(duos(everyone().slice(0, 6).map((p) => ({ ...p, from: 7 })), nine, dice(3)).map((p) => p.game)).toEqual([7, 8, 9]);
+  });
+
   it("레벨이 비슷한 둘을 고른다", () => {
     const people = everyone((i) => Math.floor(i / 2));
     const gaps = duos(people, GAMES, dice(7)).map(({ two: [a, b] }) => Math.abs(by(people, a).level - by(people, b).level));

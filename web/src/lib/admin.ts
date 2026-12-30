@@ -2,6 +2,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { fixLevels, type Division, type Level } from "./card";
 import type { EarlyRow } from "./early";
+import type { Contact, Costs, GymDetail, GymInput, GymList } from "./gyms";
 import type { Opened } from "./keeper";
 import type { Night, Report } from "./manager";
 import type { Gender, Match, MatchLevel, Venue } from "./match";
@@ -96,6 +97,18 @@ export const saveVenue = ({ id, ...p }: Omit<Venue, "id"> & { id: string | null 
 export const saveAccount = (a: Account) => rpc<null>("admin_save_account", { p_bank: a.bank, p_number: a.number, p_holder: a.holder });
 export const loadEarlyRows = () => rpc<EarlyRow[]>("admin_early");
 export const dropEarly = (id: string, fake = false) => rpc<null>("admin_drop_early", { p_id: id, ...(fake && { p_fake: true }) });
+
+// ───────────── 코트 관리 (20270115000000_gyms.sql) ─────────────
+
+export const loadGyms = () => rpc<GymList>("admin_gyms");
+export const loadGym = (id: string) => rpc<GymDetail>("admin_gym", { p_id: id });
+export const saveGym = (id: string | null, p: GymInput) => rpc<string>("admin_save_gym", { p_id: id, p });
+export const logGym = (id: string, p: Contact) => rpc<null>("admin_log_gym", { p_id: id, p });
+/** 픽업을 올릴 때 고르는 체육관으로 만든다 */
+export const openGym = (id: string) => rpc<string>("admin_gym_venue", { p_id: id });
+export const saveCosts = (c: Costs) => rpc<null>("admin_save_costs", { p_fee: c.fee, p_manager: c.manager });
+/** 오늘 연락하거나 정할 코트의 수. SQL을 실행하기 전이면 0 */
+export const gymsDue = () => rpc<number>("admin_gym_due").catch(() => 0);
 
 // ───────────── 매니저 기록지와 레벨 ─────────────
 

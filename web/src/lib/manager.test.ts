@@ -11,13 +11,30 @@ const start = (count = 18, seed = 7) => m.begin(m.deal(m.checkAll(m.newNight(120
 
 describe("출석과 조끼", () => {
   it("온 사람만 섞어서 인원이 비슷한 팀으로 나누고, 팀마다 1번부터 번호를 준다", () => {
-    for (const [count, teams] of [[2, 2], [12, 2], [13, 3], [18, 3], [23, 3], [24, 4]]) {
+    for (const [count, teams] of [[2, 2], [12, 2], [14, 2], [15, 3], [18, 3], [23, 3], [24, 4]]) {
       const n = m.deal(m.checkAll(m.newNight(120, "폰"), crowd(count)), dice(count));
       expect(m.teamsOf(n)).toBe(teams);
       const sizes = Array.from({ length: teams }, (_, t) => m.squad(n, t, 1).map((p) => p.no));
       expect(Math.max(...sizes.map((s) => s.length)) - Math.min(...sizes.map((s) => s.length))).toBeLessThanOrEqual(1);
       sizes.forEach((nos) => expect(nos).toEqual(nos.map((_, i) => i + 1)));
     }
+  });
+
+  it("팀마다 실력이 비슷하고, 번호로는 레벨을 알 수 없다", () => {
+    const first = Array(10).fill(0);
+    for (let seed = 1; seed <= 200; seed++) {
+      const n = m.deal(m.checkAll(m.newNight(120, "폰"), crowd(18)), dice(seed * 31));
+      const line = n.here.map((p) => p.level).sort((a, b) => b - a);
+      // 레벨 순서로 셋씩 묶으면 팀마다 그 묶음에서 한 명씩 있다. 그래서 두 팀의 레벨 합은 묶음 안의 차이보다 더 벌어지지 않는다
+      const most = [0, 3, 6, 9, 12, 15].reduce((sum, i) => sum + line[i] - line[i + 2], 0);
+      const sums = [0, 1, 2].map((t) => m.squad(n, t, 1).reduce((sum, p) => sum + p.level, 0));
+      expect(Math.max(...sums) - Math.min(...sums)).toBeLessThanOrEqual(most);
+      n.here.filter((p) => p.no === 1).forEach((p) => first[p.level]++);
+    }
+    // 1번을 받는 사람의 레벨이 한쪽으로 쏠리지 않는다
+    const all = crowd(18).map((p) => m.check(m.newNight(120, "폰"), p).here[0].level);
+    const mean = first.reduce((sum, count, level) => sum + count * level, 0) / 600;
+    expect(Math.abs(mean - all.reduce((a, b) => a + b, 0) / 18)).toBeLessThan(0.4);
   });
 
   it("누르면 온 사람이 되고 다시 누르면 빠진다. 레벨을 모르면 스타터 2부로 본다", () => {
@@ -38,7 +55,8 @@ describe("출석과 조끼", () => {
     expect(m.squad(again, new1.team, 1).map((p) => p.no)).toEqual([1, 2, 3, 4, 5, 6].slice(0, m.squad(again, new1.team, 1).length));
     const twelve = m.dress(m.checkAll(m.newNight(120, "폰"), crowd(12)), dice(6));
     expect(m.teamsOf(twelve)).toBe(2);
-    expect(m.teamsOf(m.dress(m.checkAll(twelve, crowd(13)), dice(6)))).toBe(3);
+    expect(m.teamsOf(m.dress(m.checkAll(twelve, crowd(14)), dice(6)))).toBe(2);
+    expect(m.teamsOf(m.dress(m.checkAll(twelve, crowd(15)), dice(6)))).toBe(3);
     expect(m.checkAll(n, crowd(18)).here.filter((p) => p.no)).toHaveLength(17);
   });
 
@@ -105,7 +123,7 @@ describe("경기", () => {
 });
 
 /** 하룻밤을 끝까지 적는다 */
-function evening(count: number, seed: number, games = 12) {
+function evening(count: number, seed: number, games = 9) {
   const r = dice(seed);
   let n = start(count, seed);
   for (let g = 1; g <= games; g++) {
@@ -123,19 +141,24 @@ function evening(count: number, seed: number, games = 12) {
 }
 
 describe("하룻밤", () => {
-  it("열여덟 명이 열두 경기를 뛰면 모두 여덟 경기를 뛰고, 한 번씩 견줘지고, 평점을 받는다", () => {
+  it("2시간이면 아홉 경기다", () => {
+    expect([60, 90, 120, 150, 180].map((x) => m.gamesIn(x))).toEqual([3, 6, 9, 11, 14]);
+    expect([60, 90, 120].map((x) => m.gamesIn(x, true))).toEqual([4, 8, 12]);
+  });
+
+  it("열여덟 명이 아홉 경기를 뛰면 모두 여섯 경기를 뛰고, 한 번씩 견줘지고, 평점을 받는다", () => {
     for (let seed = 1; seed <= 20; seed++) {
       const n = evening(18, seed);
-      expect(n.duos.map((d) => d.game)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11]);
+      expect(n.duos.map((d) => d.game)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
       const out = m.report({ ...n, star: { id: "s3", shape: madeUp(4) } });
       expect(out.results).toHaveLength(18);
       out.results.forEach((r) => {
-        expect(r).toMatchObject({ played: 8, short: false });
+        expect(r).toMatchObject({ played: 6, short: false });
         expect(r.peer).not.toBeNull();
-        expect(r.win + r.lose).toBeLessThanOrEqual(8);
+        expect(r.win + r.lose).toBeLessThanOrEqual(6);
         expect(r.level).toBe(n.here.find((p) => p.id === r.id)!.level);
       });
-      expect(out.games).toHaveLength(12);
+      expect(out.games).toHaveLength(9);
       expect(out.star).toBe("s3");
       out.games.forEach((g, i) => {
         const [a, b] = m.scoreOf(n, i + 1);
@@ -155,7 +178,7 @@ describe("하룻밤", () => {
     expect(m.squad(n, late.team, 3)).toHaveLength(5);
     expect(m.squad(n, late.team, 4)).toHaveLength(6);
     const known = n.duos.filter((d) => d.game <= 3);
-    expect(known).toHaveLength(1);
+    expect(known.map((d) => d.game)).toEqual([2, 3]);
     expect(n.duos.flatMap((d) => d.two)).toContain("늦은");
     expect(new Set(n.duos.flatMap((d) => d.two)).size).toBe(n.duos.length * 2);
   });
@@ -198,7 +221,7 @@ describe("하룻밤", () => {
     const end = m.finished(evening(18, 8));
     expect(end.unsent).toBe(false);
     const again = m.fixed(m.press(m.fix(end, 2), { team: end.games[1].a, no: 1, kind: 3 }, T0));
-    expect(again).toMatchObject({ stage: "end", now: 12, unsent: true });
+    expect(again).toMatchObject({ stage: "end", now: 9, unsent: true });
     expect(m.tapsOf(again, 2).at(-1)!.at).toBeNull();
     expect(m.scoreOf(again, 2)[0]).toBe(m.scoreOf(end, 2)[0] + 3);
     expect(m.fixed(m.fix(evening(18, 8), 2))).toMatchObject({ stage: "done", unsent: false });
@@ -206,6 +229,72 @@ describe("하룻밤", () => {
 
   it("모르는 모양의 기록지는 열지 않는다", () => {
     for (const bad of [null, undefined, {}, [], "x", { v: 1 }, { ...m.newNight(120, "폰"), taps: null }, { ...m.newNight(120, "폰"), v: 2 }]) expect(m.readNight(bad)).toBeNull();
-    expect(m.readNight(m.newNight(90, "폰"))).toMatchObject({ planned: 9, stage: "come" });
+    expect(m.readNight(m.newNight(90, "폰"))).toMatchObject({ planned: 6, stage: "come" });
+  });
+});
+
+describe("3대3", () => {
+  const three = (count: number, seed = 3) => m.begin(m.deal(m.checkAll(m.newNight(120, "폰", 12), crowd(count)), dice(seed)), T0, dice(seed));
+  const play = (count: number, seed: number) => {
+    let n = three(count, seed);
+    const r = dice(seed + 100);
+    while (true) {
+      const g = n.games[n.now - 1];
+      for (let k = 0; k < 8; k++) {
+        const team = r() < 0.5 ? g.a : g.b;
+        const squad = m.squad(n, team);
+        n = m.press(n, { team, no: squad[Math.floor(r() * squad.length)].no, kind: r() < 0.7 ? 2 : r() < 0.5 ? 3 : "good" }, T0);
+      }
+      n = m.endGame(n, T0);
+      if (m.duoOf(n)) n = m.look(n, m.duoOf(n)!.two[0]);
+      if (n.games.length === n.planned) return m.wrapUp(n);
+      n = m.startNext(n, T0);
+    }
+  };
+
+  it("12명까지 모으는 픽업만 3대3이고, 7분씩 열두 경기다", () => {
+    expect(m.newNight(120, "폰", 12)).toMatchObject({ three: true, planned: 12, clock: { left: 420 } });
+    for (const n of [m.newNight(120, "폰", 18), m.newNight(120, "폰")]) {
+      expect(n).toMatchObject({ planned: 9, clock: { left: 600 } });
+      expect(n.three).toBeUndefined();
+    }
+    expect(three(12).clock.left).toBe(420);
+  });
+
+  it("열두 명은 네 팀이고, 모두 여섯 경기를 뛰고, 한 번씩 견줘지고, 평점을 받는다", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const n = play(12, seed);
+      expect(n.games).toHaveLength(12);
+      expect([0, 1, 2, 3].map((t) => m.squad(n, t, 1).length)).toEqual([3, 3, 3, 3]);
+      expect(new Set(n.duos.flatMap((d) => d.two)).size).toBe(12);
+      const out = m.report(n);
+      expect(out.results).toHaveLength(12);
+      out.results.forEach((r) => expect(r).toMatchObject({ played: 6, short: false }));
+    }
+  });
+
+  it("네 팀은 똑같이 두 번씩 만나고, 한 번만 이어서 뛰고, 두 경기보다 오래 쉬지 않는다", () => {
+    const { games } = play(12, 1);
+    const met = games.map((g) => [g.a, g.b].sort().join()).sort();
+    expect(new Set(met).size).toBe(6);
+    expect(met.filter((x) => x === "0,1")).toHaveLength(2);
+    for (let t = 0; t < 4; t++) {
+      const at = games.flatMap((g, i) => (g.a === t || g.b === t ? [i] : []));
+      const gaps = at.slice(1).map((x, i) => x - at[i]);
+      expect(gaps.filter((x) => x === 1)).toHaveLength(1);
+      expect(Math.max(at[0], 11 - at[5], ...gaps.map((x) => x - 1))).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("아홉 명에서 열한 명이 오면 세 팀이 아홉 경기를 한다. 늦게 온 사람은 가장 적은 팀에 들어간다", () => {
+    for (const count of [9, 10, 11]) {
+      const n = play(count, count);
+      expect(m.teamsOf(n)).toBe(3);
+      expect(n.games).toHaveLength(9);
+      expect(m.report(n).results.every((r) => r.played === 6)).toBe(true);
+    }
+    const late = m.arrive(m.endGame(three(11), T0), { id: "늦은", name: "늦은", level: null }, dice(2));
+    expect(m.teamsOf(late)).toBe(3);
+    expect([0, 1, 2].map((t) => m.squad(late, t, 2).length)).toEqual([4, 4, 4]);
   });
 });

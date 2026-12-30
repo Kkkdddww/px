@@ -1,25 +1,9 @@
-// 인스타그램에 올리는 그림. 게시물마다 손으로 그린 동그라미가 하나씩 있다. node insta.mjs
+// 인스타그램에 올리는 그림. 게시물마다 손으로 그린 동그라미가 하나씩 있다. 파일 이름이 올리는 날짜다. node --no-warnings insta.mjs
 import path from "node:path";
 import { again, madeUp, place, stroke } from "../../web/src/lib/draw.ts";
 import { VESTS } from "../../web/src/lib/vest.ts";
-import { banner, bezier, C, digits, img, logo, loop, pen, rating, shoot } from "./kit.mjs";
-
-const W = 1080;
-const M = 84;
-const FEED = 1350;
-const STORY = 1920;
-const TOP = 292; // 스토리에서 위쪽 단추에 가리지 않는 자리
-
-// 숫자 바로 뒤에 한글이 오면 붙어 보여서 조금 띄운다
-const title = (y, text, sub = "", color = C.ink, subColor = C.t2) => `<div class="t" style="top:${y}px;color:${color}"><h1>${text.replace(/\d(?=[가-힣])/g, "<i>$&</i>")}</h1>${sub && `<p style="color:${subColor}">${sub}</p>`}</div>`;
-const say = (x, y, size, weight, color, text, more = "") => `<div class="a" style="left:${x}px;top:${y}px;font-size:${size}px;font-weight:${weight};color:${color};letter-spacing:-.03em;line-height:1.3;${more}">${text}</div>`;
-/** 로고와 주소 한 줄 */
-const sign = (y, tap, dot, color) => ({
-  svg: logo(M, y, 150, tap, dot),
-  html: say(M, y + 6, 34, 500, color, "gotapin.kr", `width:${W - 2 * M}px;text-align:right;`),
-});
-const photo = (file, x, y, w, filter = "none") => `<img src="${img(file)}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;filter:${filter}">`;
-const shade = (css) => `<div style="position:absolute;inset:0;background:${css}"></div>`;
+import { board, css, ease, FEED, M, name, photo, say, seatX, shade, sign, STORY, title, TOP, W } from "./feed.mjs";
+import { banner, bezier, C, digits, logo, loop, pen, rating, shoot } from "./kit.mjs";
 
 // ───────────── 게시물 ─────────────
 
@@ -75,16 +59,13 @@ function levels(H) {
 function seat(H) {
   const story = H === STORY;
   const [y0, h, d] = story ? [860, 236, 112] : [560, 214, 104];
-  const x = (n) => 106 + (n - 1) * 170; // 양 끝이 글자 여백과 맞는다
-  const y = (t) => y0 + (t + 0.5) * h;
   const s = sign(story ? TOP : H - 128, C.ink, C.orange, C.sub);
   return {
     bg: "#fff",
     html: title(story ? 392 : 104, "혼자 와도<br>내 자리가 있어요", "세 팀으로 나눠서 돌아가며 5대5로 뛰어요") + s.html,
     svg:
-      [C.orange, C.ink].map((c, t) => `<rect y="${y0 + t * h}" width="${W}" height="${h + 1}" fill="${c}"/>`).join("") +
-      VESTS.slice(0, 3).map((v, t) => [1, 2, 3, 4, 5, 6].map((n) => (t || n !== 4 ? digits(n, x(n), y(t), d, v.ink) : "")).join("")).join("") +
-      pen(loop(x(4), y(0), 74, 78, -112, 380, { tilt: -8, seed: 5 }), "#fff", 18) +
+      board(y0, h, d, (t, n) => (t || n !== 4 ? "no" : null)) +
+      pen(loop(seatX(4), y0 + h / 2, 74, 78, -112, 380, { tilt: -8, seed: 5 }), "#fff", 18) +
       s.svg,
   };
 }
@@ -173,13 +154,9 @@ const ask = () => {
   return { bg: C.ink, html: title(392, "지난번 농구에서<br>몇 점 넣었어요?", "", "#fff") + say(M, 1300, 40, 500, "#C5CCD4", "기억이 안 나면<br>이제 매니저가 적어 드릴게요", "line-height:1.45;") + s.html, svg: pen(loop(W / 2, 950, 400, 232, -112, 380, { tilt: -5, seed: 2 }), C.orange, 24) + s.svg };
 };
 
-const css = `.t{position:absolute;left:${M}px;right:40px}h1{font-weight:800;font-size:84px;line-height:1.27;letter-spacing:-.045em}h1 i{font-style:normal;margin-right:.04em}.t p{margin-top:22px;font-size:40px;line-height:1.45;letter-spacing:-.03em}`;
-const ease = (t) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
-const name = (files, pages) => pages.map((p, i) => ({ ...p, file: files[i] }));
-
 const dir = process.argv[2] ?? path.join(import.meta.dirname, "../insta");
 await Promise.all([
-  shoot(name(["1-year", "3-levels", "4-pick", "5-seat", "6-feb"], [year, levels, pick, seat, feb].map((f) => f(FEED))), { w: W, h: FEED, width: W, dir, css }),
-  shoot(name(["1", "2", "3", "4", "5", "6"], swipe()), { w: W, h: FEED, width: W, dir: `${dir}/2-swipe`, css }),
-  shoot(name(["1-year", "2-ask", "3-pick", "4-seat", "5-feb"], [year(STORY), ask(), pick(STORY), seat(STORY), feb(STORY)]), { w: W, h: STORY, width: W, dir: `${dir}/story`, css }),
+  shoot(name(["0101", "0119", "0128", "0202", "0211"], [year, levels, pick, seat, feb].map((f) => f(FEED))), { w: W, h: FEED, width: W, dir, css }),
+  shoot(name(["1", "2", "3", "4", "5", "6"], swipe()), { w: W, h: FEED, width: W, dir: `${dir}/0103`, css }),
+  shoot(name(["0101", "0110", "0128", "0202", "0211"], [year(STORY), ask(), pick(STORY), seat(STORY), feb(STORY)]), { w: W, h: STORY, width: W, dir: `${dir}/story`, css }),
 ]);

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { finishTo } from "@/lib/back";
 import { loadHome, saveMatch, type AdminHomeData, type MatchInput } from "@/lib/admin";
-import { clock, dayKey, errorText, GENDERS, MATCH_LEVELS } from "@/lib/match";
+import { clock, dayKey, errorText, GENDERS, isThree, MATCH_LEVELS } from "@/lib/match";
 import { cta, Failed, Loading, Rows, StepPage, sub, useToast } from "../MatchUi";
 
 type Form = Omit<MatchInput, "starts_at"> & { date: string; time: string };
@@ -29,10 +29,12 @@ export function MatchForm({ id = null }: { id?: string | null }) {
         if (id && !from) throw new Error("match_not_found");
         let at = from ? Date.parse(from.starts_at) : 0;
         if (from && !id) do at += 7 * 86400_000; while (at < Date.now());
+        // 코트 화면에서 왔으면 그 체육관을 골라 둔다.
+        const venue = !id && h.venues.find((v) => v.id === new URLSearchParams(location.search).get("venue"));
         setHome(h);
         setFilled(!id && !!from);
         setForm({
-          venue_id: from?.venue?.id ?? "",
+          venue_id: (venue || from?.venue)?.id ?? "",
           area: from?.area ?? "",
           date: from ? dayKey(at) : "",
           time: from ? clock(at) : "18:00",
@@ -101,6 +103,9 @@ export function MatchForm({ id = null }: { id?: string | null }) {
           </Line>
           <Line label="길이">
             <Select value={String(form.minutes)} onChange={(v) => set("minutes", Number(v))} options={LENGTHS} />
+          </Line>
+          <Line label="방식">
+            <Select value={isThree(form.capacity) ? "3" : "5"} onChange={(v) => setForm({ ...form, ...(v === "3" ? { capacity: 12, min_paid: 9 } : { capacity: 18, min_paid: 10 }) })} options={{ 5: "5대5, 18명", 3: "3대3, 12명" }} />
           </Line>
           {number("fee", "참가비", "원", 0, 100000, 500)}
           {number("capacity", "인원", "명", 4, 40)}
