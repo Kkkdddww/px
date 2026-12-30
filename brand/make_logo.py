@@ -1,7 +1,8 @@
 """탭인 로고를 도형으로 만든다. 폰트를 쓰지 않는다.
 
 python3 make_logo.py   (pip install skia-pathops)
-→ ../web/src/lib/logo.ts, tapin.svg, tapin-dark.svg, ti-dark.svg
+→ ../web/src/lib/logo.ts, tapin.svg, tapin-dark.svg
+상징과 아이콘은 symbol.mjs에서 만든다.
 """
 import math, re
 from pathlib import Path
@@ -56,9 +57,6 @@ def word():
     p = union([bowl(x, 1), stem(x, DESC + HALF)]); x += BW + W + GAP
     i, ix = stem(x), x; x += W + GAP
     return with_ball(union([t, a, p]), union([i, letter_n(x)]), ix)
-def short():
-    t, x = letter_t(HALF); x += GAP + HALF
-    return with_ball(t, stem(x), x)
 
 def data(parts):
     bs = [p.bounds for p in parts]; x0, y0, x1, y1 = min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)
@@ -78,13 +76,10 @@ def data(parts):
     return round(x1 - x0, 1), round(y1 - y0, 1), out
 
 here = Path(__file__).parent; ts = "// brand/make_logo.py가 만든 파일. 손으로 고치지 않는다.\n"
-for name, parts in (("WORD", word()), ("SHORT", short())):
-    w, h, (ink, orange) = data(parts)
-    if name == "WORD": ts += f'export const LOGO_{name} = {{\n  w: {w},\n  h: {h},\n  ink: "{ink}",\n  orange: "{orange}",\n}};\n'
-    svg = lambda c: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><path fill="{c}" d="{ink}"/><path fill="#F08A4B" d="{orange}"/></svg>\n'
-    if name == "WORD": (here / "tapin.svg").write_text(svg("#191F28")); (here / "tapin-dark.svg").write_text(svg("#FFFFFF"))
-    else: (here / "ti-dark.svg").write_text(svg("#FFFFFF"))
-    print(name, w, h, len(ink), len(orange))
+w, h, (ink, orange) = data(word())
+ts += f'export const LOGO_WORD = {{\n  w: {w},\n  h: {h},\n  ink: "{ink}",\n  orange: "{orange}",\n}};\n'
+for name, color in (("tapin", "#191F28"), ("tapin-dark", "#FFFFFF")):
+    (here / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><path fill="{color}" d="{ink}"/><path fill="#F08A4B" d="{orange}"/></svg>\n')
 w, h, (d,) = data([ball(0, 0, BALL)])
 ts += f'/** i의 점으로 쓰는 공만 따로. {w}×{h} */\nexport const LOGO_BALL = "{d}";\n'
 (here / "../web/src/lib/logo.ts").write_text(ts)

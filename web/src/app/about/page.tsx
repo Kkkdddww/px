@@ -141,13 +141,13 @@ const MyScreen = () => (
 
 /** 브랜드 보드. 폰에서는 세로로 다시 짠 판을 보여 준다 */
 function Board() {
-  const alt = "탭인 브랜드 보드. 림에 배너가 걸린 상징, 로고, 세 가지 슬로건, 색과 글자";
+  const alt = "탭인 브랜드 보드. 주황 한 칸이 톡 들어온 T 모양 상징, 로고, 세 가지 슬로건, 색과 글자";
   const { srcSet } = getImageProps({ src: board, alt, sizes: "760px" }).props;
   const { props } = getImageProps({ src: boardPhone, alt, sizes: "100vw" });
   return (
     <section>
       <h2 className={h2}>탭인을 한 장에 담았어요</h2>
-      <p className={body}>골대의 림에 배너가 걸린 모양이 탭인의 상징이에요. 합치면 T가 돼요.</p>
+      <p className={body}>모인 사람들 옆에 주황 한 칸이 톡 들어온 모양이 탭인의 상징이에요. 합치면 T가 돼요.</p>
       <picture className={`mt-6 block overflow-hidden ${bleed}`}>
         <source media="(min-width: 768px)" srcSet={srcSet} sizes="760px" width={board.width} height={board.height} />
         {/* eslint-disable-next-line jsx-a11y/alt-text -- alt는 props에 들어 있다 */}

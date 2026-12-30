@@ -131,7 +131,6 @@ function wide() {
     svg: logo(64, 148, 232, "#fff") + pen([...ring, ...bezier(e, go(80), [w - 60, 164], [w + 20, 128]).slice(1)], C.orange, 8.5, { tail: false }),
   };
 }
-const icon = (size) => ({ file: `icon-${size}`, bg: C.ink, svg: logo(0.11 * size, 0.5 * size - (0.78 * size * 198.8) / 509 / 2, 0.78 * size, "#fff") });
 
 const css = `.t{position:absolute;left:${M}px;right:40px}h1{font-weight:800;font-size:108px;line-height:1.27;letter-spacing:-.045em}.t p{margin-top:26px;font-size:48px;line-height:1.45;letter-spacing:-.03em}i{display:inline-block;width:.6em}`;
 export const draw = (w, h, dir) => shoot(frames((h * W) / w), { w, h, width: W, dir, css });
@@ -140,5 +139,4 @@ if (process.argv[1] === import.meta.filename) {
   const dir = process.argv[2] ?? path.join(import.meta.dirname, "../store");
   await Promise.all([draw(1320, 2868, `${dir}/iphone-6.9`), draw(1206, 2622, `${dir}/iphone-6.3`), draw(1080, 1920, `${dir}/google-play`)]);
   await shoot([wide()], { w: 1024, h: 500, width: 1024, dir });
-  await Promise.all([1024, 512].map((s) => shoot([icon(s)], { w: s, h: s, width: s, dir })));
 }
