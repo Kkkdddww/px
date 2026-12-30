@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { loadHome, signOut, type AdminHomeData, type AdminMatchRow } from "@/lib/admin";
+import { gymsDue, loadHome, signOut, type AdminHomeData, type AdminMatchRow } from "@/lib/admin";
 import { clock, placeText, shortDay } from "@/lib/match";
 import { cta, Failed, Loading, Notice } from "../MatchUi";
 
 export function AdminHome() {
   const [data, setData] = useState<{ home: AdminHomeData; now: number } | "failed" | null>(null);
+  const [gyms, setGyms] = useState(0);
   useEffect(() => {
+    gymsDue().then(setGyms);
     loadHome()
       .then((home) => setData({ home, now: Date.now() }))
       .catch((e: unknown) => {
@@ -25,6 +27,11 @@ export function AdminHome() {
           올리기
         </Link>
       </header>
+      {gyms > 0 && (
+        <Link href="/admin/courts" className="mt-2 inline-block py-2 text-[16px] font-bold text-[#B4531D]">
+          오늘 챙길 코트 {gyms}곳
+        </Link>
+      )}
       {data === null ? <Loading /> : data === "failed" ? <Failed /> : <List {...data} />}
     </main>
   );
@@ -66,6 +73,9 @@ function List({ home, now }: { home: AdminHomeData; now: number }) {
         </section>
       )}
       <nav className="mt-10 flex gap-5 text-[15px] font-semibold text-[#6B7684]">
+        <Link href="/admin/courts" className="py-2 underline underline-offset-4">
+          코트
+        </Link>
         <Link href="/admin/early" className="py-2 underline underline-offset-4">
           알림 신청
         </Link>

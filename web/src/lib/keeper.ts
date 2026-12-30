@@ -4,7 +4,7 @@ import { finished, newNight, readNight, report, type Night, type Person } from "
 import type { MatchStatus } from "./match";
 
 export interface Opened {
-  match: { id: string; starts_at: string; minutes: number; status: MatchStatus; place: string };
+  match: { id: string; starts_at: string; minutes: number; /** 20270115000000_gyms.sql을 실행하기 전에는 없다 */ capacity?: number; status: MatchStatus; place: string };
   /** 저장할 때마다 1씩 는다 */
   rev: number;
   data: unknown;
@@ -95,7 +95,7 @@ export function createKeeper(token: string, api = { open: openNight, save: saveN
     const mine = view.kept;
     const other = readNight(data);
     const how = settle(mine, { ...server, data }, device);
-    if (how === "server") keep({ ...server, night: other ?? newNight(server.match.minutes, device), dirty: false, at: Date.now() }, { other: null });
+    if (how === "server") keep({ ...server, night: other ?? newNight(server.match.minutes, device, server.match.capacity), dirty: false, at: Date.now() }, { other: null });
     else keep({ ...mine!, ...server }, { other: how === "ask" ? other : null });
   };
   const push = async () => {

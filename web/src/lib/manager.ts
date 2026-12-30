@@ -3,7 +3,7 @@
 import { levelIndex, type LevelStep } from "./card";
 import type { Shape } from "./draw";
 import { duos, night, scores, type Duo, type Game, type Look, type Player, type Tap } from "./engine";
-import { teamCount } from "./match";
+import { isThree, teamCount, threeTeams } from "./match";
 import { NO_LEVEL } from "./records";
 
 /** 신청하고 입금한 사람. 전화번호는 매니저에게 가지 않는다 */
@@ -29,6 +29,8 @@ export interface Night {
   v: 1;
   /** 마지막으로 적은 폰 */
   by: string;
+  /** 3대3으로 하는 날. 없으면 5대5다 */
+  three?: true;
   stage: Stage;
   /** 온 사람. 조끼를 나누기 전에는 번호가 0이다 */
   here: Player[];
@@ -52,14 +54,19 @@ export interface Night {
 }
 type Random = () => number;
 
-/** 한 경기는 10분이다 */
+/** 한 경기는 5대5면 10분, 3대3이면 7분이다 */
 export const GAME = 600;
-/** 그날 할 수 있는 경기 수. 시작 전에 12분, 끝나고 10분, 팀이 바뀔 때마다 1분을 쓴다. 2시간이면 아홉 경기다 */
-export const gamesIn = (minutes: number) => Math.max(3, Math.floor((minutes - 21) / 11));
-export const newNight = (minutes: number, by: string): Night => ({
-  v: 1, by, stage: "come", here: [], games: [], now: 0, next: null, taps: [], duos: [], looks: [], star: null,
-  clock: { left: GAME, since: null }, planned: gamesIn(minutes),
-});
+export const GAME3 = 420;
+/** 그날 할 수 있는 경기 수. 시작 전에 12분, 끝나고 10분, 팀이 바뀔 때마다 1분을 쓴다. 2시간이면 5대5는 아홉 경기, 3대3은 열두 경기다 */
+export const gamesIn = (minutes: number, three = false) => Math.max(3, Math.floor((minutes - 21) / (three ? 8 : 11)));
+/** capacity는 모집 인원. 예전 DB가 알려 주지 않으면 5대5로 본다 */
+export function newNight(minutes: number, by: string, capacity?: number): Night {
+  const three = capacity !== undefined && isThree(capacity);
+  return {
+    v: 1, by, ...(three && { three }), stage: "come", here: [], games: [], now: 0, next: null, taps: [], duos: [], looks: [], star: null,
+    clock: { left: three ? GAME3 : GAME, since: null }, planned: gamesIn(minutes, three),
+  };
+}
 /** 저장된 기록지. 아직 없거나 모르는 모양이면 null */
 export function readNight(data: unknown): Night | null {
   const n = data as Partial<Night> | null;
@@ -90,12 +97,14 @@ const shuffle = <T,>(list: T[], random: Random): T[] => {
   }
   return out;
 };
+/** 온 사람을 몇 팀으로 나눌지 */
+const split = (n: Night) => (n.three ? threeTeams : teamCount)(n.here.length);
 /**
  * 온 사람을 섞어서 인원과 실력이 비슷한 팀으로 나누고, 팀마다 1번부터 번호를 준다.
  * 레벨이 비슷한 사람끼리 팀 수만큼 묶어서, 한 묶음에서 한 명씩 다른 팀으로 보낸다. 번호로 레벨이 드러나지 않게 번호는 다시 섞는다.
  */
 export function deal(n: Night, random: Random = Math.random): Night {
-  const teams = teamCount(n.here.length);
+  const teams = split(n);
   const line = shuffle(n.here, random).sort((a, b) => b.level - a.level);
   const sides: Player[][] = Array.from({ length: teams }, () => []);
   for (let i = 0; i < line.length; i += teams) shuffle(line.slice(i, i + teams), random).forEach((p, t) => sides[t].push(p));
@@ -104,7 +113,7 @@ export function deal(n: Night, random: Random = Math.random): Night {
 /** 조끼를 나눈다. 이미 나눴는데 출석만 고쳤으면 새로 온 사람에게만 번호를 준다 */
 export function dress(n: Night, random: Random = Math.random): Night {
   const had = n.here.filter((p) => p.no);
-  const teams = teamCount(n.here.length);
+  const teams = split(n);
   if (new Set(had.map((p) => p.team)).size !== teams) return deal(n, random);
   return { ...n, stage: "vest", here: n.here.filter((p) => !p.no).reduce((list, p) => [...list, seat(list, p, teams)], had) };
 }
@@ -124,10 +133,17 @@ const PAIRS: Record<number, [number, number][]> = {
 };
 /** 만날 수 있는 두 팀을 뛰는 순서대로. 한 팀이 세 번 내리 뛰지 않는다 */
 export const pairs = (teams: number): Game[] => PAIRS[teams].map(([a, b]) => ({ a, b }));
+/** 네 팀은 두 바퀴째에 순서를 바꾼다. 그래야 열두 경기에서 네 팀이 똑같이 한 번씩만 이어서 뛰고, 두 경기보다 오래 쉬지 않는다 */
+const AGAIN: Game[] = [[0, 3], [1, 2], [1, 3], [0, 2], [0, 1], [2, 3]].map(([a, b]) => ({ a, b }));
 /** 순서대로 돌아가는 다음 경기 */
-export const turn = (games: Game[], teams: number): Game => pairs(teams)[games.length % pairs(teams).length];
+export function turn(games: Game[], teams: number): Game {
+  const order = teams === 4 ? [...pairs(4), ...AGAIN] : pairs(teams);
+  return order[games.length % order.length];
+}
 export const nextGame = (n: Night): Game => n.next ?? turn(n.games, teamsOf(n));
 
+/** 3대3에 아홉 명에서 열한 명이 오면 세 팀이라 아홉 경기만 한다. 그래야 한 팀이 여섯 경기를 넘지 않는다 */
+const ahead = (n: Night) => (n.three && teamsOf(n) < 4 ? Math.min(n.planned, 9) : n.planned);
 /** 아직 견주지 않은 사람들로 남은 경기의 두 사람을 고른다. 사람이나 팀이 바뀔 때마다 다시 부른다 */
 function plan(n: Night, random: Random): Night {
   const past = n.duos.filter((d) => d.game <= n.games.length);
@@ -138,10 +154,10 @@ function plan(n: Night, random: Random): Night {
   const rest = n.here.filter((p) => !seen.has(p.id)).map((p) => ({ ...p, from: Math.max(from, p.from ?? 1) }));
   return { ...n, duos: [...past, ...duos(rest, games, random)] };
 }
-export const begin = (n: Night, now: number, random: Random = Math.random): Night => startNext(plan({ ...n, games: [], taps: [], duos: [], looks: [], next: null }, random), now);
+export const begin = (n: Night, now: number, random: Random = Math.random): Night => startNext(plan({ ...n, planned: ahead(n), games: [], taps: [], duos: [], looks: [], next: null }, random), now);
 export function startNext(n: Night, now: number): Night {
   const games = [...n.games, nextGame(n)];
-  return { ...n, stage: "live", games, now: games.length, next: null, clock: { left: GAME, since: now } };
+  return { ...n, stage: "live", games, now: games.length, next: null, clock: { left: n.three ? GAME3 : GAME, since: now } };
 }
 export const choosePair = (n: Night, next: Game, random: Random = Math.random): Night => plan({ ...n, next }, random);
 

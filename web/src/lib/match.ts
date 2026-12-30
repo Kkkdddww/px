@@ -332,7 +332,11 @@ export const GENDERS: Record<Gender, string> = { all: "남녀 모두", female: "
 
 /** 온 사람 수로 나눌 팀 수. 18명이 여섯 명씩 세 팀이 기본이다. 한 팀이 다섯 명은 돼야 5대5를 해서 세 팀은 15명부터다. */
 export const teamCount = (people: number) => (people < 15 ? 2 : people < 24 ? 3 : 4);
-export const teamsText = (capacity: number) => `5대5, ${countText(teamCount(capacity), "팀")}`;
+/** 12명까지 모으는 픽업은 반코트에서 3대3을 한다 */
+export const isThree = (capacity: number) => capacity <= 12;
+/** 3대3은 세 명이 한 팀이다. 12명이 네 팀이고, 9명에서 11명이면 세 팀이다. */
+export const threeTeams = (people: number) => Math.min(4, Math.max(2, Math.floor(people / 3)));
+export const teamsText = (capacity: number) => (isThree(capacity) ? `3대3, ${countText(threeTeams(capacity), "팀")}` : `5대5, ${countText(teamCount(capacity), "팀")}`);
 
 /** 전액 돌려받을 수 있는 때인지 (매치 2일 전까지) */
 export const canRefund = (m: Pick<Match, "starts_at">, now: number) => now <= Date.parse(m.starts_at) - 2 * 86400_000;

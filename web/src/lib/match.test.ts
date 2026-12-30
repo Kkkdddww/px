@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { managerText, noticeText, resultText, smsLink, type Signup } from "./admin";
-import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, recordText, seasonOf, shortDay, teamCount, teamsText, timesText, timeText, topMatch, whenText, type Match, type PastMatch } from "./match";
+import { bySeason, canRefund, clock, dayKey, holdText, lengthText, levelShare, longDay, nextDays, phoneText, recordText, seasonOf, shortDay, teamCount, teamsText, threeTeams, timesText, timeText, topMatch, whenText, type Match, type PastMatch } from "./match";
 
 const at = (s: string) => Date.parse(`${s}+09:00`);
 const match = { id: "abc", starts_at: "2027-01-23T18:00:00+09:00", fee: 10000, area: "영등포구", venue: null, note: "", status: "open" } as Match;
@@ -48,6 +48,8 @@ it("팀은 여섯 명쯤씩 두 팀에서 네 팀까지", () => {
   // 세 팀이나 네 팀이면 어느 팀도 다섯 명보다 적지 않다
   for (let people = 15; people <= 40; people++) expect(Math.floor(people / teamCount(people))).toBeGreaterThanOrEqual(5);
   expect(teamsText(15)).toBe("5대5, 세 팀");
+  expect(teamsText(12)).toBe("3대3, 네 팀");
+  expect([6, 8, 9, 11, 12, 13, 16].map(threeTeams)).toEqual([2, 2, 3, 3, 4, 4, 4]);
 });
 
 it("안내 문자는 매치 상태에 맞춘다", () => {
