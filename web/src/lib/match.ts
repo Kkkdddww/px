@@ -330,8 +330,8 @@ export const MATCH_LEVELS: Record<MatchLevel, string> = {
 };
 export const GENDERS: Record<Gender, string> = { all: "남녀 모두", female: "여자", male: "남자" };
 
-/** 온 사람 수로 나눌 팀 수. 픽업게임은 보통 18~21명이 세 팀으로 돌아가며 뛰어서 23명까지 세 팀으로 둔다. */
-export const teamCount = (people: number) => (people < 13 ? 2 : people < 24 ? 3 : 4);
+/** 온 사람 수로 나눌 팀 수. 18명이 여섯 명씩 세 팀이 기본이다. 한 팀이 다섯 명은 돼야 5대5를 해서 세 팀은 15명부터다. */
+export const teamCount = (people: number) => (people < 15 ? 2 : people < 24 ? 3 : 4);
 export const teamsText = (capacity: number) => `5대5, ${countText(teamCount(capacity), "팀")}`;
 
 /** 전액 돌려받을 수 있는 때인지 (매치 2일 전까지) */

@@ -44,7 +44,9 @@ it("전화번호에 줄을 넣는다", () => {
 });
 
 it("팀은 여섯 명쯤씩 두 팀에서 네 팀까지", () => {
-  expect([6, 10, 12, 13, 15, 18, 21, 23, 24, 30].map(teamCount)).toEqual([2, 2, 2, 3, 3, 3, 3, 3, 4, 4]);
+  expect([6, 10, 12, 14, 15, 18, 21, 23, 24, 30].map(teamCount)).toEqual([2, 2, 2, 2, 3, 3, 3, 3, 4, 4]);
+  // 세 팀이나 네 팀이면 어느 팀도 다섯 명보다 적지 않다
+  for (let people = 15; people <= 40; people++) expect(Math.floor(people / teamCount(people))).toBeGreaterThanOrEqual(5);
   expect(teamsText(15)).toBe("5대5, 세 팀");
 });
 

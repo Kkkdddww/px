@@ -233,11 +233,15 @@ function seat(can: number[][]) {
 }
 
 /**
- * 경기 사이마다 매니저가 견줄 두 사람. 3번째 경기부터 마지막 앞 경기까지 하나씩이다.
+ * 경기가 끝날 때마다 매니저가 견줄 두 사람. 18명이 아홉 경기를 뛰면 경기마다 하나씩이라 모두 한 번씩 나온다.
+ * 경기가 넉넉하면 매니저가 얼굴을 익힌 3번째 경기부터 마지막 앞 경기까지만 쓰고, 모자라면 2번째, 마지막, 첫 경기 순서로 더 쓴다.
  * 방금 뛴 사람 중에서 레벨이 비슷한 둘이고, 한 사람은 하룻밤에 한 번만 나온다. 뽑을 때마다 다르니 한 번 뽑아서 저장한다.
  */
 export function duos(players: Player[], games: Game[], random: () => number = Math.random): Duo[] {
-  const breaks = games.map((_, i) => i + 1).slice(2, -1);
+  const last = games.length;
+  const left = games.map((_, i) => i + 1).filter((g) => players.some((p) => (p.from ?? 1) <= g));
+  const breaks = left.filter((g) => g > 2 && g < last);
+  for (const g of [2, last, 1]) if (breaks.length < Math.floor(players.length / 2) && left.includes(g) && !breaks.includes(g)) breaks.push(g);
   const played = new Map(players.map((p) => [p.id, playedIn(p, games).filter((g) => breaks.includes(g))]));
   const here = players.filter((p) => played.get(p.id)!.length);
   let best: Duo[] = [];

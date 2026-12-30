@@ -54,9 +54,11 @@ type Random = () => number;
 
 /** 한 경기는 10분이다 */
 export const GAME = 600;
+/** 그날 할 수 있는 경기 수. 시작 전에 12분, 끝나고 10분, 팀이 바뀔 때마다 1분을 쓴다. 2시간이면 아홉 경기다 */
+export const gamesIn = (minutes: number) => Math.max(3, Math.floor((minutes - 21) / 11));
 export const newNight = (minutes: number, by: string): Night => ({
   v: 1, by, stage: "come", here: [], games: [], now: 0, next: null, taps: [], duos: [], looks: [], star: null,
-  clock: { left: GAME, since: null }, planned: Math.max(3, Math.round((minutes * 60) / GAME)),
+  clock: { left: GAME, since: null }, planned: gamesIn(minutes),
 });
 /** 저장된 기록지. 아직 없거나 모르는 모양이면 null */
 export function readNight(data: unknown): Night | null {
@@ -80,15 +82,24 @@ function seat(here: Player[], p: Player, teams: number): Player {
   return { ...p, team, no };
 }
 
-/** 온 사람을 섞어서 인원이 비슷한 팀으로 나누고, 팀마다 1번부터 번호를 준다 */
-export function deal(n: Night, random: Random = Math.random): Night {
-  const here = [...n.here];
-  for (let i = here.length - 1; i > 0; i--) {
+const shuffle = <T,>(list: T[], random: Random): T[] => {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    [here[i], here[j]] = [here[j], here[i]];
+    [out[i], out[j]] = [out[j], out[i]];
   }
-  const teams = teamCount(here.length);
-  return { ...n, stage: "vest", here: here.map((p, i) => ({ ...p, team: i % teams, no: Math.floor(i / teams) + 1 })) };
+  return out;
+};
+/**
+ * 온 사람을 섞어서 인원과 실력이 비슷한 팀으로 나누고, 팀마다 1번부터 번호를 준다.
+ * 레벨이 비슷한 사람끼리 팀 수만큼 묶어서, 한 묶음에서 한 명씩 다른 팀으로 보낸다. 번호로 레벨이 드러나지 않게 번호는 다시 섞는다.
+ */
+export function deal(n: Night, random: Random = Math.random): Night {
+  const teams = teamCount(n.here.length);
+  const line = shuffle(n.here, random).sort((a, b) => b.level - a.level);
+  const sides: Player[][] = Array.from({ length: teams }, () => []);
+  for (let i = 0; i < line.length; i += teams) shuffle(line.slice(i, i + teams), random).forEach((p, t) => sides[t].push(p));
+  return { ...n, stage: "vest", here: sides.flatMap((side, team) => shuffle(side, random).map((p, i) => ({ ...p, team, no: i + 1 }))) };
 }
 /** 조끼를 나눈다. 이미 나눴는데 출석만 고쳤으면 새로 온 사람에게만 번호를 준다 */
 export function dress(n: Night, random: Random = Math.random): Night {
