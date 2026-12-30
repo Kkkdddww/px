@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { C, chromium, digits, FONT, img, logo, loop, pen } from "./kit.mjs";
-import { fit, flag, rim, symbol, word } from "./face.mjs";
+import { fit, word } from "./face.mjs";
+import { symbol } from "../symbol.mjs";
 
 const OUT = path.join(import.meta.dirname, "../identity");
 const WEB = path.join(import.meta.dirname, "../../web/public/brand");
@@ -24,14 +25,11 @@ const stack = (lines, x, y, cap, lead, fill) => lines.map((t, i) => word(t, x, y
 const split = (h, m, cap, lead) => stack(["ONE", "GAME."], m, m, cap, lead, C.ink) + stack(["YOUR", "LEGACY."], m, h - m - 2 * cap - lead, cap, lead, C.ink);
 /** ONE GAME. YOUR LEGACY. 주황 바탕에 흑백 선수. 사람 키 ph */
 const legacy = (w, h, { ph, px, py }, type = "") => rect(0, 0, w, h, C.orange) + image("hero.webp", px, py, ph * 0.8, ph) + type;
-/** PLAY. RECORD. EVOLVE. 갈수록 길어지는 배너 세 장, 마지막 배너는 림에 걸려 우리 상징이 된다 */
-function evolve(w, h, { m, gap, len, tail, cap, end, ring }) {
+/** PLAY. RECORD. EVOLVE. 갈수록 길어지는 배너 세 장, 마지막 배너에는 우리 상징이 걸린다. mark는 상징의 높이 */
+function evolve(w, h, { m, gap, len, tail, cap, end, mark }) {
   const b = (w - 2 * m - 2 * gap) / 3;
-  const x = [0, 1, 2].map((i) => m + i * (b + gap));
-  const tone = [[L.rest, C.ink], [L.sub, W], [C.ink, W]];
-  const [back, front] = rim(x[2] + b / 2, ring.y, b * ring.a, C.orange);
-  const one = (i) => cloth(x[i], b, len[i], tail, tone[i][0]) + down(["PLAY.", "RECORD.", "EVOLVE."][i], x[i], b, len[i] - tail - end, cap, tone[i][1]);
-  return rect(0, 0, w, h, L.paper) + one(0) + one(1) + back + one(2) + front;
+  const one = ([t, fill, ink], i) => { const x = m + i * (b + gap); return cloth(x, b, len[i], tail, fill) + down(t, x, b, len[i] - tail - end, cap, ink); };
+  return rect(0, 0, w, h, L.paper) + [["PLAY.", L.rest, C.ink], ["RECORD.", L.sub, W], ["EVOLVE.", C.ink, W]].map(one).join("") + symbol(w - m - b / 2, mark, b * 0.62, W, C.orange);
 }
 /** GOT NEXT? TAP IN. 흑백 사진에서 림만 주황. 마지막 IN은 로고처럼 주황 */
 const TAP = [["TAP ", W], ["IN", C.orange]];
@@ -54,14 +52,14 @@ function guide(w) {
   const sign = (t, x, y) => mid(t, x, y, 130, dim);
   return [
     part(1060, (h) => {
-      const cy = 620;
-      return rect(0, 0, w, h, C.ink) + head("림에 배너가 걸리면 탭인이에요", "합치면 T, 탭인의 첫 글자예요", W, dim) +
-        rim(400, cy, 230, C.orange)[0] + sign("+", 775, cy + 40) +
-        `<g transform="translate(1075 ${cy - 47}) scale(2.38)"><path fill="#fff" d="${flag(-55.7, -55.7)}"/></g>` + sign("=", 1375, cy + 40) + symbol(1710, cy, 470, C.orange, W) +
-        mid("골대의 림", 400, 950, 50, dim) + mid("기록이 걸리는 배너", 1075, 950, 50, dim) + mid("탭인", 1710, 950, 50, W, 700);
+      const [cy, k] = [610, 470];
+      const [us, plus, me, equals, all] = [272, 660, 994, 1328, 1802]; // 양옆 여백과 사이 간격이 모두 같다
+      return rect(0, 0, w, h, C.ink) + head("한 칸이 톡 들어오면 탭인이에요", "합치면 T, 탭인의 첫 글자예요", W, dim) +
+        symbol(us + 0.158 * k, cy - 0.076 * k, k, W, "none") + sign("+", plus, cy + 40) + symbol(me - 0.3265 * k, cy + 0.29 * k, k, "none", C.orange) + sign("=", equals, cy + 40) + symbol(all, cy, k, W, C.orange) +
+        mid("모인 사람들", us, 950, 50, dim) + mid("들어오는 나", me, 950, 50, dim) + mid("탭인", all, 950, 50, W, 700);
     }),
     part(560, (h) => [[C.ink, W, C.orange], [C.orange, C.ink, W], [W, C.ink, C.orange]].map(([bg, a, b], i) => rect(i * T, 0, T + 1, h, bg) + logo(i * T + (T - 420) / 2, h / 2 - 82, 420, a, b)).join("") + rect(0, 0, w, 3, "#2A313B")),
-    part(420, (h) => rect(0, 0, w, h, W) + head("로고는 이 세 바탕에만 올려요", "좁은 자리에는 상징만 써요") + `<circle cx="${w - 270}" cy="200" r="140" fill="${C.ink}"/>` + symbol(w - 270, 203, 176, C.orange, W)),
+    part(420, (h) => rect(0, 0, w, h, W) + head("로고는 이 세 바탕에만 올려요", "좁은 자리에는 상징만 써요") + `<circle cx="${w - 270}" cy="200" r="140" fill="${C.ink}"/>` + symbol(w - 270, 200, 156, W, C.orange)),
     part(1330, (h) => {
       const top = 400, ph = h - top;
       const cap = (t, i, c) => text(t, i * T + 50, top + 100, 56, c, { weight: 800 });
@@ -89,19 +87,18 @@ function guide(w) {
 // 보드의 칸들. 가로판과 폰용 세로판이 같이 쓴다
 const T = {
   legacy: (w, h) => legacy(w, h, { ph: 1500, px: 640, py: 160 }, split(h, 90, 136, 34)),
-  symbol: (w, h) => rect(0, 0, w, h, C.ink) + symbol(w / 2, h / 2, 500, C.orange, W),
+  symbol: (w, h) => rect(0, 0, w, h, C.ink) + symbol(w / 2, h / 2, 440, W, C.orange),
   logo: (w, h) => rect(0, 0, w, h, W) + logo((w - 520) / 2, (h - 203) / 2, 520, C.ink),
   next: (w, h) => next(w, h, [-22, -30, 944, 1419], stack(["GOT NEXT?", TAP], 70, h - 280, fit("GOT NEXT?", 760), 24, W)),
-  evolve: (w, h) => evolve(w, h, { m: 62, gap: 38, len: [540, 800, 1100], tail: 60, cap: 96, end: 46, ring: { y: 262, a: 0.72 } }),
+  evolve: (w, h) => evolve(w, h, { m: 62, gap: 38, len: [540, 800, 1100], tail: 60, cap: 96, end: 46, mark: 216 }),
   gym: () => image("gym.jpg", -412, -96, 2438, 1625),
 };
 
 const PAGES = {
   "key-visual": [3840, 2160, (w, h) => legacy(w, h, { ph: 2500, px: 1890, py: 60 }, split(h, 190, 304, 72) + logo(w - 490, 190, 300, C.ink, W))],
   "poster-1": [2160, 2700, (w, h) => legacy(w, h, { ph: 2700, px: 0, py: 520 }, word("ONE GAME.", 130, 130, fit("ONE GAME.", 1900), C.ink).svg + word("YOUR LEGACY.", 130, 420, fit("YOUR LEGACY.", 1900), C.ink).svg)],
-  "poster-2": [2160, 2700, (w, h) => evolve(w, h, { m: 150, gap: 90, len: [1230, 1790, 2470], tail: 140, cap: 225, end: 100, ring: { y: 560, a: 0.72 } }) + logo(150, 2392, 330, C.ink)],
+  "poster-2": [2160, 2700, (w, h) => evolve(w, h, { m: 150, gap: 90, len: [1230, 1790, 2470], tail: 140, cap: 225, end: 100, mark: 470 }) + logo(150, 2392, 330, C.ink)],
   "poster-3": [2160, 2700, (w, h) => next(w, h, [0, -130, 2160, 3246], stack(["GOT", "NEXT?", TAP], 130, 130, 152, 36, W) + logo(150, 2392, 330, W))],
-  profile: [1080, 1080, (w, h) => rect(0, 0, w, h, C.ink) + symbol(w / 2, h / 2 + 8, 590, C.orange, W)],
   guide: [2160, 6260, guide],
   board: [3600, 2700, () => [
     at(0, 0, 6, 5, T.legacy),
@@ -162,8 +159,3 @@ await Promise.all(
   }),
 );
 await browser.close();
-
-// 상징 파일. 밝은 바탕, 어두운 바탕, 주황 바탕
-if (!small && !names.length)
-  for (const [f, ring, cloth] of [["symbol", C.orange, C.ink], ["symbol-dark", C.orange, W], ["symbol-orange", W, C.ink]])
-    fs.writeFileSync(path.join(OUT, `../${f}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-97 -100 194 196">${symbol(0, 0, 191, ring, cloth)}</svg>\n`);
