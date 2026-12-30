@@ -1,5 +1,5 @@
 // 2027년 1월부터 3월까지 인스타그램에 올리는 그림. 파일 이름이 올리는 날짜다 (0112는 1월 12일). node --no-warnings pickup.mjs
-// 화요일은 규칙과 자리(흰 판), 목요일은 사람(사진), 일요일은 질문과 결과(색 바탕)라서 프로필의 세로줄이 요일별로 맞는다.
+// 화요일은 규칙과 자리(흰 판), 목요일은 사람(사진), 일요일은 질문과 결과(색 바탕)라서 프로필에 세 가지가 고르게 섞인다.
 import path from "node:path";
 import { VESTS } from "../../web/src/lib/vest.ts";
 import { board, css, FEED, M, name, photo, say, seatX, shade, sign, STORY, title, TOP, W } from "./feed.mjs";
