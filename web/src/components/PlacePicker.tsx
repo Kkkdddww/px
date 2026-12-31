@@ -12,12 +12,13 @@ const float = "absolute rounded-[14px] bg-white font-bold shadow-[0_2px_10px_#19
 /**
  * 뛰러 갈 수 있는 구와 시를 지도에서 여러 곳 고른다. 위에서 큰 지역을 하나 고르면 지도가 그곳으로 움직인다.
  * 지도는 전국이 이어져 있어서 큰 지역을 넘어서도 고를 수 있다. 부모의 남은 높이를 모두 쓴다.
+ * open: 앞 화면에서 고른 큰 지역. 고른 곳이 아직 없을 때 여기부터 펼친다.
  */
-export function PlacePicker({ value, onChange, first = "먼저 지역을 하나 골라 주세요" }: { value: string[]; onChange: (ids: string[]) => void; first?: string }) {
+export function PlacePicker({ value, onChange, open, first = "먼저 지역을 하나 골라 주세요" }: { value: string[]; onChange: (ids: string[]) => void; open?: string; first?: string }) {
   const svg = useRef<SVGSVGElement>(null);
   const chips = useRef<HTMLDivElement>(null);
   const camera = useRef<MapCamera>(null);
-  const [group, setGroup] = useState(() => BY_ID.get(value.at(-1) ?? "")?.group ?? null);
+  const [group, setGroup] = useState(() => BY_ID.get(value.at(-1) ?? "")?.group ?? PLACE_GROUPS.find((g) => g.id === open)?.id ?? null);
   /** 방금 고른 곳. 옆 동네를 한꺼번에 고를 때 쓴다. */
   const [last, setLast] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ value: string[]; last: string | null }[]>([]);

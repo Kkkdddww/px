@@ -8,6 +8,9 @@ it("숫자는 한 줄로 놓이고, 소수점은 점 하나다", () => {
   expect(lineUp("7.9")).toMatchObject({ from: 8, width: 112 + 20 + 52 + 112 - 8 });
   expect(lineUp("7.9").parts.map((p) => p.d === null)).toEqual([false, true, false]);
   expect(lineUp("0").width).toBe(112);
+  // 시각의 쌍점은 점 두 개다
+  expect(lineUp("9:0").width).toBe(112 + 20 + 26 + 20 + 112);
+  expect(lineUp("9:0").parts.map((p) => p.dots.length)).toEqual([0, 2, 0]);
 });
 
 it("누르기만 해도 그려지는 원은 번호를 한 바퀴 넘게 감싼다", () => {

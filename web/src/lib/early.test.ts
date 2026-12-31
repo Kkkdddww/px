@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { areaOf, areasOf, inviteUrl, AREAS, areasText, countBy, phaseOf, placeName, TIMES, timesText, topPlaces, whereText } from "./early";
+import { alarmUrl, areaOf, areasOf, askedOf, inviteUrl, AREAS, areasText, countBy, phaseOf, placeName, TIMES, timesText, topPlaces, whereText } from "./early";
 import { PLACE_GROUPS, PLACES } from "./places.data";
 import { REGIONS } from "./regions";
 
@@ -62,4 +62,10 @@ it("갈 수 있다는 사람이 많은 곳부터, 많이 고른 시간과 함께
   ]);
   expect(list.map((p) => [p.id, p.count])).toEqual([["서울 노원구", 2], ["서울 도봉구", 1]]);
   expect(list[0].times.map((t) => [t.name, t.count])).toEqual([["토요일 저녁", 2], ["평일 저녁", 1]]);
+});
+
+it("첫 화면에서 고른 때와 지역을 알림 화면으로 가지고 간다", () => {
+  expect([alarmUrl(""), alarmUrl("그 외"), alarmUrl("경기"), alarmUrl("서울", ["weeknight", "sat_day"])]).toEqual(["/season", "/season", "/season?g=ggs", "/season?t=weeknight,sat_day&g=seoul"]);
+  expect(askedOf("?t=sat_day,weeknight,toString&g=seoul")).toEqual({ times: ["weeknight", "sat_day"], group: "seoul" });
+  expect(askedOf("?i=0123456789")).toEqual({ times: [], group: undefined });
 });

@@ -14,12 +14,14 @@ export const ctaGray = "flex h-14 w-full items-center justify-center rounded-2xl
 export const field = "mt-2 h-14 w-full rounded-2xl bg-fill px-4 text-[17px] font-semibold outline-brand placeholder:text-t4";
 export const sub = "text-[15px] font-medium text-[#6B7684]";
 
-/** 농구장 사진. 없으면 코트 선만 있는 회색 칸 */
-export function VenuePhoto({ url, className = "" }: { url?: string | null; className?: string }) {
+/** 어떤 사진이든 탭인의 흑백 사진으로 만든다. 바탕이 먹색(bg-t1)인 칸에 넣는다. */
+export const inkPhoto = "object-cover mix-blend-screen grayscale brightness-105 contrast-[1.18]";
+/** 농구장 사진. 없으면 코트 선만 있는 회색 칸. ink면 흑백으로 맞춘다. */
+export function VenuePhoto({ url, ink = false, className = "" }: { url?: string | null; ink?: boolean; className?: string }) {
   return (
-    <div className={`relative shrink-0 overflow-hidden bg-[#E9ECEF] ${className}`}>
+    <div className={`relative isolate shrink-0 overflow-hidden ${ink && url ? "bg-t1" : "bg-[#E9ECEF]"} ${className}`}>
       {url ? (
-        <Image src={url} alt="" fill unoptimized className="object-cover" />
+        <Image src={url} alt="" fill unoptimized className={ink ? inkPhoto : "object-cover"} />
       ) : (
         <svg viewBox="60 6 180 180" preserveAspectRatio="xMidYMid slice" className="h-full w-full" fill="none" stroke="#fff" strokeWidth="3" aria-hidden>
           <path d="M2 232V2h296v230M106 2v96h88V2M106 98a44 44 0 0 0 88 0M26 2v52a124 124 0 0 0 248 0V2M134 18h32" />

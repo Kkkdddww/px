@@ -95,17 +95,32 @@ function takeInvite(): string | null {
     return null;
   }
 }
+
+/** 지역을 고르고 알림을 켜러 갈 때 먼저 펼칠 지도 (places.data.ts의 PLACE_GROUPS) */
+const MAP_OF: Partial<Record<string, string>> = { 서울: "seoul", 경기: "ggs", 인천: "incheon" };
+/** 알림을 켜는 화면의 주소. 앞에서 고른 때와 지역을 가지고 간다. */
+export function alarmUrl(city: string, times: TimeKey[] = []): string {
+  const query = [times.length > 0 && `t=${times.join(",")}`, MAP_OF[city] && `g=${MAP_OF[city]}`].filter(Boolean).join("&");
+  return `/season${query && `?${query}`}`;
+}
+/** alarmUrl이 가지고 온 것 */
+export function askedOf(search: string): { times: TimeKey[]; group?: string } {
+  const query = new URLSearchParams(search);
+  const times = (query.get("t") ?? "").split(",");
+  return { times: (Object.keys(TIMES) as TimeKey[]).filter((k) => times.includes(k)), group: query.get("g") ?? undefined };
+}
+
 export const inviteUrl = (origin: string, code?: string | null) => `${origin}/season${code ? `?i=${code}` : ""}`;
 
 /** 시즌 1 일정. 바꾸면 invite_open()(20270112000000_schedule.sql)과 자주 묻는 질문도 함께 고친다. */
 export type Phase = "early" | "test" | "open";
 export const phaseOf = (now: number): Phase =>
   now < Date.parse("2027-02-01T00:00:00+09:00") ? "early" : now < Date.parse("2027-03-01T00:00:00+09:00") ? "test" : "open";
-/** 첫 화면 사진 위에 적는 말 */
-export const PHASE_TEXT: Record<Phase, { title: string; text: string }> = {
-  early: { title: "픽업게임, 탭인에서 편하게", text: "2월 테스트, 3월 정식 오픈" },
-  test: { title: "첫 픽업을 준비하고 있어요", text: "2월은 테스트, 3월에 정식으로 열어요" },
-  open: { title: "픽업게임, 탭인에서 편하게", text: "다음 픽업을 준비하고 있어요" },
+/** 첫 픽업을 올리기 전 첫 화면에 적는 말 */
+export const PHASE_TEXT: Record<Phase, string> = {
+  early: "2월 테스트, 3월 정식 오픈",
+  test: "2월은 테스트, 3월에 정식으로 열어요",
+  open: "첫 픽업을 준비하고 있어요",
 };
 
 const inOrder = <K extends string>(names: Record<K, string>, keys: K[]) => (Object.keys(names) as K[]).filter((k) => keys.includes(k));

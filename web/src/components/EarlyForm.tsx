@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { COUPON, COUPON_RULE, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type EarlyHome, type TimeKey } from "@/lib/early";
+import { askedOf, COUPON, COUPON_RULE, keepInvite, leaveEarly, loadEarly, saveEarly, TIMES, type Early, type EarlyHome, type TimeKey } from "@/lib/early";
 import { loadMyCard } from "@/lib/cards";
 import { preloadKakao, shareSeason } from "@/lib/kakaoShare";
 import { errorText, MIN_AGE, phoneDigits, phoneText } from "@/lib/match";
@@ -31,6 +31,9 @@ export function EarlyForm() {
   const [ready, setReady] = useState(false);
   const [had, setHad] = useState(false);
   const [step, setStep] = useState(0);
+  /** 처음 묻는 것. 첫 화면에서 때를 고르고 왔으면 동네부터 묻는다. */
+  const [from, setFrom] = useState(0);
+  const [group, setGroup] = useState<string>();
   const [times, setTimes] = useState<TimeKey[]>([]);
   const [places, setPlaces] = useState<string[]>([]);
   const [phone, setPhone] = useState("");
@@ -44,22 +47,32 @@ export function EarlyForm() {
 
   useEffect(() => {
     keepInvite(location.search);
+    const asked = askedOf(location.search);
+    const start = (mine: Early | null) => {
+      const first = !mine && asked.times.length ? 1 : 0;
+      setTimes(mine?.times ?? asked.times);
+      setGroup(asked.group);
+      setFrom(first);
+      setStep(first);
+    };
     loadEarly()
       .then(({ mine, opened }) => {
+        start(mine);
         setOpened(!!opened);
         setHad(!!mine);
-        setTimes(mine?.times ?? []);
         setPlaces(mine?.places ?? []);
         setPhone(mine?.phone ?? "");
         setAdult(!!mine);
         setSms(!!mine);
       })
-      .catch((e: unknown) => console.error("사전등록 불러오기 실패:", e))
+      .catch((e: unknown) => {
+        console.error("사전등록 불러오기 실패:", e);
+        start(null);
+      })
       .finally(() => setReady(true));
     // 떠난 화면이 그대로 남아 있다가 다시 보일 수 있어서 처음으로 되돌린다.
     return () => {
       setReady(false);
-      setStep(0);
       setBusy(false);
     };
   }, []);
@@ -146,7 +159,7 @@ export function EarlyForm() {
     >
       <StepPage
         fill={step === 1}
-        back={step ? () => go(step - 1) : "/"}
+        back={step > from ? () => go(step - 1) : "/"}
         action={
           had && (
             <button type="button" disabled={busy} onClick={leave} className="-mr-2 h-11 px-2 text-[16px] font-semibold text-[#6B7684]">
@@ -177,7 +190,7 @@ export function EarlyForm() {
         {step === 1 && (
           <>
             <h1 className={h1}>어디까지 뛰러 갈 수 있어요?</h1>
-            <PlacePicker value={places} onChange={setPlaces} first={had && !places.length ? "이제 지도에서 골라요. 먼저 지역을 하나 골라 주세요" : undefined} />
+            <PlacePicker value={places} onChange={setPlaces} open={group} first={had && !places.length ? "이제 지도에서 골라요. 먼저 지역을 하나 골라 주세요" : undefined} />
           </>
         )}
         {step === 2 && (

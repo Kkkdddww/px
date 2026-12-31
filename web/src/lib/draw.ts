@@ -20,15 +20,16 @@ export const DIGIT: Record<string, [width: number, path: string]> = {
   9: [112, "M12 135H69A26 26 0 0 0 95 109V43A26 26 0 0 0 69 17H43A26 26 0 0 0 17 43V58A26 26 0 0 0 43 84H95"],
 };
 
-/** 숫자를 한 줄로 놓는다. 첫 숫자의 왼쪽 여백은 잘라서 글자 줄에 맞춘다. d가 null이면 소수점이다 */
+/** 숫자를 한 줄로 놓는다. 첫 숫자의 왼쪽 여백은 잘라서 글자 줄에 맞춘다. d가 null이면 점이고, dots가 그 [가로, 세로, 반지름]이다 */
 export function lineUp(text: string) {
   const from = "137".includes(text[0]) ? 8 : 0;
   let x = 0;
   const parts = [...text].map((ch) => {
     const at = x;
-    const [width, d] = ch === "." ? [32, null] : DIGIT[ch];
+    const [width, d] = ch === "." ? [32, null] : ch === ":" ? [26, null] : DIGIT[ch];
+    const dots = ch === "." ? [[at + 16, 133, 19]] : ch === ":" ? [[at + 13, 49, 17], [at + 13, 106, 17]] : [];
     x += width + 20;
-    return { at, d };
+    return { at, d, dots };
   });
   return { from, width: x - 20 - from, parts };
 }

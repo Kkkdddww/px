@@ -6,7 +6,7 @@ export function Digits({ text, height, color = "currentColor", className }: { te
   const { from, width, parts } = lineUp(String(text));
   return (
     <svg width={((width * height) / 152).toFixed(1)} height={height} viewBox={`${from} 0 ${width} 152`} className={className} style={{ overflow: "visible" }} fill="none" strokeWidth="34" aria-hidden>
-      {parts.map(({ at, d }) => (d ? <path key={at} d={d} transform={`translate(${at})`} stroke={color} /> : <circle key={at} cx={at + 16} cy="133" r="19" fill={color} />))}
+      {parts.map(({ at, d, dots }) => (d ? <path key={at} d={d} transform={`translate(${at})`} stroke={color} /> : dots.map(([x, y, r]) => <circle key={y} cx={x} cy={y} r={r} fill={color} />)))}
     </svg>
   );
 }

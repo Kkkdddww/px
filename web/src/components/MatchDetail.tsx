@@ -2,32 +2,42 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { levelText } from "@/lib/card";
+import { dayColor, holidayOf } from "@/lib/holidays";
 import { preloadKakao, shareMatch } from "@/lib/kakaoShare";
 import {
+  averageLevel,
   canRefund,
   clock,
+  dayKey,
   errorText,
   FACILITIES,
   feeText,
+  gameText,
   GENDERS,
   holdText,
   leaveMatch,
-  lengthText,
-  levelShare,
   loadMatch,
+  longDay,
   markSent,
   MATCH_LEVELS,
+  monthDay,
   placeText,
+  playText,
+  refundUntil,
   setMatchCoupon,
   shortDay,
-  teamsText,
+  weekdayOf,
   type MyMatch,
 } from "@/lib/match";
-import { LEVEL_LABEL, LEVELS, levelText } from "@/lib/card";
-import { Icon, type IconName } from "./Icon";
+import { Digits } from "./Drawn";
+import { ShareIcon } from "./Icon";
 import { KakaoButton } from "./KakaoButton";
-import { BackLink, cta, ctaGray, Failed, Loading, Notice, Row, Rows, StepPage, sub, useToast, VenuePhoto } from "./MatchUi";
 import { LoginLine } from "./Login";
+import { cta, ctaGray, Failed, Loading, Notice, Row, Rows, StepPage, sub, useToast, VenuePhoto } from "./MatchUi";
+import css from "./pickup.module.css";
+import { Cloth, Rail } from "./Rail";
+import { Seats } from "./Seats";
 import { Sheet } from "./Sheet";
 
 const h1 = "text-[28px] leading-tight font-extrabold tracking-[-0.9px]";
@@ -46,6 +56,8 @@ export function MatchDetail({ id }: { id: string }) {
         console.error("매치 불러오기 실패:", e);
         setState("failed");
       });
+    // 떠난 화면이 그대로 남아 있다가 다시 보일 수 있어서 열어 둔 창을 닫는다.
+    return () => setAsking(false);
   }, [id]);
 
   if (state === null || state === "failed" || !state.match)
@@ -86,6 +98,8 @@ export function MatchDetail({ id }: { id: string }) {
     }
   };
   const invite = () => shareMatch(m, say);
+  // 취소됐다는 말이 맨 위에 나온다.
+  const leave = async () => (await run(() => leaveMatch(id))) && scrollTo(0, 0);
 
   const cancelSheet = asking && (
     <Sheet label="신청 취소" onClose={() => setAsking(false)}>
@@ -102,7 +116,7 @@ export function MatchDetail({ id }: { id: string }) {
         <button type="button" onClick={() => setAsking(false)} className={ctaGray}>
           그대로 둘게요
         </button>
-        <button type="button" disabled={busy} onClick={() => run(() => leaveMatch(id))} className="h-14 rounded-2xl bg-[#D04545] text-[17px] font-bold text-white disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={leave} className="h-14 rounded-2xl bg-[#D04545] text-[17px] font-bold text-white disabled:opacity-50">
           취소할게요
         </button>
       </div>
@@ -190,230 +204,191 @@ export function MatchDetail({ id }: { id: string }) {
           ? "끝난 픽업이에요"
           : started
             ? "이미 시작한 픽업이에요"
-            : joined
-              ? "신청을 마쳤어요"
-              : null;
-
-  const button =
-    m.status === "done" && me?.attended ? (
-      <Link href={`/match/${m.id}/after`} className={cta}>
-        내 결과 보기
-      </Link>
-    ) : closed ? (
-      <Link href="/" className={ctaGray}>
-        다른 픽업 보기
-      </Link>
-    ) : joined ? (
-      <KakaoButton onClick={invite}>친구도 부르기</KakaoButton>
-    ) : m.left ? (
-      <Link href={`/match/${m.id}/apply`} className={cta}>
-        신청하기
-      </Link>
-    ) : (
-      <button type="button" disabled className={ctaGray}>
-        마감됐어요
-      </button>
-    );
-  const mapUrl = m.venue?.address && `https://map.kakao.com/link/search/${encodeURIComponent(m.venue.address)}`;
-  const share = (
-    <button type="button" aria-label="공유하기" onClick={invite} className="-mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center text-t2">
-      <Icon name="share" />
-    </button>
-  );
+            : null;
   const cut = closed || joined ? 0 : (m.coupon ?? 0);
-  const price = feeText(m.fee - cut);
-  const levels = levelShare(m.levels);
-  const applied = m.capacity - m.left;
+  const canJoin = !closed && !joined && m.left > 0;
 
   return (
-    <main className="min-h-dvh bg-white">
-      <div className="mx-auto max-w-[1104px] lg:px-5">
-        <div className="hidden items-center justify-between py-3 lg:flex">
-          <BackLink href="/" label="픽업 목록으로" />
-          {share}
-        </div>
-        <div className="relative">
-          <VenuePhoto url={m.venue?.photo_url} className="h-[230px] w-full sm:h-[320px] lg:h-[380px] lg:rounded-[20px]" />
-          <div className="absolute top-[max(8px,env(safe-area-inset-top))] left-3 rounded-full bg-white/90 lg:hidden [&_a]:ml-0">
-            <BackLink href="/" label="픽업 목록으로" />
+    <StepPage
+      back="/"
+      action={
+        <button type="button" aria-label="공유하기" onClick={invite} className="-mr-2.5 flex h-11 w-11 items-center justify-center">
+          <ShareIcon />
+        </button>
+      }
+      foot={
+        m.status === "done" && me?.attended ? (
+          <Link href={`/match/${id}/after`} className={cta}>
+            내 결과 보기
+          </Link>
+        ) : closed ? (
+          <Link href="/" className={ctaGray}>
+            다른 픽업 보기
+          </Link>
+        ) : joined ? (
+          <KakaoButton onClick={invite}>친구도 부르기</KakaoButton>
+        ) : canJoin ? (
+          <div className="flex items-center gap-5">
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full h-6 bg-linear-to-t from-white to-white/0" />
+            <p className="shrink-0 text-[20px] leading-tight font-extrabold tracking-[-0.5px]">
+              {feeText(m.fee - cut)}
+              {cut > 0 && <span className="block text-[14px] font-medium tracking-normal text-t2">쿠폰 {feeText(cut)} 할인</span>}
+            </p>
+            <Link href={`/match/${id}/apply`} className={cta}>
+              신청하기
+            </Link>
           </div>
-        </div>
-
-        <div className="lg:grid lg:grid-cols-[1fr_360px] lg:gap-12">
-          <div className="px-5 pb-8 lg:px-0">
-            <header className="pt-6 lg:hidden">
-              {status && <Status>{status}</Status>}
-              <div className="flex items-start justify-between gap-3">
-                <h1 className="text-[24px] leading-snug font-extrabold tracking-[-0.7px]">
-                  {shortDay(m.starts_at)} {clock(m.starts_at)}
-                </h1>
-                {share}
-              </div>
-              <p className="text-[18px] font-bold">{placeText(m)}</p>
-              <p className={`mt-0.5 ${sub}`}>{m.venue ? m.venue.address : "장소가 정해지면 문자로 알려 드려요"}</p>
-            </header>
-
-            <Section title="픽업 정보">
-              <Grid>
-                <Info icon="level">{m.level === "any" ? "모든 레벨" : `${MATCH_LEVELS[m.level]} 레벨`}</Info>
-                <Info icon="people">{GENDERS[m.gender]}</Info>
-                <Info icon="ball">{teamsText(m.capacity)}</Info>
-                <Info icon="clock">{lengthText(m.minutes)}</Info>
-                <Info icon="team">최대 {m.capacity}명</Info>
-                <Info icon="check">{m.min_paid}명부터 열려요</Info>
-              </Grid>
-              {m.note && <p className="mt-5 text-[16px] leading-relaxed font-medium whitespace-pre-line text-t2">{m.note}</p>}
-            </Section>
-
-            {m.status !== "canceled" && (
-              <Section title="같이 뛸 사람">
-                <p className="text-[16px] font-medium text-t2">
-                  {closed ? `${applied}명이 신청했어요` : applied ? `${applied}명 신청, ${m.left}자리 남았어요` : "아직 비어 있어요. 첫 번째로 신청해 보세요."}
-                  {levels && (
-                    <>
-                      <br />
-                      평균 레벨 <b className="font-extrabold text-t1">{levelText(levels.average)}</b>
-                    </>
-                  )}
-                </p>
-                <ul className="mt-4 grid grid-cols-4 gap-2 text-center">
-                  {LEVELS.map((l, i) => {
-                    const percent = levels?.share[i].percent ?? 0;
-                    return (
-                      <li key={l}>
-                        <span className="relative block h-[92px] overflow-hidden rounded-xl bg-fill sm:h-[112px]">
-                          <span className="absolute inset-x-0 bottom-0 bg-brand" style={{ height: `${percent}%` }} />
-                        </span>
-                        <span className="mt-2.5 block text-[16px] font-extrabold">{levels ? `${percent}%` : "–"}</span>
-                        <span className="block text-[13px] font-medium text-[#6B7684]">{LEVEL_LABEL[l]}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {!levels && <p className={`mt-3 ${sub}`}>신청한 사람의 레벨이 모이면 채워져요</p>}
-              </Section>
-            )}
-
-            {m.venue && (m.venue.size || m.venue.facilities.length > 0 || m.venue.guide) && (
-              <Section title="체육관 정보">
-                <Grid>
-                  {m.venue.size && <Info icon="court">{m.venue.size}</Info>}
-                  {m.venue.facilities.map((f) => (
-                    <Info key={f} icon={f}>
-                      {FACILITIES[f]}
-                    </Info>
-                  ))}
-                </Grid>
-                {m.venue.guide && <More text={m.venue.guide} />}
-              </Section>
-            )}
-
-            <Section title="위치">
-              <p className="text-[17px] font-bold">{placeText(m)}</p>
-              {m.venue?.address ? (
-                <>
-                  <p className="mt-1 text-[16px] font-medium text-t2">{m.venue.address}</p>
-                  <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => copy(m.venue!.address, "주소를 복사했어요")} className="h-11 rounded-xl bg-fill px-4 text-[15px] font-bold text-t2">
-                      주소 복사
-                    </button>
-                    <a href={mapUrl!} target="_blank" rel="noreferrer" className="flex h-11 items-center rounded-xl bg-fill px-4 text-[15px] font-bold text-t2">
-                      지도 보기
-                    </a>
-                  </div>
-                </>
-              ) : (
-                <p className="mt-1 text-[16px] font-medium text-t2">정확한 장소는 정해지면 문자로 알려 드려요</p>
-              )}
-            </Section>
-
-            <Section title="이렇게 뛰어요">
-              <ul className="grid list-disc gap-1.5 pl-5 text-[16px] font-medium text-t2 marker:text-t4">
-                <li>온 사람을 비슷한 인원으로 나눠서 팀을 만들어요</li>
-                <li>팀끼리 돌아가며 뛰고, 매니저가 득점과 굿플레이를 적어요</li>
-                <li>끝나면 평점이 나와요. 다음엔 같은 팀으로 뛰고 싶은 원픽도 한 명 뽑아요</li>
-              </ul>
-            </Section>
-
-            {m.fee > 0 && (
-              <Section title="환불">
-                <Rows>
-                  <Row label="픽업 2일 전까지">전액 환불</Row>
-                  <Row label="그 뒤에는">어려울 수 있어요</Row>
-                  <Row label="픽업이 안 열리면">전액 환불</Row>
-                </Rows>
-              </Section>
-            )}
-            {joined && !closed && <Cancel onClick={() => setAsking(true)} />}
-          </div>
-
-          <aside className="hidden lg:block">
-            <div className="sticky top-6 mt-8 rounded-[20px] border border-line p-6">
-              {status && <Status>{status}</Status>}
-              <p className="text-[21px] font-extrabold tracking-[-0.5px]">
-                {shortDay(m.starts_at)} {clock(m.starts_at)}
-              </p>
-              <p className="mt-2 text-[18px] font-bold">{placeText(m)}</p>
-              <p className="mt-2 text-[18px] font-bold">{price}</p>
-              {cut > 0 && <p className={sub}>쿠폰 {feeText(cut)} 뺀 값이에요</p>}
-              <div className="mt-6">{button}</div>
-              {!closed && !joined && m.left > 0 && <p className={`mt-3 text-center ${sub}`}>{m.left}자리 남았어요</p>}
-            </div>
-          </aside>
-        </div>
+        ) : (
+          <button type="button" disabled className={ctaGray}>
+            마감됐어요
+          </button>
+        )
+      }
+    >
+      {/* 목록의 막대와 같은 높이에 둔다 */}
+      <div className="-mt-1">
+        <Top match={m} closed={closed} />
       </div>
-
-      <div className="sticky bottom-0 z-10 flex items-center gap-4 border-t border-line bg-white px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:hidden">
-        {!closed && !joined && (
-          <p className="shrink-0">
-            <span className="block text-[19px] font-extrabold tracking-[-0.4px]">{price}</span>
-            <span className="block text-[14px] font-medium text-[#6B7684]">{cut > 0 ? "쿠폰 쓴 값" : `${m.left}자리 남음`}</span>
-          </p>
-        )}
-        <div className="flex-1">{button}</div>
-      </div>
+      {status && <p className="mt-4 text-[17px] font-bold text-[#B4531D]">{status}</p>}
+      {m.venue?.photo_url && <VenuePhoto ink url={m.venue.photo_url} className="-mx-5 mt-5 h-[232px] sm:mx-0 sm:h-[300px]" />}
+      {m.status !== "canceled" && <Joined match={m} joined={joined} closed={closed} />}
+      <Facts match={m} closed={closed} now={now} onCopy={() => copy(m.venue!.address, "주소를 복사했어요")} />
+      {joined && !closed && <Cancel onClick={() => setAsking(true)} />}
       {cancelSheet}
       {toast}
-    </main>
+    </StepPage>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** 목록에서 고른 날의 배너가 그대로 걸려 있고, 그 옆에 몇 시, 어느 동네, 어떤 체육관인지 */
+function Top({ match: m, closed }: { match: MyMatch; closed: boolean }) {
+  const day = dayKey(m.starts_at);
+  const holiday = holidayOf(day);
+  const end = clock(Date.parse(m.starts_at) + m.minutes * 60_000);
   return (
-    <section className="border-b border-line py-8 last-of-type:border-0">
-      <h2 className="mb-4 text-[19px] font-extrabold tracking-[-0.5px]">{title}</h2>
-      {children}
-    </section>
+    <Rail className={css.one}>
+      <p className={`${css.day} ${closed ? (css[dayColor(day) ?? ""] ?? "") : css.on}`}>
+        <span className="sr-only">
+          {longDay(day)} {holiday}
+        </span>
+        <Cloth length={116}>
+          <small aria-hidden>{monthDay(day).split(" ")[0]}</small>
+          <Digits text={Number(day.slice(8))} height={26} />
+          <em aria-hidden>{weekdayOf(day)}요일</em>
+        </Cloth>
+      </p>
+      <div className="pt-[18px]">
+        <p className="flex items-end gap-2.5 text-[15px] leading-none font-medium text-t2">
+          <Digits text={clock(m.starts_at)} height={26} color="#191F28" />
+          <span className="sr-only">{clock(m.starts_at)}부터</span>
+          <span>{end}까지</span>
+          {holiday && <span className="font-semibold text-[#C43434]" aria-hidden>{holiday}</span>}
+        </p>
+        <h1 className="mt-3 text-[24px] leading-[30px] font-extrabold tracking-[-0.9px]">{gameText(m)}</h1>
+        <p className="mt-0.5 text-[16px] font-medium text-t2">{m.venue?.name ?? "체육관을 정하고 있어요"}</p>
+      </div>
+    </Rail>
   );
 }
-const Grid = ({ children }: { children: React.ReactNode }) => <ul className="grid grid-cols-2 gap-x-4 gap-y-4">{children}</ul>;
-const Info = ({ icon, children }: { icon: IconName; children: React.ReactNode }) => (
-  <li className="flex items-center gap-3 text-[16px] font-medium text-t2">
-    <Icon name={icon} />
-    {children}
-  </li>
-);
-const Status = ({ children }: { children: React.ReactNode }) => (
-  <p className="mb-4 rounded-2xl bg-brand-tint px-4 py-3 text-[16px] font-bold text-[#B4531D]">{children}</p>
-);
-const Cancel = ({ onClick }: { onClick: () => void }) => (
-  <button type="button" onClick={onClick} className="mt-4 -ml-2 p-2 text-[15px] font-semibold text-[#6B7684] underline underline-offset-4">
-    신청 취소
-  </button>
+
+/** 몇 명이 신청했고 몇 자리가 남았는지 */
+function Joined({ match: m, joined, closed }: { match: MyMatch; joined: boolean; closed: boolean }) {
+  const applied = m.capacity - m.left;
+  const hot = joined || (m.left > 0 && m.left <= 3);
+  return (
+    <div className="mt-6">
+      <Seats match={m} joined={joined} closed={closed} height={14} />
+      <p className="mt-2.5 flex justify-between text-[16px] font-bold tracking-[-0.3px]">
+        <span>
+          {applied ? `${applied}명 신청` : "첫 번째로 신청해 보세요"}
+          {m.status === "confirmed" && !closed && ", 확정됐어요"}
+        </span>
+        {!closed && <span className={hot ? "text-[#B4531D]" : "text-t2"}>{joined ? "신청을 마쳤어요" : m.left ? `${m.left}자리 남음` : "마감"}</span>}
+      </p>
+    </div>
+  );
+}
+
+/** 뛰기 전에 알아야 할 것. 정해지지 않은 것은 적지 않는다. */
+function Facts({ match: m, closed, now, onCopy }: { match: MyMatch; closed: boolean; now: number; onCopy: () => void }) {
+  const { venue } = m;
+  const average = averageLevel(m.levels);
+  const until = refundUntil(m);
+  return (
+    <dl className="mt-5">
+      <Fact label="레벨" text={m.level === "any" ? (m.gender === "all" ? "남녀 누구나" : `${GENDERS[m.gender]} 누구나`) : `${MATCH_LEVELS[m.level]} 레벨, ${GENDERS[m.gender]}`}>
+        {average && <p>신청한 사람 평균 {levelText(average)}</p>}
+      </Fact>
+      <Fact label="경기" text={playText(m)}>
+        {!closed && <p>끝나면 득점과 평점이 남아요</p>}
+      </Fact>
+      <Fact label="위치" text={venue?.address || placeText(m)}>
+        {venue?.address ? (
+          <div className="-my-2.5 flex gap-5 text-[15px] font-bold tracking-normal text-[#B4531D]">
+            <a href={`https://map.kakao.com/link/search/${encodeURIComponent(venue.address)}`} target="_blank" rel="noreferrer" className="flex h-11 items-center">
+              지도 보기
+            </a>
+            <button type="button" onClick={onCopy} className="h-11">
+              주소 복사
+            </button>
+          </div>
+        ) : (
+          !closed && <p>장소가 정해지면 문자로 알려 드려요</p>
+        )}
+      </Fact>
+      {venue && (venue.facilities.length > 0 || venue.size) && (
+        <Fact label="체육관" text={venue.facilities.map((f) => FACILITIES[f]).join(", ") || `코트 ${venue.size}`}>
+          {venue.facilities.length > 0 && venue.size && <p>코트 {venue.size}</p>}
+        </Fact>
+      )}
+      {venue?.guide && (
+        <Fact label="가는 길">
+          <Long text={venue.guide} />
+        </Fact>
+      )}
+      {m.note && (
+        <Fact label="안내">
+          <Long text={m.note} />
+        </Fact>
+      )}
+      {!closed && !m.fee && <Fact label="인원" text={`${m.min_paid}명부터 열려요`} />}
+      {!closed && m.fee > 0 && (
+        <Fact label="환불" text={now <= until ? `${monthDay(until)} ${clock(until)}까지 전액` : "지금은 어려울 수 있어요"}>
+          <p>{m.status === "open" ? `${m.min_paid}명이 안 모이면` : "픽업이 취소되면"} 전액 돌려드려요</p>
+        </Fact>
+      )}
+    </dl>
+  );
+}
+
+const Fact = ({ label, text, children }: { label: string; text?: string; children?: React.ReactNode }) => (
+  <div className={css.fact}>
+    <dt>{label}</dt>
+    <dd>
+      {text}
+      {children}
+    </dd>
+  </div>
 );
 
 /** 긴 안내는 세 줄만 먼저 보여 준다. */
-function More({ text }: { text: string }) {
+function Long({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const long = text.length > 90 || text.split("\n").length > 3;
   return (
     <>
-      <p className={`mt-6 text-[16px] leading-relaxed font-medium whitespace-pre-line text-t2 ${long && !open ? "line-clamp-3" : ""}`}>{text}</p>
+      <p className={`whitespace-pre-line ${long && !open ? "line-clamp-3" : ""}`}>{text}</p>
       {long && !open && (
-        <button type="button" onClick={() => setOpen(true)} className="mt-4 h-11 w-full rounded-xl bg-fill text-[15px] font-bold text-t2">
+        <button type="button" onClick={() => setOpen(true)} className="-mb-2.5 -ml-2 h-11 px-2 text-[15px] font-bold tracking-normal text-[#B4531D]">
           더보기
         </button>
       )}
     </>
   );
 }
+
+const Cancel = ({ onClick }: { onClick: () => void }) => (
+  <button type="button" onClick={onClick} className="mt-4 -ml-2 h-11 px-2 text-[15px] font-semibold text-[#6B7684] underline underline-offset-4">
+    신청 취소
+  </button>
+);

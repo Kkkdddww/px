@@ -1,32 +1,57 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { COUPON, COUPON_RULE, loadEarly, PHASE_TEXT, phaseOf, timesText, whereText, type EarlyHome } from "@/lib/early";
+import { useEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/card";
 import { loadMyCard } from "@/lib/cards";
+import { alarmUrl, COUPON, loadEarly, phaseOf, timesText, whereText, type Early, type EarlyHome } from "@/lib/early";
+import { dayColor, holidayOf } from "@/lib/holidays";
 import { preloadKakao, shareSeason } from "@/lib/kakaoShare";
-import { clock, dayKey, feeText, loadMatches, longDay, MATCH_LEVELS, nextDays, placeText, teamsText, topMatch, weekdayOf, whenText, type Match, type MatchLevel } from "@/lib/match";
-import gym from "../../public/brand/gym.jpg";
-import play from "../../public/brand/play.jpg";
-import season from "../../public/brand/season.jpg";
+import { clock, dayKey, dayName, feeText, gameText, loadMatches, longDay, whoText } from "@/lib/match";
+import { bannersOf, citiesFor, firstDay, inCity, nextDay, ofDay, weekCount, weekOf, type Banner, type Item } from "@/lib/week";
+import { BeforeFirst } from "./BeforeFirst";
 import { CouponLink } from "./Coupon";
-import { InviteButton } from "./EarlyForm";
-import { cta, Failed, ListRow, Loading, sub, TabPage, useToast } from "./MatchUi";
+import { Digits } from "./Drawn";
+import { Go } from "./Icon";
 import { useLogin } from "./Login";
+import { cta, ctaGray, Failed, Loading, sub, TabPage, useToast, VenuePhoto } from "./MatchUi";
+import css from "./pickup.module.css";
+import { Cloth, Rail } from "./Rail";
+import { Seats } from "./Seats";
 import { SiteFooter } from "./SiteFooter";
 
-type Item = Match & { joined: boolean };
+interface Home {
+  list: Item[];
+  early: EarlyHome;
+  card: Card | null;
+  now: number;
+}
 
-/** 첫 화면. 첫 매치를 올리기 전에는 사전등록만, 그 뒤에는 가장 가까운 한 자리와 2주 달력, 매치를 보여 준다. */
+const CITY_KEY = "tapin.city";
+/** 지난번에 고른 지역. 갈 수 있는 픽업이 거기에 있을 때만 다시 고른다. */
+function lastCity({ list, early }: Home): string {
+  try {
+    const city = localStorage.getItem(CITY_KEY) ?? "";
+    return inCity(list, city, early.mine).some((m) => m.left > 0) ? city : "";
+  } catch {
+    return "";
+  }
+}
+function keepCity(city: string) {
+  try {
+    localStorage.setItem(CITY_KEY, city);
+  } catch {}
+}
+
+/** 첫 화면. 막대에 걸린 일주일에서 날을 고르고, 지역을 고르면 그날 갈 수 있는 픽업이 나온다. */
 export function MatchList() {
-  const [state, setState] = useState<{ list: Item[]; early: EarlyHome; card: Card | null; now: number } | "failed" | null>(null);
-
   const login = useLogin();
+  const [home, setHome] = useState<Home | "failed" | null>(null);
+  const [wanted, setCity] = useState("");
+  const [picked, setDay] = useState<string | null>(null);
 
   useEffect(() => {
-    // 사전등록을 못 불러와도 매치는 보여 준다.
+    // 알림과 카드를 못 불러와도 픽업은 보여 준다.
     const early = loadEarly().catch((e: unknown): EarlyHome => {
       console.error("사전등록 불러오기 실패:", e);
       return { count: null, mine: null };
@@ -36,144 +61,283 @@ export function MatchList() {
       return null;
     });
     Promise.all([loadMatches(), early, card])
-      .then(([list, early, card]) => setState({ list, early, card, now: Date.now() }))
+      .then(([list, early, card]) => {
+        const home = { list, early, card, now: Date.now() };
+        setCity((city) => city || lastCity(home));
+        setHome(home);
+      })
       .catch((e: unknown) => {
         console.error("매치 불러오기 실패:", e);
-        setState("failed");
+        setHome("failed");
       });
   }, []);
 
+  // 첫 픽업을 올린 뒤에는 픽업이 없는 날에도 알림만 있는 화면으로 돌아가지 않는다.
+  const opened = home && home !== "failed" && (home.list.length > 0 || home.early.opened) ? home : null;
+  const cities = opened ? citiesFor(opened.list, opened.early.mine) : [];
+  const city = cities.includes(wanted) ? wanted : "";
+  const list = opened ? inCity(opened.list, city, opened.early.mine) : [];
+  const now = opened?.now ?? 0;
+  const day = picked && picked >= dayKey(now) ? picked : firstDay(list, now);
+  const week = weekOf(day, now);
+  const weeks = opened ? weekCount(opened.list, now) : 0;
+  const turn = (to: number) => to >= 0 && to < weeks && setDay(firstDay(list, now, to));
+  const pickCity = (to: string) => {
+    setDay(day);
+    setCity(to);
+    keepCity(to);
+  };
+
   return (
-    <TabPage active="match" title="농구 픽업게임" action={
-        login?.ready && !login.on && (
-          <Link href="/login?next=/" className="-mr-2 flex h-11 items-center px-2 text-[16px] font-semibold">
-            로그인
-          </Link>
+    <TabPage
+      active="match"
+      title="농구 픽업게임"
+      action={
+        opened ? (
+          <Turn week={week} weeks={weeks} onTurn={turn} />
+        ) : (
+          login?.ready &&
+          !login.on && (
+            <Link href="/login?next=/" className="-mr-2 flex h-11 items-center px-2 text-[16px] font-semibold">
+              로그인
+            </Link>
+          )
         )
-      }>
+      }
+    >
       {/* 불러오는 동안 아래 글이 보였다가 밀려나지 않게 자리를 둔다. 글은 검색 엔진도 읽도록 처음부터 넣는다. */}
-      <div className={state === null ? "min-h-dvh" : ""}>{state === null ? <Loading /> : state === "failed" ? <Failed /> : <Body {...state} />}</div>
-      <About opened={state !== null && state !== "failed" && isOpened(state)} />
+      <div className={home === null ? "min-h-dvh" : ""}>
+        {home === null ? (
+          <Loading />
+        ) : home === "failed" ? (
+          <Failed />
+        ) : !opened ? (
+          <BeforeFirst {...home} />
+        ) : (
+          <>
+            <Week banners={bannersOf(list, now, week)} day={day} onDay={setDay} onTurn={(by) => turn(week + by)} />
+            <div className={css.bar}>
+              <Cities cities={cities} city={city} count={(c) => inCity(opened.list, c, opened.early.mine).filter((m) => m.left > 0 && dayKey(m.starts_at) === day).length} onCity={pickCity} />
+              <div className="hidden md:block">
+                <Turn week={week} weeks={weeks} onTurn={turn} />
+              </div>
+            </div>
+            <Day list={list} day={day} today={dayKey(now)} city={city} mine={opened.early.mine} onDay={setDay} onCity={pickCity} />
+            <Below early={opened.early} now={now} />
+          </>
+        )}
+      </div>
+      <About opened={!!opened} />
       <SiteFooter />
     </TabPage>
   );
 }
 
-// 첫 매치를 올린 뒤에는 매치가 없는 날에도 사전등록으로 돌아가지 않는다.
-const isOpened = ({ list, early }: { list: Item[]; early: EarlyHome }) => list.length > 0 || !!early.opened;
-
-function Body({ list, early, card, now }: { list: Item[]; early: EarlyHome; card: Card | null; now: number }) {
-  const top = topMatch(list);
-  const opened = isOpened({ list, early });
+/** 한 주씩 넘기는 버튼 */
+function Turn({ week, weeks, onTurn }: { week: number; weeks: number; onTurn: (week: number) => void }) {
+  const ways = [week > 0 ? -1 : 0, week < weeks - 1 ? 1 : 0].filter(Boolean);
   return (
-    <>
-      {!opened ? (
-        <Season early={early} card={card} now={now} />
-      ) : top ? (
-        <Hero
-          image={play}
-          href={`/match/${top.id}`}
-          eyebrow={top.joined ? "내 다음 픽업" : "가장 가까운 한 자리"}
-          title={top.joined ? `${whenText(top.starts_at, now)}에 만나요` : `${whenText(top.starts_at, now)}, ${top.left}자리 남았어요`}
-          text={top.joined ? placeText(top) : `${placeText(top)}, ${feeText(top.fee)}`}
-        />
-      ) : (
-        <Hero
-          image={gym}
-          title={
-            <>
-              한 자리로 시작해,
-              <br />한 시즌이 돼요
-            </>
-          }
-          text={list.length ? "지금 열린 픽업은 자리가 다 찼어요" : "다음 픽업을 준비하고 있어요"}
-        />
-      )}
-      {opened && (early.coupons ?? 0) > 0 && (
-        <div className="mt-3">
-          <CouponLink count={early.coupons!} />
-        </div>
-      )}
-      {opened && phaseOf(now) === "test" && <p className={`mt-3 ${sub}`}>2월은 테스트 픽업이에요. 3월에 정식으로 열어요.</p>}
-      {opened && <Days list={list} now={now} />}
-      {opened && (
-        <Link href="/season" className="mt-6 flex min-h-11 items-center justify-between gap-4">
-          <span className={sub}>{early.mine ? "새 픽업이 열리면 문자로 알려 드려요" : list.length ? "맞는 시간이 없나요?" : "원하는 시간과 동네를 알려 주세요"}</span>
-          <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">{early.mine ? "바꾸기" : "열리면 알림 받기"}</span>
-        </Link>
-      )}
-      {opened && early.mine && early.event && (early.friends ?? 0) < COUPON.max && <InviteLine code={early.code} />}
-    </>
+    <div className="flex gap-4 text-[16px] font-bold text-t2">
+      {ways.map((by, i) => (
+        <button key={i} type="button" onClick={() => onTurn(week + by)} className="flex h-11 items-center gap-0.5">
+          {by < 0 && <Point back />}
+          {by > 0 ? "다음 주" : week === 1 ? "이번 주" : "이전 주"}
+          {by > 0 && <Point />}
+        </button>
+      ))}
+    </div>
+  );
+}
+const Point = ({ back = false }: { back?: boolean }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={back ? "M14.500 6l-6 6 6 6" : "M9.500 6l6 6-6 6"} />
+  </svg>
+);
+
+const COUNT: Record<Banner["state"], (open: number) => string> = { none: () => "", open: (n) => `${n}개`, mine: () => "내 픽업", full: () => "마감" };
+
+/** 막대에 걸린 이레. 배너를 누르면 그날이 나오고, 옆으로 밀면 한 주를 넘긴다. */
+function Week({ banners, day, onDay, onTurn }: { banners: Banner[]; day: string; onDay: (day: string) => void; onTurn: (by: 1 | -1) => void }) {
+  const from = useRef<number | null>(null);
+  const swiped = useRef(false);
+  return (
+    <Rail
+      role="group"
+      aria-label="날짜"
+      className={css.week}
+      onPointerDown={(e) => {
+        from.current = e.clientX;
+        swiped.current = false;
+      }}
+      onPointerUp={(e) => {
+        const far = from.current === null ? 0 : e.clientX - from.current;
+        from.current = null;
+        if (Math.abs(far) < 45) return;
+        swiped.current = true;
+        onTurn(far < 0 ? 1 : -1);
+      }}
+      onPointerCancel={() => (from.current = null)}
+      // 밀다가 뗀 곳의 날이 눌리지 않게 한다. 키보드로 누른 것(detail 0)은 그대로 둔다.
+      onClickCapture={(e) => swiped.current && e.detail > 0 && e.stopPropagation()}
+    >
+      {banners.map(({ key, name, open, state }, i) => {
+        const on = key === day;
+        const text = COUNT[state](open);
+        const holiday = holidayOf(key);
+        return (
+          <button
+            key={i}
+            type="button"
+            aria-pressed={on}
+            aria-label={`${longDay(key)}${holiday ? ` ${holiday}` : ""}, ${text || "픽업 없음"}`}
+            onClick={() => onDay(key)}
+            className={`${css.day} ${css[state]} ${css[dayColor(key) ?? ""] ?? ""} ${on ? css.on : ""}`}
+          >
+            <Cloth length={state === "none" ? (on ? 76 : 66) : 92 + Math.min(open, 5) * 8} order={i}>
+              <small>{name}</small>
+              <Digits text={Number(key.slice(8))} height={21} />
+              <em>{text}</em>
+            </Cloth>
+          </button>
+        );
+      })}
+    </Rail>
   );
 }
 
-/** 첫 매치를 올리기 전: 시즌 1을 알리고 사전등록을 받는다. */
-function Season({ early: { mine, count, event, code, friends = 0, coupons = 0 }, card, now }: { early: EarlyHome; card: Card | null; now: number }) {
-  const { toast, say } = useToast();
-  const phase = phaseOf(now);
+/** 지역. 옆의 숫자는 고른 날에 그 지역에서 갈 수 있는 픽업 */
+function Cities({ cities, city, count, onCity }: { cities: string[]; city: string; count: (city: string) => number; onCity: (city: string) => void }) {
   return (
-    <section aria-label="픽업 알림">
-      <Hero tall image={season} title={PHASE_TEXT[phase].title} text={PHASE_TEXT[phase].text} />
-      {mine ? (
-        <div className="mt-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[19px] font-bold tracking-[-0.4px]">픽업 알림을 켰어요</h2>
-            <Link href="/season" className="flex h-11 items-center text-[16px] font-semibold text-[#6B7684]">
-              바꾸기
-            </Link>
-          </div>
-          <p className={sub}>
-            {timesText(mine.times)}
-            <br />
-            {whereText(mine)}
-          </p>
-          {card ? (
-            <Link href="/map" className="mt-3 flex min-h-11 items-center justify-between gap-4">
-              <span className={sub}>{card.sigungu} 농구인으로 지도에 올라가 있어요</span>
-              <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">지도 보기</span>
-            </Link>
-          ) : (
-            <>
-              <p className="mt-6 text-[17px] font-bold">
-                이제 농구 카드를 만들어요
-                <span className={`mt-0.5 block ${sub}`}>사는 동네를 고르면 농구인 지도에 한 명으로 올라가요</span>
-              </p>
-              <Link href="/card/new" className={`mt-4 ${cta}`}>
-                농구 카드 만들기
-              </Link>
-            </>
-          )}
-          {event && (
-            <p className="mt-6 text-[17px] font-bold">
-              {friends < COUPON.max ? `친구가 등록하면 ${COUPON.amount} 쿠폰을 드려요` : `쿠폰 ${COUPON.max}장을 모두 받았어요`}
-              <span className={`mt-0.5 block ${sub}`}>{COUPON_RULE}</span>
-            </p>
-          )}
-          {coupons > 0 && (
-            <div className="mt-4">
-              <CouponLink count={coupons} />
-            </div>
-          )}
-          <div className="mt-4">
-            <InviteButton code={code} say={say} />
-          </div>
-        </div>
-      ) : (
-        <>
-          <p className="mt-4 text-[17px] leading-snug font-semibold">
-            원하는 시간과 동네를 고르면
-            <br />
-            픽업이 열릴 때 문자로 알려 드려요
-          </p>
-          <Link href="/season" className={`mt-4 ${cta}`}>
+    <div role="group" aria-label="지역" className={css.city}>
+      {cities.map((c) => {
+        const n = count(c);
+        return (
+          <button key={c} type="button" aria-pressed={c === city} aria-label={`${c || "모두"}, ${n ? `${n}개` : "픽업 없음"}`} onClick={() => onCity(c)}>
+            {c || "모두"}
+            {n > 0 && <i>{n}</i>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Day({ list, day, today, city, mine, onDay, onCity }: { list: Item[]; day: string; today: string; city: string; mine: Early | null; onDay: (day: string) => void; onCity: (city: string) => void }) {
+  const here = ofDay(list, day);
+  const name = day === today ? "오늘" : dayName(day);
+  const where = city === "그 외" ? "그 외 지역" : city;
+  if (here.some((m) => m.joined || m.left > 0))
+    return (
+      <section aria-label={`${longDay(day)} 픽업`}>
+        <ul className={css.list}>
+          {here.map((m) => (
+            <li key={m.id}>
+              <PickupRow match={m} />
+            </li>
+          ))}
+        </ul>
+        <Link href={mine ? "/season" : alarmUrl(city)} className="flex min-h-[72px] items-center gap-3.5 border-t border-line">
+          <Bell />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-bold">{mine ? "픽업 알림을 켰어요" : "픽업 알림 받기"}</span>
+            <span className="block text-[14px] font-medium text-t2">{mine ? `${timesText(mine.times)}, ${whereText(mine, 2)}` : "새로 열리면 문자로 알려 드려요"}</span>
+          </span>
+          <Go />
+        </Link>
+      </section>
+    );
+
+  // 갈 수 있는 픽업이 없는 날. 막다른 길이 되지 않게 알림과 다음 날을 바로 준다.
+  const next = nextDay(list, day);
+  return (
+    <section aria-label={`${longDay(day)} 픽업`} className="pt-12">
+      <h2 className="text-[24px] leading-tight font-extrabold tracking-[-0.9px]">
+        {!list.length && !city ? "다음 픽업을 준비하고 있어요" : here.length ? `${name} ${where ? `${where} ` : ""}픽업은 다 찼어요` : `${name}${where ? ` ${where}에는` : day === today ? "은" : "에는"} 아직 없어요`}
+      </h2>
+      <p className="mt-1.5 text-[16px] font-medium text-t2">{mine ? "픽업 알림이 켜져 있어요. 새로 열리면 문자로 알려 드려요" : "새로 열리면 문자로 알려 드려요"}</p>
+      {here.length > 0 && (
+        <ul className={`mt-4 border-t border-line ${css.list}`}>
+          {here.map((m) => (
+            <li key={m.id}>
+              <PickupRow match={m} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-6 grid gap-2.5">
+        {!mine && (
+          <Link href={alarmUrl(city)} className={cta}>
             픽업 알림 받기
           </Link>
-          {event && <p className={`mt-3 text-center ${sub}`}>알림을 켜고 친구를 부르면 {COUPON.amount} 쿠폰도 드려요</p>}
-        </>
-      )}
-      {count && <p className={`mt-3 ${mine ? "" : "text-center"} ${sub}`}>지금 {count}명이 기다리고 있어요</p>}
-      {toast}
+        )}
+        {next ? (
+          <button type="button" onClick={() => onDay(next)} className={ctaGray}>
+            {longDay(next)} 보기
+          </button>
+        ) : (
+          city && (
+            <button type="button" onClick={() => onCity("")} className={ctaGray}>
+              모든 지역 보기
+            </button>
+          )
+        )}
+      </div>
     </section>
+  );
+}
+
+/** 픽업 한 줄: 몇 시, 어느 동네, 어떤 체육관, 몇 자리 */
+function PickupRow({ match: m }: { match: Item }) {
+  const time = clock(m.starts_at);
+  const gym = m.venue?.name ?? "체육관을 정하고 있어요";
+  const left = m.joined ? "신청했어요" : m.left ? `${m.left}자리 남음` : "마감";
+  const text = `${whoText(m)}, ${feeText(m.fee)}`;
+  const label = `${time} ${gameText(m)}, ${gym}, ${text}, ${left}`;
+  if (!m.joined && !m.left)
+    return (
+      <Link href={`/match/${m.id}`} aria-label={label} className={css.over}>
+        <span>
+          <b>{time}</b>
+          {m.area} {m.venue?.name}
+        </span>
+        <span className="shrink-0 font-semibold">마감</span>
+      </Link>
+    );
+  return (
+    <Link href={`/match/${m.id}`} aria-label={label} className={css.row}>
+      <Digits text={time} height={17} />
+      <span>
+        <span className={css.name}>{gameText(m)}</span>
+        <span className={css.text}>{gym}</span>
+        <span className={css.text}>{text}</span>
+      </span>
+      <VenuePhoto ink url={m.venue?.photo_url} className="h-[66px] w-[84px] rounded-[10px]" />
+      <span className={css.left}>
+        <Seats match={m} joined={m.joined} />
+        <em className={m.joined || m.left <= 3 ? css.hot : ""}>{left}</em>
+      </span>
+    </Link>
+  );
+}
+
+const Bell = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
+    <path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4" />
+  </svg>
+);
+
+/** 목록 아래: 쿠폰, 친구 부르기, 테스트 기간 안내 */
+function Below({ early, now }: { early: EarlyHome; now: number }) {
+  return (
+    <>
+      {(early.coupons ?? 0) > 0 && (
+        <div className="mt-5">
+          <CouponLink count={early.coupons!} />
+        </div>
+      )}
+      {early.mine && early.event && (early.friends ?? 0) < COUPON.max && <InviteLine code={early.code} />}
+      {phaseOf(now) === "test" && <p className={`mt-5 ${sub}`}>2월은 테스트 픽업이에요. 3월에 정식으로 열어요.</p>}
+    </>
   );
 }
 
@@ -182,83 +346,12 @@ function InviteLine({ code }: { code?: string | null }) {
   useEffect(preloadKakao, []);
   return (
     <>
-      <button type="button" onClick={() => shareSeason(say, code)} className="flex min-h-11 w-full items-center justify-between gap-4 text-left">
+      <button type="button" onClick={() => shareSeason(say, code)} className="mt-3 flex min-h-11 w-full items-center justify-between gap-4 text-left">
         <span className={sub}>친구가 등록하면 {COUPON.amount} 쿠폰을 드려요</span>
         <span className="shrink-0 text-[16px] font-bold text-[#B4531D]">부르기</span>
       </button>
       {toast}
     </>
-  );
-}
-
-/** 2주 달력과 그날부터의 매치 */
-function Days({ list, now }: { list: Item[]; now: number }) {
-  const [day, setDay] = useState(() => dayKey(list[0]?.starts_at ?? now));
-  const [level, setLevel] = useState<MatchLevel | null>(null);
-  const levels = (Object.keys(MATCH_LEVELS) as MatchLevel[]).filter((l) => l !== "any" && list.some((m) => m.level === l));
-  // 수준을 고르면 누구나 오는 매치도 같이 보여 준다.
-  const fit = level ? list.filter((m) => m.level === level || m.level === "any") : list;
-  const has = new Set(fit.map((m) => dayKey(m.starts_at)));
-  // 고른 날에 매치가 없으면 없다고 알려 주고 다음 매치를 이어서 보여 준다.
-  const groups = [...has].filter((key) => key >= day).sort();
-
-  return (
-    <section aria-label="날짜별 픽업">
-      <div className="-mx-5 mt-4 flex gap-0.5 overflow-x-auto px-3.5 [scrollbar-width:none] md:mx-0 md:justify-between md:px-0">
-        {nextDays(now).map((at, i) => {
-          const key = dayKey(at);
-          const on = key === day;
-          return (
-            <button
-              key={key}
-              type="button"
-              ref={(el) => {
-                // 화면 전체가 움직이지 않게 달력만 옆으로 민다.
-                if (on && el?.parentElement) el.parentElement.scrollLeft = el.offsetLeft - (el.parentElement.clientWidth - el.offsetWidth) / 2;
-              }}
-              aria-pressed={on}
-              aria-label={`${longDay(at)}${has.has(key) ? ", 픽업 있음" : ""}`}
-              onClick={() => setDay(key)}
-              className={`relative h-[66px] w-[47px] shrink-0 rounded-[14px] pt-2 text-center ${on ? "bg-t1 text-white" : ""}`}
-            >
-              <span className={`block text-[14px] font-medium ${on ? "" : "text-[#6B7684]"}`}>{i ? weekdayOf(at) : "오늘"}</span>
-              <span className={`block text-[18px] leading-snug font-bold ${on || has.has(key) ? "" : "text-[#6B7684]"}`}>{Number(key.slice(8))}</span>
-              {has.has(key) && <span className="absolute bottom-1 left-1/2 h-[3px] w-3.5 -translate-x-1/2 rounded-full bg-brand" />}
-            </button>
-          );
-        })}
-      </div>
-
-      {levels.length > 0 && list.some((m) => m.level !== levels[0]) && (
-        <div role="group" aria-label="수준" className="-mx-2 mt-2 flex overflow-x-auto [scrollbar-width:none]">
-          {[null, ...levels].map((l) => (
-            <button
-              key={l ?? "all"}
-              type="button"
-              aria-pressed={level === l}
-              onClick={() => setLevel(l)}
-              className={`h-11 shrink-0 px-2 text-[16px] ${level === l ? "font-bold" : "font-semibold text-[#6B7684]"}`}
-            >
-              {l ? MATCH_LEVELS[l] : "모두"}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {!has.has(day) && (
-        <p className={`mt-4 ${sub}`}>{!list.length ? "날짜가 정해지면 여기에 올라와요" : groups.length ? "이날은 픽업이 없어요. 다음 픽업을 보여 드릴게요." : "이날부터는 아직 픽업이 없어요"}</p>
-      )}
-      {groups.map((key) => (
-        <div key={key} className="mt-4">
-          <h2 className="text-[15px] font-semibold text-[#6B7684]">{longDay(`${key}T00:00:00+09:00`)}</h2>
-          {fit
-            .filter((m) => dayKey(m.starts_at) === key)
-            .map((m) => (
-              <MatchRow key={m.id} match={m} />
-            ))}
-        </div>
-      ))}
-    </section>
   );
 }
 
@@ -271,7 +364,7 @@ const STEPS = [
 /** 처음 온 사람과 검색 엔진에게: 탭인이 무엇인지. 뛰는 방법은 신청할 매치가 생긴 뒤에 보여 준다. */
 function About({ opened }: { opened: boolean }) {
   return (
-    <section className="mt-9">
+    <section className="mt-12">
       <h2 className="text-[17px] font-bold">픽업게임을 더 편하게</h2>
       <p className={`mt-1 text-pretty ${sub}`}>시간, 체육관, 수준, 참가비를 한눈에 보고 한 자리만 신청하세요. 혼자 와도 팀을 나눠 드려요.</p>
       {opened ? (
@@ -295,45 +388,5 @@ function About({ opened }: { opened: boolean }) {
         </Link>
       )}
     </section>
-  );
-}
-
-function Hero({ image, href, eyebrow, title, text, tall = false }: { image: StaticImageData; tall?: boolean; href?: string; eyebrow?: string; title: React.ReactNode; text: string }) {
-  const body = (
-    <>
-      <Image src={image} alt="" fill preload placeholder="blur" sizes="(min-width: 760px) 720px, 100vw" className="object-cover object-[50%_30%]" />
-      <span className="absolute inset-0 bg-linear-to-b from-transparent from-35% to-black/80" />
-      <span className="absolute inset-x-[18px] bottom-4 text-white">
-        {eyebrow && <span className="block text-[14px] font-semibold">{eyebrow}</span>}
-        <span className={`block ${tall ? "text-[28px]" : "text-[22px]"} leading-snug font-bold tracking-[-0.7px] md:text-[28px]`}>{title}</span>
-        <span className="mt-0.5 block text-[15px] font-semibold">{text}</span>
-      </span>
-    </>
-  );
-  const box = `relative mt-3 block overflow-hidden rounded-[14px] md:h-[300px] ${tall ? "h-[280px]" : "h-[210px]"}`;
-  return href ? (
-    <Link href={href} className={box}>
-      {body}
-    </Link>
-  ) : (
-    <div className={box}>{body}</div>
-  );
-}
-
-function MatchRow({ match: m }: { match: Item }) {
-  const full = m.left === 0 && !m.joined;
-  const few = !m.joined && !full && m.left <= 3;
-  return (
-    <ListRow
-      href={`/match/${m.id}`}
-      title={clock(m.starts_at)}
-      badge={m.joined ? "신청했어요" : full ? "마감" : few ? `${m.left}자리 남음` : undefined}
-      hot={few || m.joined}
-      name={placeText(m)}
-      strong={teamsText(m.capacity)}
-      text={`${MATCH_LEVELS[m.level]}, ${feeText(m.fee)}`}
-      photo={m.venue?.photo_url ?? null}
-      dim={full}
-    />
   );
 }

@@ -1,6 +1,8 @@
 // 매치: 목록, 신청, 끝난 뒤 투표, 프로필. SQL: 20270105000000_matches.sql
-import { fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, LEVELS, type Division, type Level } from "./card";
+import { fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, type Division, type Level, type LevelStep } from "./card";
 import type { Shape } from "./draw";
+import { areaOf, type Early } from "./early";
+import { holidayOf } from "./holidays";
 import type { DayRow } from "./records";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
@@ -187,19 +189,12 @@ export const FACILITIES = {
 } as const;
 export type Facility = keyof typeof FACILITIES;
 
-/** 신청한 사람들의 수준별 비율과 평균 레벨. 아는 사람이 없으면 null */
-export function levelShare(rows: LevelCount[]) {
+/** 신청한 사람들의 평균 레벨. 아는 사람이 없으면 null */
+export function averageLevel(rows: LevelCount[]): LevelStep | null {
   const total = rows.reduce((a, r) => a + r.count, 0);
   if (!total) return null;
-  const avg = LEVEL_STEPS[Math.round(rows.reduce((a, r) => a + levelIndex(r) * r.count, 0) / total)];
-  return {
-    total,
-    average: { level: avg.level, division: avg.division },
-    share: LEVELS.map((level) => ({
-      level,
-      percent: Math.round((rows.filter((r) => r.level === level).reduce((a, r) => a + r.count, 0) / total) * 100),
-    })),
-  };
+  const { level, division } = LEVEL_STEPS[Math.round(rows.reduce((a, r) => a + levelIndex(r) * r.count, 0) / total)];
+  return { level, division };
 }
 
 // ───────────── 칭찬 ─────────────
@@ -293,12 +288,8 @@ export const monthDay = (at: string | number) => shortDay(at).split(" ").slice(0
 export const longDay = (at: string | number) => `${shortDay(at)}요일`;
 export const weekdayOf = (at: string | number) => WEEK[kst(at).getUTCDay()];
 
-/** 목록에 쓰는 짧은 때: "오늘 19:30", "내일 20:00", "수 20:00", 일주일 뒤부터는 "1월 9일 토 14:00" */
-export function whenText(at: string | number, now: number): string {
-  const days = Math.round((Date.parse(dayKey(at)) - Date.parse(dayKey(now))) / 86400_000);
-  const day = days === 0 ? "오늘" : days === 1 ? "내일" : days > 1 && days < 7 ? weekdayOf(at) : shortDay(at);
-  return `${day} ${clock(at)}`;
-}
+/** "2027-02-20" → "토요일", 공휴일은 이름으로 "삼일절" */
+export const dayName = (key: string) => holidayOf(key) ?? `${weekdayOf(key)}요일`;
 
 /** "18:00" → "저녁 6시", "10:30" → "오전 10시 30분" */
 export function timeText(at: string | number): string {
@@ -336,16 +327,42 @@ export const teamCount = (people: number) => (people < 15 ? 2 : people < 24 ? 3 
 export const isThree = (capacity: number) => capacity <= 12;
 /** 3대3은 세 명이 한 팀이다. 12명이 네 팀이고, 9명에서 11명이면 세 팀이다. */
 export const threeTeams = (people: number) => Math.min(4, Math.max(2, Math.floor(people / 3)));
-export const teamsText = (capacity: number) => (isThree(capacity) ? `3대3, ${countText(threeTeams(capacity), "팀")}` : `5대5, ${countText(teamCount(capacity), "팀")}`);
+/** 자리가 다 찼을 때 팀마다 몇 명인지. 18 → [6, 6, 6], 12 → [3, 3, 3, 3] */
+export function teamSizes(capacity: number): number[] {
+  const teams = isThree(capacity) ? threeTeams(capacity) : teamCount(capacity);
+  return Array.from({ length: teams }, (_, i) => Math.floor(capacity / teams) + (i < capacity % teams ? 1 : 0));
+}
+/** "영등포구 5대5" */
+export const gameText = (m: Pick<Match, "area" | "capacity">) => `${m.area} ${isThree(m.capacity) ? "3대3" : "5대5"}`;
+/** "세 팀이 돌아가며 2시간". 두 팀이면 쉬는 팀이 없다 */
+export function playText({ capacity, minutes }: Pick<Match, "capacity" | "minutes">): string {
+  const teams = teamSizes(capacity).length;
+  return `${countText(teams, "팀")}이 ${teams > 2 ? "돌아가며 " : ""}${lengthText(minutes)}`;
+}
+/** "누구나", "여자 누구나", "루키" */
+export const whoText = (m: Pick<Match, "level" | "gender">) => `${m.gender === "all" ? "" : `${GENDERS[m.gender]} `}${MATCH_LEVELS[m.level]}`;
 
-/** 전액 돌려받을 수 있는 때인지 (매치 2일 전까지) */
-export const canRefund = (m: Pick<Match, "starts_at">, now: number) => now <= Date.parse(m.starts_at) - 2 * 86400_000;
+/** 이때까지 취소하면 전액 돌려받는다 (매치 2일 전) */
+export const refundUntil = (m: Pick<Match, "starts_at">) => Date.parse(m.starts_at) - 2 * 86400_000;
+export const canRefund = (m: Pick<Match, "starts_at">, now: number) => now <= refundUntil(m);
 
-/** 첫 화면에 크게 보여 줄 매치: 신청한 것 먼저, 없으면 자리가 있는 가장 가까운 것 */
-export const topMatch = <T extends Pick<Match, "left"> & { joined: boolean }>(list: T[]) => list.find((m) => m.joined) ?? list.find((m) => m.left > 0) ?? null;
+// ───────────── 지역 ─────────────
 
-/** 매치 달력에 놓을 날짜들. 오늘부터 2주 */
-export const nextDays = (now: number, count = 14) => Array.from({ length: count }, (_, i) => now + i * 86400_000);
+export const CITIES = ["서울", "경기", "인천"];
+const FAR = /^(부산|대구|대전|울산|세종|강원|제주|광주광역|충[청북남]|전[라북남]|경[상북남])/;
+/** 픽업이 열리는 큰 지역. 주소의 첫 낱말로 알고, 적혀 있지 않으면 구나 시 이름으로 찾는다 */
+export function cityOf({ area, venue }: Pick<Match, "area" | "venue">): string {
+  const said = [venue?.address ?? "", area].map((t) => t.trim());
+  const city = said.map((t) => CITIES.find((c) => t.startsWith(c))).find(Boolean);
+  if (city) return city;
+  return (!said.some((t) => FAR.test(t)) && ["서울", "경기"].find((c) => areaOf(`${c} ${area}`) !== "other")) || "그 외";
+}
+/** 픽업 알림을 켤 때 고른 동네인지. 지도로 고르기 전에 켠 사람은 권역으로 본다 */
+export function isNear(m: Pick<Match, "area" | "venue">, { places = [], areas }: Pick<Early, "places" | "areas">): boolean {
+  const city = cityOf(m);
+  if (!places.length) return areas.includes(areaOf(`${city} ${m.area}`));
+  return places.some((id) => id.startsWith(`${city} `) && m.area.split(" ").some((word) => id.split(" ").includes(word)));
+}
 
 export const phoneDigits = (v: string) => v.replace(/\D/g, "").slice(0, 11);
 /** "01012345678" → "010-1234-5678" */
