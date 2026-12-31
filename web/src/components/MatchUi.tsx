@@ -233,7 +233,7 @@ export function useToast() {
     }
   }, []);
   const toast = message && (
-    <p role="status" className="fixed inset-x-4 top-[max(12px,env(safe-area-inset-top))] z-[60] mx-auto max-w-[448px] rounded-2xl bg-t1/95 px-4 py-3.5 text-[15px] font-semibold text-white">
+    <p role="status" className="pointer-events-none fixed inset-x-4 top-[max(12px,env(safe-area-inset-top))] z-[60] mx-auto max-w-[448px] rounded-2xl bg-t1/95 px-4 py-3.5 text-[15px] font-semibold text-white">
       {message}
     </p>
   );
