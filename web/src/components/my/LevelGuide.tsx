@@ -17,26 +17,33 @@ export function LevelGuide({ level = -1, own = null, page = false }: { level?: n
     <div className={`${css.guide} ${page ? css.page : ""}`}>
       <h2>세 칸이면 레벨이 바뀌어요</h2>
       <Fork />
-      <h2>평점과 매니저 동그라미를 같이 봐요</h2>
+      <h2>두 칸은 평점으로 올라요</h2>
       <ul className={css.both}>
-        <Case rating="7.9" ring>
-          둘 다 좋으면 <b>한 칸 위</b>
+        <Case rating="8.7">
+          잘한 날은 <b>한 칸 위</b>
         </Case>
-        <Case rating="5.9" ring>
-          하나만 좋으면 <b>그대로</b>
+        <Case rating="8.1">
+          보통인 날은 <b>그대로</b>
         </Case>
-        <Case rating="5.9">
-          둘 다 아니면 <b>한 칸 아래</b>
+        <Case rating="7.4">
+          아쉬운 날은 <b>한 칸 아래</b>
+        </Case>
+      </ul>
+      <h2>마지막 한 칸은 승급전이에요</h2>
+      <ul className={css.both}>
+        <Case ring>
+          매니저 동그라미를 받으면 <b>다음 레벨</b>
+        </Case>
+        <Case>
+          아직이면 <b>한 칸 아래에서 다시</b>
         </Case>
       </ul>
       <ul className={css.rule}>
-        <li>평점은 같은 레벨 사람들의 보통 평점과 견줘요.</li>
-        <li>매니저는 레벨이 비슷한 두 명 중 더 잘 뛴 한 명에게 동그라미를 그려요. 하룻밤에 한{"\u00a0"}번씩 견줘요.</li>
-        <li>
-          세 칸을 채우면 최근 다섯 번도 함께 봐요.
-          <br />
-          조금 모자라면 앞 칸에서 기다려요.
-        </li>
+        <li>평점은 한 경기에 만든 점수로 매겨요. 평균이면 8점이고, 3점을 더 만들면 9점이에요.</li>
+        <li>비슷한 사람들과 뛰면 8.5부터 잘한 날이에요. 센 사람들과 뛰면 기준이 내려가요.</li>
+        <li>승급전 날은 평점을 보지 않아요. 평소처럼 뛰면 돼요.</li>
+        <li>두 칸 내려가면 그다음 픽업에서 매니저가 한 번 더 봐요.</li>
+        <li>평점은 바로, 레벨은 끝나고 하루 뒤에 나와요.</li>
         <li>오래 쉬어도 내려가지 않아요. 내려간 건 나에게만 보여요.</li>
       </ul>
       <h2>레벨은 열 개예요</h2>
@@ -45,13 +52,16 @@ export function LevelGuide({ level = -1, own = null, page = false }: { level?: n
   );
 }
 
-function Case({ rating, ring = false, children }: { rating: string; ring?: boolean; children: React.ReactNode }) {
+function Case({ rating, ring = false, children }: { rating?: string; ring?: boolean; children: React.ReactNode }) {
   return (
     <li>
-      <span role="img" aria-label={`평점 ${rating}`}>
-        <Digits text={rating} height={22} color={+rating > 6.5 ? "#191F28" : "#A3ACB6"} />
-      </span>
-      <Worn team={0} no={4} ring={ring} />
+      {rating ? (
+        <span role="img" aria-label={`평점 ${rating}`}>
+          <Digits text={rating} height={22} color={+rating > 7.6 ? "#191F28" : "#A3ACB6"} />
+        </span>
+      ) : (
+        <Worn team={0} no={4} ring={ring} />
+      )}
       <p>{children}</p>
     </li>
   );

@@ -7,7 +7,7 @@ import type { Opened } from "./keeper";
 import type { Night, Report } from "./manager";
 import type { Gender, Match, MatchLevel, Venue } from "./match";
 import { clock, feeText, placeText, shortDay } from "./match";
-import type { PersonDays } from "./records";
+import { personOf, type PersonDays, type PersonRow } from "./records";
 
 export interface Account {
   bank: string;
@@ -38,8 +38,8 @@ export interface Signup {
   played: number;
   level: { level: Level; division: Division } | null;
 }
-/** recorded: 매니저가 적은 기록이 있다. 20270114000000_records.sql을 실행하기 전에는 없는 값이다. */
-export type AdminMatchData = Match & { signups: Signup[]; recorded?: boolean };
+/** recorded: 매니저가 적은 기록이 있다. rule: 새 평점을 담을 수 있는 DB다. 20270116000000_rating.sql을 실행하기 전에는 없는 값이다. */
+export type AdminMatchData = Match & { signups: Signup[]; recorded?: boolean; rule?: number };
 export interface MatchInput {
   venue_id: string;
   area: string;
@@ -115,9 +115,13 @@ export const gymsDue = () => rpc<number>("admin_gym_due").catch(() => 0);
 /** 매니저가 여는 링크의 번호. renew면 새로 만들고, 앞에 보낸 링크는 열리지 않는다. */
 export const managerToken = (id: string, renew = false) => rpc<string>("admin_manager", { p_id: id, p_new: renew });
 // 아래 셋은 로그인 없이 링크 번호만으로 쓴다. 운영자로 로그인한 폰에서는 시간이 지나도 열린다.
-export const openNight = async (token: string) => {
+export const openNight = async (token: string): Promise<Opened> => {
   if (!/^[\da-f-]{36}$/i.test(token)) throw new Error("link_not_found"); // 잘려서 온 링크
-  return rpc<Opened>("manager_open", { p_token: token });
+  const [opened, days] = await Promise.all([
+    rpc<Omit<Opened, "people"> & { people: PersonRow[] }>("manager_open", { p_token: token }),
+    rpc<Record<string, PersonRow["days"]>>("manager_days", { p_token: token }),
+  ]);
+  return { ...opened, people: opened.people.map((p) => personOf({ ...p, days: days[p.id] })) };
 };
 export const saveNight = (token: string, rev: number, night: Night) => rpc<number>("manager_save", { p_token: token, p_rev: rev, p_data: night });
 export const finishNight = (token: string, rev: number, night: Night, p: Report) =>
@@ -162,6 +166,6 @@ export const managerText = (m: Match, url: string) =>
   `[탭인] ${shortDay(m.starts_at)} ${clock(m.starts_at)} 픽업 기록지예요. 시작 10분 전에 열어서 온 사람부터 눌러 주세요.\n${url}\n이 링크는 다른 사람에게 보내지 말아 주세요.`;
 /** 끝난 뒤 한 사람에게 보내는 개인 링크 */
 export const resultText = (m: Match, s: Signup, origin: string) =>
-  `[탭인] ${s.name}님, 오늘 기록이 나왔어요. 원픽도 한 명 뽑아 주세요.\n${origin}/match/${m.id}/after?t=${s.token}`;
+  `[탭인] ${s.name}님, 오늘 기록이 나왔어요. 함께 뛴 세 명을 칭찬하면 바로 열려요.\n${origin}/match/${m.id}/after?t=${s.token}`;
 /** 문자 앱을 열고 내용을 채운다 (아이폰, 안드로이드 모두) */
 export const smsLink = (phone: string, text: string) => `sms:${phone}?&body=${encodeURIComponent(text)}`;

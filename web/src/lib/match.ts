@@ -1,6 +1,5 @@
-// 매치: 목록, 신청, 끝난 뒤 투표, 프로필. SQL: 20270105000000_matches.sql
+// 매치: 목록, 신청, 끝난 뒤 칭찬, 프로필. SQL: 20270105000000_matches.sql
 import { fixLevels, LEVEL_LABEL, LEVEL_STEPS, levelIndex, LEVELS, type Division, type Level } from "./card";
-import type { Shape } from "./draw";
 import type { DayRow } from "./records";
 import { ensureAnonymousSession, getSupabase } from "./supabase";
 
@@ -67,7 +66,7 @@ export interface MyMatch extends Match {
 
 export interface AfterMatch {
   match: Match;
-  /** 투표가 끝났는지 (매치가 끝나고 24시간) */
+  /** 칭찬이 끝났는지 (픽업이 끝나고 24시간) */
   closed: boolean;
   wins: number;
   losses: number;
@@ -77,16 +76,18 @@ export interface AfterMatch {
   team?: number | null;
   no?: number | null;
   people: { id: string; name: string; team?: number | null; no?: number | null }[];
-  vote: { mvp: string | null; shape?: unknown; praises: Record<string, PraiseKey[]> } | null;
+  /** 내가 남긴 칭찬 */
+  vote: { praises: Record<string, PraiseKey[]> } | null;
   nth: number;
-  /** 내가 받은 칭찬. 투표가 끝나야 나온다. */
+  /** 내가 받은 칭찬. 하루가 지나야 나온다. */
   praises: Praises | null;
+  /** 원픽의 이름. 매니저가 정하는 대로 바로 나온다 */
   mvp: string[] | null;
   /** 내가 원픽이다 */
   star?: boolean;
 }
 
-/** 아래쪽 여섯은 20270114000000_records.sql을 실행한 뒤에 나온다 */
+/** 아래쪽 여섯은 20270116000000_rating.sql을 실행한 뒤에 나온다 */
 export interface PastMatch {
   id: string;
   starts_at: string;
@@ -102,7 +103,7 @@ export interface PastMatch {
   day?: DayRow | null;
   can_vote?: boolean;
   voted?: boolean;
-  /** 원픽일 때 받은 원 */
+  /** 원픽일 때 받은 원. 매니저의 원은 바로, 칭찬의 원은 하루 뒤에 나온다 */
   circles?: { team: number | null; shape: unknown }[] | null;
 }
 export const INTRO_POSITIONS = { guard: "가드", forward: "포워드", center: "센터" } as const;
@@ -155,9 +156,8 @@ export async function loadAfter(id: string): Promise<AfterMatch> {
   if (!supabase || !(await supabase.auth.getSession()).data.session) throw new Error("not_attended");
   return rpc("match_after", { p_id: id });
 }
-/** 원픽으로 고른 상대 팀 사람과 손으로 그린 원, 우리 팀에게 남긴 한마디. 다시 보내면 통째로 바뀐다. */
-export const sendPick = (id: string, target: string | null, shape: Shape | null, praises: Record<string, PraiseKey[]>) =>
-  rpc<null>("match_pick", { p_id: id, p_target: target, p_shape: shape, p_praises: praises });
+/** 함께 뛴 사람들에게 남긴 칭찬. 다시 보내면 통째로 바뀐다. 원픽은 매니저가 정해서 여기서는 보내지 않는다 */
+export const sendPraises = (id: string, praises: Record<string, PraiseKey[]>) => rpc<null>("match_pick", { p_id: id, p_target: null, p_shape: null, p_praises: praises });
 
 /** 처음 온 사람에게 계정을 만들지 않도록, 이미 기록이 있을 수 있는 브라우저에서만 묻는다. */
 export async function loadProfile(): Promise<Profile | null> {
@@ -221,7 +221,20 @@ export const PRAISE_TEXT: Record<PraiseKey, string> = {
   unselfish: "욕심내지 않아요",
   care: "처음 온 사람을 챙겨요",
 };
-/** "우리 팀이 본 나는" 다음에 오는 말과, 횟수 앞에 붙는 짧은 이름 */
+/**
+ * 경기가 끝난 뒤 함께 뛴 모두에게 묻는 다섯 가지. 말 하나에 한 명씩, 서로 다른 다섯 명에게 원을 그린다.
+ * 골은 매니저가 이미 세었으니 골이 아닌 것만 묻는다. 평점이 잘 못 보는 수비가 여기서 남는다.
+ */
+export const PRAISE_ASKS: { key: PraiseKey; who: string }[] = [
+  { key: "pass", who: "패스를 잘 준 사람" },
+  { key: "defense", who: "수비를 잘한 사람" },
+  { key: "stamina", who: "끝까지 뛴 사람" },
+  { key: "mood", who: "분위기를 살린 사람" },
+  { key: "again", who: "또 같이 뛸 사람" },
+];
+/** 기록이 열리는 칭찬의 수 */
+export const PRAISE_OPEN = 3;
+/** "함께 뛴 사람들이 본 나는" 다음에 오는 말과, 횟수 앞에 붙는 짧은 이름 */
 export const PRAISE_WHO: Record<PraiseKey, [who: string, short: string]> = {
   shot: ["슛이 좋은 사람", "슛"],
   dribble: ["드리블이 좋은 사람", "드리블"],
@@ -366,8 +379,8 @@ const ERRORS: Record<string, string> = {
   no_account: "아직 입금받을 계좌가 없어요",
   hold_expired: "입금 기한이 지났어요. 다시 신청해 주세요.",
   no_coupon: "쓸 수 있는 쿠폰이 없어요",
-  vote_closed: "투표가 끝났어요",
-  invalid_vote: "명단이 바뀌었어요. 새로고침하고 다시 뽑아 주세요.",
+  vote_closed: "칭찬은 끝나고 하루 동안만 남길 수 있어요",
+  invalid_vote: "명단이 바뀌었어요. 새로고침하고 다시 골라 주세요.",
   venue_required: "먼저 체육관을 정해 주세요",
   past_time: "이미 지난 시간이에요",
   too_small: "이미 신청한 사람보다 인원이 적어요",

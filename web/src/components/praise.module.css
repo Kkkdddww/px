@@ -1,0 +1,29 @@
+/* 함께 뛴 모두를 칭찬하는 번호판 (PraiseBoard.tsx). 팀마다 한 줄이고, 줄의 수(--rows)는 번호판이 넣는다 */
+.top { display: flex; align-items: center; justify-content: space-between; padding: max(8px, env(safe-area-inset-top)) var(--pad) 0; }
+.top > a:last-child:not(:first-child) { display: flex; height: 44px; margin-right: -12px; padding: 0 12px; align-items: center; color: var(--sub); }
+.top + div { padding-top: 6px; }
+.turn { animation: fade 0.3s both; }
+/* 낮은 화면에서는 줄이 낮아져서 한 화면에 들어온다. --half는 숫자 높이의 반 */
+.board { --half: 19px; --row: clamp(52px, calc((100svh - 330px) / var(--rows) - 42px), 120px); }
+.board .team { padding: 32px 14px 10px; }
+/* 한 팀이 서너 명이면 팀 이름이 숫자 왼쪽에 선다 */
+.few { --half: 22px; --row: clamp(52px, calc((100svh - 330px) / var(--rows) - 12px), 112px); }
+.few .team { padding: 6px 14px 6px 76px; }
+.few .team > span { top: 50%; transform: translateY(-50%); }
+.team > button, .me { position: relative; display: grid; place-items: center; height: var(--row); }
+.team > button > svg { transition: transform 0.2s; }
+/* 고른 번호는 살짝 올라가고, 원 안에 어떤 칭찬인지 적힌다 */
+.team > button[aria-pressed="true"] > svg { transform: translateY(calc(9px - var(--half))) scale(0.8); }
+.team em { position: absolute; top: calc(50% + 9px); left: 50%; transform: translateX(-50%); font-size: 13px; line-height: 16px; font-style: normal; font-weight: 700; white-space: nowrap; animation: fade 0.25s both; }
+/* 내 번호. 고를 수 없어서 흐리게 둔다 */
+.team .me em { top: calc(50% + var(--half) + 2px); font-weight: 500; animation: none; }
+@keyframes fade { from { opacity: 0; } }
+
+@media (max-width: 359px) {
+  .top + div h1 { font-size: 25px; }
+  .board .team { padding-inline: 8px; }
+  .few .team { padding-left: 68px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn, .team em { animation-duration: 0.01ms; }
+}

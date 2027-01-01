@@ -1,11 +1,11 @@
-// 원픽 그림. 받은 원이 겹쳐서 그 사람만의 그림이 된다.
+// 원픽 그림. 매니저가 그린 원에 그날 받은 칭찬의 원이 겹쳐서 그 사람만의 그림이 된다.
 // 조각(Mark)만 만들고, 화면(components/Poster.tsx)은 SVG로, 저장할 때는 canvas로 같은 조각을 그린다.
 import { again, curve, lineUp, madeUp, place, stroke, type Point, type Shape } from "./draw";
 import { LOGO_WORD } from "./logo";
 import { countText } from "./match";
 import { VESTS, type Vest } from "./vest";
 
-/** 받은 원 하나. team은 그린 사람의 팀이고, 매니저의 원은 null이다. 누가 그렸는지는 모른다 */
+/** 받은 원 하나. team은 칭찬한 사람의 팀이고, 매니저의 원은 null이다. 누가 그렸는지는 모른다 */
 export interface Circle {
   team: number | null;
   shape: Shape | null;
@@ -56,10 +56,10 @@ const logo = (x: number, y: number, width: number, tap: string, dot: string): Ma
   [LOGO_WORD.ink, LOGO_WORD.orange].map((d, i) => ({ kind: "fill", d, color: i ? dot : tap, at: [x, y, width / LOGO_WORD.w] }));
 const words = (x: number, y: number, size: number, text: string, color: string, bold = false): Mark => ({ kind: "text", text, x, y, size, bold, color });
 
-/** "상대 팀 네 명과 매니저가 그린 원이에요" */
+/** "매니저가 그린 원이에요". 칭찬이 나온 다음 날에는 "매니저와 네 명이 그린 원이에요" */
 export function whoDrew(circles: Circle[]): string {
   const fans = circles.filter((c) => c.team !== null).length;
-  return `상대 팀 ${countText(fans, "명")}${fans < circles.length ? "과 매니저가" : "이"} 그린 원이에요`;
+  return `매니저${fans ? `와 ${countText(fans, "명")}이` : "가"} 그린 원이에요`;
 }
 
 /** 번호가 놓이는 칸. 보통 여섯이고, 팀이 더 크면 여덟이나 열둘로 나눈다 */

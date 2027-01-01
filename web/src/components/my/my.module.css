@@ -4,6 +4,7 @@
 
 /* 천장 */
 .hero { position: relative; overflow: clip; text-align: center; }
+.back { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 20px; z-index: 2; }
 .menu { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; }
 .hang { display: grid; grid-template-columns: 1fr auto 1fr; padding: 0 var(--pad); }
 .stats { display: grid; gap: 22px; align-content: start; justify-items: center; padding-top: 58px; }
@@ -14,6 +15,7 @@
 .sub { display: grid; justify-items: center; align-content: start; width: fit-content; min-height: 44px; margin: 0 auto; padding: 4px 12px 6px; color: var(--t2); }
 .sub span { display: flex; align-items: center; gap: 1px; padding-left: 12px; }
 .sub b { margin-top: 5px; font-size: 17px; font-weight: 700; letter-spacing: -0.4px; color: var(--deep); }
+.sub .calm { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--t2); }
 .late { animation: fade 0.3s 1.3s both; } /* 레벨 이름은 배너가 내려온 뒤에 나온다 */
 
 /* 시즌 평점 */
@@ -39,7 +41,7 @@
   content: ""; position: absolute; inset: 0; background: #fff;
   clip-path: polygon(0 calc(100% - 9.6px), 50% calc(100% - 19.6px), 100% calc(100% - 9.6px), 100% calc(100% - 7px), 50% calc(100% - 17px), 0 calc(100% - 7px));
 }
-.c[aria-pressed="true"] i { background: var(--orange); color: var(--ink); }
+.c[aria-pressed="true"] i, .on i { background: var(--orange); color: var(--ink); }
 .c i > svg { position: relative; z-index: 1; }
 .best i { padding-bottom: 34px; }
 .c i .ring { position: absolute; left: 50%; bottom: 23.5px; margin-left: -18.5px; color: var(--orange); }
@@ -49,6 +51,8 @@
 /* 신청한 픽업. 아직 안 뛰어서 회색이고 날짜가 적혀 있다 */
 .next i { background: #ebeff2; color: var(--ink); font-size: 13px; line-height: 15px; font-style: normal; font-weight: 700; }
 .next span { position: relative; z-index: 1; }
+/* 아직 열지 않은 기록. 평점 자리에 물음표가 있다 */
+.shut span { font-size: 19px; line-height: 20px; font-weight: 800; }
 .stub { height: 10px; background: var(--fill); }
 .ghost i { background: #f3f5f7; }
 
@@ -67,6 +71,49 @@
 .say > p:first-child { color: var(--t2); }
 .say .label { margin-top: 5px; }
 
+/* 픽업 하나의 기록 (DayPage.tsx). 그날의 평점 배너가 천장에 크게 걸린다. 평점 1점에 32px */
+.big { position: relative; width: 100px; height: var(--l); }
+.big i {
+  position: absolute; inset: -40px 0 auto; height: calc(var(--l) + 40px); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 56px;
+  background: var(--orange); color: var(--ink); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 22px), 0 100%); animation: roll 0.9s cubic-bezier(0.3, 1.32, 0.45, 1) both;
+}
+.big i::after {
+  content: ""; position: absolute; inset: 0; background: #fff;
+  clip-path: polygon(0 calc(100% - 20px), 50% calc(100% - 42px), 100% calc(100% - 20px), 100% calc(100% - 14px), 50% calc(100% - 36px), 0 calc(100% - 14px));
+}
+.big .ring { position: absolute; left: 50%; bottom: 36px; margin-left: -42px; color: #fff; }
+/* 레벨이 나오기 전의 세 칸 */
+.three { margin-top: 40px; }
+.three .lines { height: 126px; justify-content: center; }
+.opened, .plain { padding: 16px var(--pad) 0; }
+.opened { animation: fade 0.35s 0.55s both; }
+.plain { padding-top: 84px; }
+.under { margin-top: 4px; color: var(--t2); text-wrap: balance; }
+.foot { position: sticky; bottom: 0; margin-top: auto; padding: 14px var(--pad) max(10px, env(safe-area-inset-bottom)); background: #fff; }
+.foot > p { margin-bottom: 14px; text-align: center; color: var(--t2); }
+.foot > div { display: flex; gap: 10px; }
+.foot .small { justify-content: center; gap: 24px; margin-top: 4px; }
+.small > * { display: flex; height: 44px; align-items: center; font-size: 13px; color: var(--sub); }
+.quiet { background: var(--fill); }
+.quiet:active { background: #e5e8eb; }
+
+/* 평점 계산 창 (RatingSheet.tsx). 영수증처럼 위에서 아래로 더해지고, 아래에 7점부터 10점까지의 자가 있다 */
+.sum { color: #4e5968; }
+.sum h2 { color: #191f28; }
+.sum h2 + p { margin-top: 4px; }
+.sum dl { display: grid; grid-template-columns: 1fr auto; margin-top: 18px; font-variant-numeric: tabular-nums; }
+.sum dt, .sum dd { display: flex; align-items: center; gap: 6px; height: 40px; }
+.sum dd { justify-content: flex-end; color: #191f28; font-size: 17px; font-weight: 600; }
+.sum b { color: #191f28; font-weight: 700; }
+.sum dl > :nth-of-type(4), .sum dl > :nth-of-type(6) { height: 52px; border-top: 1px solid #e5e8eb; }
+/* 회색은 보통인 날, 배너는 내 평점 */
+.ruler { position: relative; height: 66px; margin: 20px 0 6px; }
+.ruler::before, .ruler i { content: ""; position: absolute; top: 30px; height: 8px; border-radius: 4px; }
+.ruler::before { inset-inline: 0; background: #f2f4f6; }
+.ruler i { left: max(0px, calc((var(--low) - 7) / 3 * 100%)); right: calc((10 - var(--good)) / 3 * 100%); background: #c5ccd4; }
+.ruler b { position: absolute; top: 0; left: calc((var(--me) - 7) / 3 * 100%); width: 44px; height: 40px; margin-left: -22px; padding-top: 4px; text-align: center; line-height: 20px; background: #f08a4b; clip-path: polygon(0 0, 100% 0, 100% 24px, 50% 100%, 0 24px); }
+.ruler span { position: absolute; top: 44px; left: clamp(0px, calc((var(--good) - 7) / 3 * 100% - 46px), calc(100% - 96px)); font-size: 13px; line-height: 18px; font-weight: 700; color: #191f28; white-space: nowrap; }
+
 /* 메뉴 창 */
 .list a, .list button { display: flex; width: 100%; height: 54px; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 600; }
 .list span { margin: 0 4px 0 auto; color: #b4531d; font-weight: 700; }
@@ -80,6 +127,7 @@
   100% { transform: none; }
 }
 @keyframes unroll { from { height: 86px; } }
+@keyframes roll { from { height: 40px; } }
 @keyframes fade { from { opacity: 0; } }
 
 @media (max-width: 359px) {
@@ -87,5 +135,5 @@
   .day b { gap: 0 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .my * { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition: none !important; }
+  .my *, .big *, .opened { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition: none !important; }
 }

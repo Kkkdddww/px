@@ -66,7 +66,8 @@ it("원픽 그림은 몇 번이든 그림 밖으로 나가지 않는다", () => 
 
 it("누가 그렸는지는 수로만 적는다", () => {
   const fan = { team: 0, shape: null };
-  expect(whoDrew([fan, fan, fan, fan, { team: null, shape: null }])).toBe("상대 팀 네 명과 매니저가 그린 원이에요");
-  expect(whoDrew([fan, fan, fan])).toBe("상대 팀 세 명이 그린 원이에요");
-  expect(whoDrew(Array(12).fill(fan))).toBe("상대 팀 12명이 그린 원이에요");
+  const boss = { team: null, shape: null };
+  expect(whoDrew([boss])).toBe("매니저가 그린 원이에요");
+  expect(whoDrew([fan, fan, fan, fan, boss])).toBe("매니저와 네 명이 그린 원이에요");
+  expect(whoDrew([...Array(12).fill(fan), boss])).toBe("매니저와 12명이 그린 원이에요");
 });

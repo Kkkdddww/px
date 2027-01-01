@@ -9,9 +9,10 @@
 .fill { transform: translateY(var(--to)); }
 .more .fill, .reveal .fill { animation: fill 0.6s 0.1s cubic-bezier(0.3, 0.9, 0.4, 1) both; }
 
-/* 세 번째 픽업: 색이 끝까지 차고, 빈 배너가 올라가고, 레벨 배너가 내려온다 */
+/* 첫 레벨: 색이 끝까지 차고, 찬 배너가 올라가고, 레벨 배너가 내려온다 */
 .reveal .blank { display: block; animation: lift 0.32s 0.62s cubic-bezier(0.5, 0, 0.9, 0.5) both; }
 .reveal .blank svg svg path:last-child { animation: ink 0.15s 0.12s both; }
+.full .fill { animation: none; }
 .reveal .cloth { animation: drop 0.8s 0.9s both; }
 .reveal .chev { animation: fade 0.3s 1.86s both; }
 .reveal .chev:nth-child(4) { animation-delay: 1.5s; }

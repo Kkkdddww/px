@@ -30,13 +30,13 @@
 
 /* 쉬는 시간 */
 .final { display: flex; justify-content: center; gap: 44px; padding: 26px 0 0; }
+/* 물어볼 것이 없으면 점수만 가운데에 크게 */
+.final[data-alone] { gap: 64px; margin: auto 0; padding: 0; }
 .final p { display: grid; justify-items: center; gap: 10px; color: var(--t2); }
 .part { padding: 32px var(--pad) 0; }
 .part > p { color: var(--t2); margin-top: 3px; }
-/* 조금 더 볼 두 명과 오늘 동그라미를 받은 사람에게는 옅은 동그라미가 있다 */
+/* 조금 더 볼 사람에게는 옅은 동그라미가 있다 */
 .faint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0.4; }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-.duo .key { height: clamp(142px, 24svh, 216px); border-radius: 24px; outline: 0; }
 .six { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 14px; }
 .six .key { height: 48px; border-radius: 12px; }
 .six .key[aria-pressed="true"] { outline: 0; }
@@ -53,6 +53,13 @@
 .vests button[aria-pressed="true"] { background: var(--fill); font-weight: 700; }
 .stick { position: sticky; bottom: 0; background: #fff; }
 
+/* 레벨 질문. 큰 번호 하나에 동그라미를 그린다 */
+.same { margin-top: 8px; color: var(--t2); }
+.one { flex: 1; display: grid; place-items: center; min-height: 248px; }
+.one .key { width: 168px; height: 168px; border-radius: 40px; outline: 0; }
+.not { background: var(--fill); color: var(--ink); }
+.not:active { background: #e5e8eb; }
+
 /* 끝난 뒤 */
 .done { padding: 40px var(--pad) 0; }
 .done dl { display: grid; grid-template-columns: 1fr auto; gap: 24px 0; align-items: center; margin-top: 36px; }
@@ -61,8 +68,6 @@
 .done > p { margin-top: 14px; color: var(--t2); }
 .line { padding: 36px 14px 12px; }
 .line button { position: relative; height: clamp(58px, 10.5svh, 92px); }
-.line .faint { opacity: 0.6; }
-.line [aria-pressed="true"] .faint { opacity: 0; }
 .qr { width: 196px; height: 196px; margin: 30px auto 0; }
 
 /* 아래에서 올라오는 창 */
@@ -84,7 +89,7 @@
 
 @media (max-width: 359px) {
   .keys .key svg:first-child, .line button svg:first-child { transform: scale(0.84); }
-  .keys .faint, .line .faint { transform: translate(-50%, -50%) scale(0.84); }
+  .keys .faint { transform: translate(-50%, -50%) scale(0.84); }
   .six { gap: 3px; }
   .choice { grid-template-columns: 1fr 1fr; }
 }

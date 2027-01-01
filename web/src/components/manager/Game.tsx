@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { madeUp } from "@/lib/draw";
 import {
-  answer, arrive, choosePair, drop, duoOf, endGame, fixed, leave, leftAt, look, lookOf, nextGame, pairs, press, resume, scoreOf, squad, startNext, stay, tapsOf, teamsOf, toggleClock, unknown, unlook, wrapUp, type Night,
+  answer, arrive, choosePair, drop, endGame, fixed, leave, leftAt, nextGame, pairs, press, resume, scoreOf, squad, startNext, stay, tapsOf, teamsOf, toggleClock, unknown, watched, wrapUp, type Night,
 } from "@/lib/manager";
 import { VESTS, vestText } from "@/lib/vest";
 import { Digits, Ring } from "../Drawn";
 import { Go } from "../Icon";
-import { Paper, type Drawn } from "../Paper";
 import { Sheet } from "../Sheet";
 import ui from "../screen.module.css";
 import css from "./manager.module.css";
@@ -24,7 +22,7 @@ const resting = (n: Night, g: { a: number; b: number }) =>
   Array.from({ length: teamsOf(n) }, (_, t) => t).filter((t) => t !== g.a && t !== g.b).map(nameOf).join("과 ");
 
 /** 경기 중. 번호를 누르고 2점, 3점, 굿플레이를 누른다. 끝난 경기를 고칠 때도 같은 화면을 쓴다 */
-export function Live({ night, set }: StepProps) {
+export function Live({ night, set, people }: StepProps) {
   const [on, setOn] = useState<{ team: number; no: number } | null>(null);
   const [told, setTold] = useState("");
   const [sheet, setSheet] = useState<"good" | "taps" | null>(null);
@@ -34,8 +32,9 @@ export function Live({ night, set }: StepProps) {
   const teams = [game.a, game.b];
   const score = scoreOf(night);
   const taps = tapsOf(night);
-  const watch: string[] = (!fixing && duoOf(night)?.two) || [];
-  const hint = fixing ? "빠진 것을 더하거나 지워 주세요" : watch.length ? "옅은 동그라미 두 명을 더 봐 주세요" : "번호를 누르고 점수를 눌러요";
+  const watch = fixing ? [] : watched(night, people);
+  const more = teams.some((t) => squad(night, t).some((p) => watch.includes(p.id)));
+  const hint = fixing ? "빠진 것을 더하거나 지워 주세요" : more ? "옅은 동그라미를 조금 더 봐 주세요" : "번호를 누르고 점수를 눌러요";
   const chosen = on && (on.no ? vestText(on.team, on.no) : `${nameOf(on.team)}, ${fixing ? "번호 모름" : "번호는 쉬는 시간에"}`);
 
   const write = (kind: 2 | 3 | "good") => {
@@ -185,25 +184,15 @@ function Taps({ night, set, onClose, children }: Pick<StepProps, "night" | "set"
   );
 }
 
-/** 쉬는 시간. 모르는 골을 물어보고, 둘 중 더 잘 뛴 한 명에게 동그라미를 그린다 */
+/** 쉬는 시간. 누가 넣었는지 모르는 골이 있을 때만 묻는다 */
 export function Break({ night, set, people, match }: StepProps) {
   const [told, setTold] = useState("");
   const [sheet, setSheet] = useState<"taps" | "next" | null>(null);
-  const [missed, setMissed] = useState(false);
-  // 동그라미 모양은 저장하지 않는다. 화면을 다시 열면 새로 그린 원이 보인다
-  const [drawn, setDrawn] = useState<Drawn | null>(() => {
-    const ring = lookOf(night)?.ring;
-    return ring ? { id: ring, shape: madeUp(night.now + 40) } : null;
-  });
   const game = night.games[night.now - 1];
   const score = scoreOf(night);
   const [goal] = unknown(night);
-  const duo = duoOf(night);
-  const seen = lookOf(night);
   const next = nextGame(night);
-  const who = (id: string) => night.here.find((p) => p.id === id)!;
   const good = tapsOf(night).filter((t) => t.kind === "good").length;
-  const asked = drawn ? `${vestText(who(drawn.id).team, who(drawn.id).no)}에게 동그라미를 그렸어요` : seen ? "이번에는 넘어가요" : missed ? "번호 하나를 감싸듯이 그려 주세요" : "더 잘 뛴 한 명에게 동그라미를 그려 주세요";
 
   return (
     <>
@@ -214,17 +203,17 @@ export function Break({ night, set, people, match }: StepProps) {
           <Go />
         </button>
       </div>
-      <div className={css.final}>
+      <div className={css.final} data-alone={!goal || undefined}>
         {[game.a, game.b].map((t, i) => (
           <p key={i}>
             <span role="img" aria-label={`${score[i]}점`}>
-              <Digits text={score[i]} height={48} color={score[i] >= score[1 - i] ? "#191F28" : "#A3ACB6"} />
+              <Digits text={score[i]} height={goal ? 48 : 72} color={score[i] >= score[1 - i] ? "#191F28" : "#A3ACB6"} />
             </span>
             <span>{nameOf(t)}</span>
           </p>
         ))}
       </div>
-      {goal ? (
+      {goal && (
         <div className={css.part}>
           <h2 className={ui.head}>누가 넣었는지 물어봐 주세요</h2>
           <p>
@@ -248,44 +237,6 @@ export function Break({ night, set, people, match }: StepProps) {
             아무도 몰라요
           </button>
         </div>
-      ) : (
-        duo && (
-          <div className={css.part}>
-            <h2 className={ui.head} aria-live="polite">
-              {asked}
-            </h2>
-            <Paper
-              className={css.duo}
-              size={61}
-              line={7.5}
-              value={drawn}
-              onDraw={(d) => {
-                setDrawn(d);
-                set(look(night, d.id));
-              }}
-              onMiss={() => {
-                setDrawn(null);
-                setMissed(true);
-                set(unlook(night));
-              }}
-            >
-              {duo.two.map((id) => {
-                const { team, no } = who(id);
-                return <Key key={id} team={team} no={no} size={84} data-pick={id} data-pen={VESTS[team].red} aria-pressed={drawn?.id === id} />;
-              })}
-            </Paper>
-            <button
-              type="button"
-              className={ui.skip}
-              onClick={() => {
-                setDrawn(null);
-                set(look(night, null));
-              }}
-            >
-              잘 모르겠어요
-            </button>
-          </div>
-        )
       )}
       <div className={`${css.part} ${css.last}`}>
         <button type="button" className={css.next} onClick={() => setSheet("next")}>
@@ -293,7 +244,7 @@ export function Break({ night, set, people, match }: StepProps) {
           {teamsOf(night) > 2 && `, ${resting(night, next)}은 쉬어요`}
           <Go />
         </button>
-        <button type="button" className={ui.cta} disabled={!!goal || (!!duo && !seen)} onClick={() => set(startNext(night, Date.now()))}>
+        <button type="button" className={ui.cta} disabled={!!goal} onClick={() => set(startNext(night, Date.now()))}>
           {night.now + 1}경기 시작
         </button>
         <button type="button" className={ui.skip} onClick={() => set(wrapUp(night))}>

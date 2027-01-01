@@ -95,7 +95,7 @@ export function createKeeper(token: string, api = { open: openNight, save: saveN
     const mine = view.kept;
     const other = readNight(data);
     const how = settle(mine, { ...server, data }, device);
-    if (how === "server") keep({ ...server, night: other ?? newNight(server.match.minutes, device, server.match.capacity), dirty: false, at: Date.now() }, { other: null });
+    if (how === "server") keep({ ...server, night: other ?? newNight(device, server.match.capacity), dirty: false, at: Date.now() }, { other: null });
     else keep({ ...mine!, ...server }, { other: how === "ask" ? other : null });
   };
   const push = async () => {
@@ -177,7 +177,7 @@ export function createKeeper(token: string, api = { open: openNight, save: saveN
       else keep({ ...view.kept!, night: view.other!, dirty: false }, { other: null });
       later(0);
     },
-    /** 기록을 넣고 원픽 뽑기를 연다. 고친 뒤 다시 불러도 된다. 못 보내면 까닭을 던진다 */
+    /** 기록을 넣고 칭찬하기를 연다. 고친 뒤 다시 불러도 된다. 못 보내면 까닭을 던진다 */
     finish: () =>
       inLine(async () => {
         clearTimeout(timer);

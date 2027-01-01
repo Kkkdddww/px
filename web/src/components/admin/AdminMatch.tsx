@@ -74,6 +74,7 @@ export function AdminMatch({ id }: { id: string }) {
   const need = m.min_paid - paid.length;
   const origin = location.origin;
   const everyone = m.status === "canceled" ? by("refund") : paid;
+  const old = m.rule === undefined; // 새 평점을 담을 자리가 아직 DB에 없다
   const night = m.status === "confirmed" || (m.status === "open" && started) || m.status === "done"; // 기록지를 쓸 때
 
   return (
@@ -81,7 +82,7 @@ export function AdminMatch({ id }: { id: string }) {
       back="/admin"
       foot={
         night ? (
-          <button type="button" disabled={m.recorded === undefined} onClick={() => setSheet("manager")} className={live && started ? cta : ctaGray}>
+          <button type="button" disabled={old} onClick={() => setSheet("manager")} className={live && started ? cta : ctaGray}>
             {m.status === "done" ? "기록 고치기" : "매니저 링크"}
           </button>
         ) : live ? (
@@ -98,8 +99,8 @@ export function AdminMatch({ id }: { id: string }) {
         {placeText(m)}
         {m.venue ? "" : ", 체육관 미정"} · 입금 {paid.length}명 · {m.status === "canceled" ? "취소됨" : m.status === "done" ? "끝남" : `${m.left}자리 남음`}
       </p>
-      {night && m.recorded === undefined && (
-        <p className="mt-4 rounded-2xl bg-brand-tint px-4 py-3 text-[15px] font-bold text-[#B4531D]">기록지를 쓰려면 Supabase에서 20270114000000_records.sql을 먼저 실행해 주세요.</p>
+      {night && old && (
+        <p className="mt-4 rounded-2xl bg-brand-tint px-4 py-3 text-[15px] font-bold text-[#B4531D]">기록지를 쓰려면 Supabase에서 20270116000000_rating.sql을 먼저 실행해 주세요.</p>
       )}
       {live && !started && (
         <p className="mt-4 rounded-2xl bg-brand-tint px-4 py-3 text-[15px] font-bold text-[#B4531D]">

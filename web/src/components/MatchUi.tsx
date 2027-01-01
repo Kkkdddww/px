@@ -111,19 +111,20 @@ export function BackLink({ href, label = "뒤로", up = false }: { href: string;
   );
 }
 
+/** 주소를 바꾸지 않고 앞 단계로 가는 뒤로 가기 */
+export const BackButton = ({ onClick }: { onClick: () => void }) => (
+  <button type="button" aria-label="뒤로" onClick={onClick} className={backBox}>
+    <BackIcon />
+  </button>
+);
+
 /** 뒤로 가기, 내용, 아래에 붙는 버튼이 있는 한 화면 */
 /** fill: 지도처럼 남은 높이를 다 쓰는 화면. 스크롤하지 않는다. */
 export function StepPage({ back, action, foot, fill = false, children }: { back: string | (() => void); action?: React.ReactNode; foot?: React.ReactNode; fill?: boolean; children: React.ReactNode }) {
   return (
     <main className={`mx-auto flex max-w-[560px] flex-col bg-white px-5 pt-[max(8px,env(safe-area-inset-top))] ${fill ? "h-dvh min-h-[520px]" : "min-h-dvh"}`}>
       <div className="flex items-center justify-between">
-        {typeof back === "string" ? (
-          <BackLink href={back} />
-        ) : (
-          <button type="button" aria-label="뒤로" onClick={back} className={backBox}>
-            <BackIcon />
-          </button>
-        )}
+        {typeof back === "string" ? <BackLink href={back} /> : <BackButton onClick={back} />}
         {action}
       </div>
       <div className={fill ? "flex min-h-0 flex-1 flex-col pt-3" : "flex-1 pt-3 pb-8"}>{children}</div>

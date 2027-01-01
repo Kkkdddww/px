@@ -199,7 +199,7 @@ it("닫힌 링크는 까닭을 보여 주고, 이틀 지난 기록지는 폰에�
 });
 
 it("서버를 열었을 때 어느 기록지를 쓸지", () => {
-  const night = (by: string) => ({ ...m.newNight(120, by) });
+  const night = (by: string) => ({ ...m.newNight(by) });
   const mine = (dirty: boolean): Kept => ({ match, people, rev: 3, night: night("나"), dirty, at: 0 });
   const at = (rev: number, by: string): Opened => ({ match, people, rev, data: night(by) });
   expect(settle(null, at(0, "너"), "나")).toBe("server");

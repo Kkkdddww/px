@@ -12,6 +12,7 @@
 .stairs .line path { stroke: #e5e8eb; stroke-width: 1.5; }
 .stairs .rest { stroke: #d5dadf; }
 .stairs .up { stroke: #f08a4b; }
+.stairs .mark { fill: #d6343c; stroke: none; }
 .stairs .here { stroke: #f08a4b; stroke-width: 9; }
 .stairs .new { stroke-dasharray: 1; animation: pen 0.4s 0.5s ease-out both; }
 .stairs .here.new { animation-delay: 0.8s; }
@@ -39,7 +40,7 @@
 .page > h2:first-child { padding-top: 32px; }
 .guide .stairs { margin: 12px calc(var(--pad) * -1) 0; }
 .both { display: grid; gap: 12px; margin-top: 16px; }
-.both li { display: grid; grid-template-columns: 44px 60px 1fr; gap: 14px; align-items: center; }
+.both li { display: grid; grid-template-columns: 60px 1fr; gap: 14px; align-items: center; min-height: 34px; }
 .both p { font-size: 17px; letter-spacing: -0.4px; }
 .both b { font-weight: 700; color: #191f28; }
 .rule { display: grid; gap: 10px; margin-top: 24px; }

@@ -20,10 +20,10 @@ export function pointsPer(past: PastMatch[]): string {
 export function trendText(ratings: number[]): string {
   const n = ratings.length;
   if (n < 2) return "";
-  return average(ratings.slice(-2)) - average(ratings.slice(0, Math.max(1, n - 2))) > 0.15 ? "요즘 오르는 중이에요" : "꾸준히 뛰고 있어요";
+  return average(ratings.slice(-2)) - average(ratings.slice(0, Math.max(1, n - 2))) > 0.1 ? "요즘 오르는 중이에요" : "꾸준히 뛰고 있어요";
 }
 
-/** "우리 팀이 본 나는" 다음에 오는 말과 받은 한마디들. 받은 것이 없으면 null */
+/** "함께 뛴 사람들이 본 나는" 다음에 오는 말과 받은 칭찬들. 받은 것이 없으면 null */
 export function seenAs(past: PastMatch[]) {
   const sum = new Map<PraiseKey, number>();
   for (const m of past) for (const [k, n] of Object.entries(m.praises) as [PraiseKey, number][]) if (n > 0) sum.set(k, (sum.get(k) ?? 0) + n);
@@ -45,5 +45,5 @@ export const winText = ({ win, lose, played }: { win: number; lose: number; play
   return `${win}승 ${draw > 0 ? `${draw}무 ` : ""}${lose}패`;
 };
 
-/** 평점 배너의 길이(px). 1점에 24px이고 48보다 짧지 않다 */
-export const bannerLength = (rating: number) => Math.max(48, 48 + (rating - 5) * 24);
+/** 평점 배너의 길이(px). 7점이 48, 10점이 168이다 */
+export const bannerLength = (rating: number) => Math.max(48, 48 + (rating - 7) * 40);

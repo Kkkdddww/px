@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { COUPON, loadEarly, type EarlyHome } from "@/lib/early";
-import { RULE } from "@/lib/engine";
 import { preloadKakao, shareMatch, shareSeason } from "@/lib/kakaoShare";
 import { longDay, monthDay, placeText, seasonOf, timeText, type Match, type PastMatch, type Profile } from "@/lib/match";
 import { average, bannerLength, one, pointsPer, seenAs, totals, trendText, waitingText, winText } from "@/lib/my";
 import type { OnePick } from "@/lib/poster";
-import { myRoad, pickOf, type Played } from "@/lib/records";
-import { LEFT, stepName } from "@/lib/road";
+import { isShut, myRoad, pickOf, type Played } from "@/lib/records";
+import { goesUp, leftText, newsText, stepName } from "@/lib/road";
 import { useFreeCoupons } from "../Coupon";
 import { Digits, Ring } from "../Drawn";
 import { Hanging } from "../Hanging";
@@ -55,17 +54,25 @@ export function MyPage() {
 function My({ mine }: { mine: Mine }) {
   const { profile, now } = mine;
   const { name, level: chosen, position } = whoAmI(mine);
-  const past = profile?.past ?? [];
-  const { days, steps, level, at } = myRoad(past, chosen);
+  // 아직 열지 않은 기록은 없는 것처럼 센다. 열 때 평점도 점수도 레벨도 함께 움직인다
+  const all = profile?.past ?? [];
+  const shut = all.find(isShut);
+  const past = all.filter((m) => !isShut(m));
+  const road = myRoad(past, chosen);
+  const { days, steps, level } = road;
   const n = days.length;
   const seen = useSeen("tapin.my", n);
+  // 평점은 바로 나오고 레벨은 하루 뒤에 나온다. 그래서 본 것을 따로 센다
+  const open = steps.filter((s) => !s.wait).length;
+  const known = useSeen("tapin.level", open);
   const [menu, setMenu] = useState(false);
   const coupons = useFreeCoupons();
 
-  const moved = n > seen;
-  const before = seen ? steps[seen - 1].level : -1;
-  const risen = moved && before >= 0 && level > before;
-  const news = risen ? "새 배너가 걸렸어요" : level >= 0 && level < RULE.top && at === RULE.need - 1 ? `${stepName(level + 1)}까지 한 칸` : "";
+  const before = known ? steps[known - 1].level : -1;
+  const turned = open > known && level > before;
+  const news = newsText(road, open > known);
+  // 이번 시즌에 뛴 승급전. 올라간 날에만 말해 준다
+  const won = new Set(days.filter((_, i) => steps[i].kind === "up" && steps[i].level > steps[i].before).map((d) => d.id));
   const fresh = new Set(days.slice(seen).map((d) => d.id));
   const [now4, then4] = [totals(past), totals(past.filter((m) => !fresh.has(m.id)))];
   const per = pointsPer(past);
@@ -87,7 +94,7 @@ function My({ mine }: { mine: Mine }) {
             </Stat>
           </div>
           <Link href="/profile/level" aria-label={level >= 0 ? `${stepName(level)} 배너, 내 레벨 자세히 보기` : "아직 빈 레벨 배너, 내 레벨 자세히 보기"}>
-            <Hanging played={n} level={level} before={before} moved={moved} />
+            <Hanging played={n} level={level} before={before} moved={n > seen || open > known} full={seen > 2} />
           </Link>
           <div className={css.stats}>
             <Stat from={then4[2]} to={now4[2]} name="칭찬" />
@@ -95,22 +102,22 @@ function My({ mine }: { mine: Mine }) {
           </div>
         </div>
         <h1 className={`${ui.h1} ${css.name}`}>{name}</h1>
-        <Link href="/profile/level" className={`${css.sub} ${moved && (before < 0 ? level >= 0 : risen) ? css.late : ""}`}>
+        <Link href="/profile/level" className={`${css.sub} ${turned ? css.late : ""}`}>
           <span>
-            {level >= 0 ? [stepName(level), position].filter(Boolean).join(", ") : LEFT[n]}
+            {level >= 0 ? [stepName(level), position].filter(Boolean).join(", ") : leftText(n)}
             <Go />
           </span>
-          {news && <b>{news}</b>}
+          {news && <b className={news.big ? "" : css.calm}>{news.text}</b>}
         </Link>
       </header>
-      <Season days={days.filter((d) => Date.parse(d.starts_at) >= season.from)} past={past.filter((m) => Date.parse(m.starts_at) >= season.from)} coming={profile?.upcoming ?? []} word={season.word} fresh={fresh} coupons={coupons} now={now} />
+      <Season days={days.filter((d) => Date.parse(d.starts_at) >= season.from)} past={past.filter((m) => Date.parse(m.starts_at) >= season.from)} shut={shut} coming={profile?.upcoming ?? []} word={season.word} fresh={fresh} won={won} door={goesUp(steps.at(-1))} coupons={coupons} now={now} />
       {menu && <Menu mine={mine} coupons={coupons} level={level} onClose={() => setMenu(false)} />}
     </div>
   );
 }
 
-/** 배너 옆에 쌓인 수. 새로 뛰었으면 지난 수에서 올라간다. */
-function Stat({ from, to, name, children }: { from: number; to: number; name: string; children?: React.ReactNode }) {
+/** 배너 옆의 수. 새로 쌓였으면 지난 수에서 올라간다. */
+export function Stat({ from, to, name, children }: { from: number; to: number; name: string; children?: React.ReactNode }) {
   const [at, setAt] = useState(from);
   useEffect(() => {
     if (from === to) return;
@@ -136,27 +143,28 @@ function Stat({ from, to, name, children }: { from: number; to: number; name: st
 }
 
 /** 뛰기 전에 보여 주는 빈 배너들의 길이 */
-const GHOST = [6.6, 7.3, 6.2, 7.7, 6.9, 7.4, 8];
+const GHOST = [8, 8.4, 7.7, 8.6, 8.1, 8.4, 8.8];
 
-/** 이번 시즌의 평점, 픽업마다 하나씩 걸린 배너, 고른 날의 기록 */
-function Season({ days, past, coming, word, fresh, coupons, now }: { days: Played[]; past: PastMatch[]; coming: Coming[]; word: string; fresh: Set<string>; coupons: number; now: number }) {
+/** 이번 시즌의 평점, 픽업마다 하나씩 걸린 배너, 고른 날의 기록. shut은 아직 열지 않은 기록이다 */
+function Season({ days, past, shut, coming, word, fresh, won, door, coupons, now }: { days: Played[]; past: PastMatch[]; shut?: PastMatch; coming: Coming[]; word: string; fresh: Set<string>; won: Set<string>; door: boolean; coupons: number; now: number }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [poster, setPoster] = useState<{ pick: OnePick; day: string } | null>(null);
   const lines = useRef<HTMLDivElement>(null);
   const n = days.length;
-  const count = n + coming.length;
-  const chosen = picked !== null && picked < count ? picked : n ? n - 1 : count ? 0 : -1;
+  const later = [...(shut ? [shut] : []), ...coming];
+  const count = n + later.length;
+  const chosen = picked !== null && picked < count ? picked : shut ? n : n ? n - 1 : count ? 0 : -1;
   useLayoutEffect(() => {
     lines.current!.scrollLeft = 9999; // 최근 것이 보이게
   }, [count]);
 
   const ratings = days.map((d) => d.day.rating);
   const words = seenAs(past);
-  const vote = past.find((m) => m.can_vote && !m.voted);
+  const vote = shut ?? past.find((m) => m.can_vote && !m.voted);
   const choose = (i: number) => i !== chosen && setPicked(i);
   const swap = picked !== null || fresh.size > 0 ? css.swap : "";
   const day = days[chosen];
-  const next = coming[chosen - n];
+  const next = coming.find((m) => m === later[chosen - n]);
   const pick = day && pickOf(day);
 
   return (
@@ -170,7 +178,7 @@ function Season({ days, past, coming, word, fresh, coupons, now }: { days: Playe
                 <Digits text={one(average(ratings))} height={40} />
               </span>
             ) : (
-              <h2 className={ui.h1}>{waitingText(coming[0]?.starts_at, now, past.length > 0)}</h2>
+              <h2 className={ui.h1}>{shut ? "첫 기록이 나왔어요" : waitingText(coming[0]?.starts_at, now, past.length > 0)}</h2>
             )}
           </div>
           <p>{trendText(ratings)}</p>
@@ -193,18 +201,18 @@ function Season({ days, past, coming, word, fresh, coupons, now }: { days: Playe
                 </i>
               </button>
             ))}
-            {coming.map((m, k) => (
+            {later.map((m, k) => (
               <button
                 key={m.id}
                 type="button"
                 aria-pressed={n + k === chosen}
-                aria-label={`다음 픽업 ${when(m.starts_at)}`}
+                aria-label={m === shut ? `${monthDay(m.starts_at)}, 아직 열지 않은 기록` : `다음 픽업 ${when(m.starts_at)}`}
                 onClick={() => choose(n + k)}
-                className={`${css.c} ${css.next} ${picked === n + k ? css.tug : ""}`}
-                style={{ "--l": "56px" } as React.CSSProperties}
+                className={`${css.c} ${css.next} ${m === shut ? css.shut : ""} ${picked === n + k ? css.tug : ""}`}
+                style={{ "--l": m === shut ? "88px" : "56px" } as React.CSSProperties}
               >
                 <i>
-                  <span>{monthDay(m.starts_at).replace("월 ", "/").replace("일", "")}</span>
+                  <span>{m === shut ? "?" : monthDay(m.starts_at).replace("월 ", "/").replace("일", "")}</span>
                 </i>
               </button>
             ))}
@@ -224,19 +232,30 @@ function Season({ days, past, coming, word, fresh, coupons, now }: { days: Playe
           {day &&
             (pick ? (
               <button type="button" className={css.day} aria-label="원픽 그림 보기" onClick={() => setPoster({ pick, day: monthDay(day.starts_at) })}>
-                <DayText key={day.id} day={day} className={swap} />
+                <DayText key={day.id} day={day} won={won.has(day.id)} className={swap} />
                 <PickThumb pick={pick} />
               </button>
             ) : (
               <Link href={`/match/${day.id}/after`} className={css.day}>
-                <DayText key={day.id} day={day} go className={swap} />
+                <DayText key={day.id} day={day} won={won.has(day.id)} go className={swap} />
               </Link>
             ))}
+          {shut && later[chosen - n] === shut && (
+            <Link href={`/match/${shut.id}/after`} className={css.day}>
+              <div className={swap}>
+                <p className={css.label}>
+                  {when(shut.starts_at)}
+                  <Go />
+                </p>
+                <b>아직 열지 않은 기록이에요</b>
+              </div>
+            </Link>
+          )}
           {next && (
             <Link href={`/match/${next.id}`} className={css.day}>
               <div key={next.id} className={swap}>
                 <p className={css.label}>
-                  다음 픽업, {NOT_PAID[next.my_status] ? <em>{NOT_PAID[next.my_status]}</em> : placeText(next)}
+                  다음 픽업, {NOT_PAID[next.my_status] ? <em>{NOT_PAID[next.my_status]}</em> : door && next === coming[0] ? <em>승급전</em> : placeText(next)}
                   <Go />
                 </p>
                 <b>{when(next.starts_at)}</b>
@@ -247,9 +266,9 @@ function Season({ days, past, coming, word, fresh, coupons, now }: { days: Playe
         {vote ? (
           <div className={css.first}>
             <Link href={`/match/${vote.id}/after`} className={`${ui.cta} ${css.cta}`}>
-              원픽 뽑으러 가기
+              {vote === shut ? "칭찬하고 기록 열기" : "칭찬하러 가기"}
             </Link>
-            <p className={css.note}>픽업이 끝나고 하루 동안 뽑을 수 있어요</p>
+            <p className={css.note}>{vote === shut ? "그냥 두어도 끝나고 하루 뒤에 열려요" : "픽업이 끝나고 하루 동안 남길 수 있어요"}</p>
           </div>
         ) : !count ? (
           <div className={css.first}>
@@ -274,7 +293,7 @@ function Season({ days, past, coming, word, fresh, coupons, now }: { days: Playe
       </div>
       {words && (
         <div className={css.say}>
-          <p>우리 팀이 본 나는</p>
+          <p>함께 뛴 사람들이 본 나는</p>
           <h2 className={ui.h1}>{words.who}</h2>
           <p className={css.label}>{words.list}</p>
         </div>
@@ -284,14 +303,14 @@ function Season({ days, past, coming, word, fresh, coupons, now }: { days: Playe
   );
 }
 
-function DayText({ day: { day, starts_at, mvp }, go = false, className }: { day: Played; go?: boolean; className: string }) {
+function DayText({ day: { day, starts_at, mvp }, won, go = false, className }: { day: Played; won: boolean; go?: boolean; className: string }) {
   return (
     <div className={className}>
       <p className={css.label}>
         {when(starts_at)}
-        {mvp && (
+        {(won || mvp) && (
           <>
-            , <em>원픽</em>
+            , <em>{[won && "승급전", mvp && "원픽"].filter(Boolean).join(", ")}</em>
           </>
         )}
         {go && <Go />}

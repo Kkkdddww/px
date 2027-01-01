@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { begin, check, checkAll, deal, dress, squad, swap, teamsOf } from "@/lib/manager";
-import { clock, countText, shortDay } from "@/lib/match";
+import { clock, shortDay } from "@/lib/match";
 import { VESTS, vestText } from "@/lib/vest";
 import { VestNo } from "../Drawn";
 import { Notice } from "../MatchUi";
@@ -54,9 +54,7 @@ export function Vests({ night, set, people }: StepProps) {
   return (
     <>
       <div className={ui.ask}>
-        <p className={ui.label}>
-          {countText(night.here.length, "명")}을 {countText(teams.length, "팀")}으로 섞었어요
-        </p>
+        <p className={ui.label}>같은 번호는 레벨이 비슷해요. 수비도 같은 번호끼리</p>
         <h1 className={ui.h1}>
           이름을 부르며
           <br />조끼를 나눠 주세요

@@ -331,7 +331,7 @@ export function MatchDetail({ id }: { id: string }) {
               <ul className="grid list-disc gap-1.5 pl-5 text-[16px] font-medium text-t2 marker:text-t4">
                 <li>온 사람을 비슷한 인원으로 나눠서 팀을 만들어요</li>
                 <li>팀끼리 돌아가며 뛰고, 매니저가 득점과 굿플레이를 적어요</li>
-                <li>끝나면 평점이 나와요. 다음엔 같은 팀으로 뛰고 싶은 원픽도 한 명 뽑아요</li>
+                <li>끝나면 매니저가 오늘의 원픽을 부르고, 함께 뛴 세 명을 칭찬하면 내 평점이 열려요</li>
               </ul>
             </Section>
 

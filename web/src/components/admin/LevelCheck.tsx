@@ -15,8 +15,7 @@ export function LevelCheck({ reviews, busy, onAnswer }: { reviews: Review[]; bus
         <div key={r.id} role="group" aria-label={r.name} className="py-3">
           <p className="text-[17px] font-bold">{r.name}</p>
           <p className="text-[15px] font-medium text-t2">
-            {stepName(r.turn.from)}에서 {stepName(r.turn.to)}로 {r.turn.to > r.turn.from ? "올라가요" : "내려가요"}. 오늘 평점 {one(r.day.rating)}
-            {r.day.ring && ", 매니저 동그라미"}
+            {stepName(r.turn.from)}에서 {stepName(r.turn.to)}로 {r.turn.to > r.turn.from ? "올라가요" : "내려가요"}. 매니저 동그라미{r.turn.to > r.turn.from ? "를 받았고" : "가 없었고"} 오늘 평점은 {one(r.day.rating)}이에요
           </p>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <Answer on={r.hold === false} busy={busy} onClick={() => onAnswer(r, false)}>

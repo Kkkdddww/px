@@ -49,7 +49,7 @@ export default function Page() {
           시간, 체육관, 수준, 참가비를 보고 고르면 돼요. 혼자 와도 온 사람을 비슷한 인원으로 나눠 팀을 만들어요. 사람이 모자라 안 열리면 참가비는 전액 돌려드려요.
         </Scene>
         <Scene word="RECORD." title="뛴 만큼 기록이 남아요" picture={<MyScreen />} flip>
-          뛸 때마다 득점과 평점이 남아요. 픽업게임이 끝나면 같이 뛴 사람들이 원픽을 뽑고 한마디도 남겨 줘요.
+          뛸 때마다 득점과 평점이 남아요. 픽업게임이 끝나면 매니저가 오늘의 원픽을 정하고, 같이 뛴 사람들이 칭찬을 남겨 줘요.
         </Scene>
         <Scene word="EVOLVE." title="세 번 뛰면 내 레벨이 나와요" picture={<Photo image={banners} className="origin-[54%_18%] scale-[1.45] object-[54%_50%] md:scale-[1.15]" />}>
           레벨은 체육관 천장에 거는 배너 모양이에요. 잘 뛴 날이 쌓이면 한 단계 위 배너로 바뀌어요.

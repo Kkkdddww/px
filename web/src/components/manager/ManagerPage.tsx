@@ -2,11 +2,11 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createKeeper } from "@/lib/keeper";
-import { totals, type Night } from "@/lib/manager";
+import { asksOf, totals, type Night } from "@/lib/manager";
 import { Failed, Loading, Notice } from "../MatchUi";
 import { Sheet } from "../Sheet";
 import ui from "../screen.module.css";
-import { Done, End, Star } from "./After";
+import { Asks, Done, End, Star } from "./After";
 import { Come, Vests } from "./Before";
 import { Break, Live } from "./Game";
 import css from "./manager.module.css";
@@ -35,6 +35,7 @@ export function ManagerPage({ token }: { token: string }) {
       <main className={ui.screen}>{closed ? <Notice title={CLOSED[closed][0]} text={CLOSED[closed][1]} /> : offline ? <Failed /> : <Loading />}</main>
     );
   const props = { night: kept.night, match: kept.match, people: kept.people, set: keeper.set };
+  const asks = asksOf(kept.night, kept.people).length > 0;
   return (
     <main className={ui.screen}>
       {offline && (
@@ -47,7 +48,8 @@ export function ManagerPage({ token }: { token: string }) {
       {(stage === "live" || stage === "fix") && <Live key={page} {...props} />}
       {stage === "break" && <Break key={page} {...props} />}
       {stage === "done" && <Done {...props} />}
-      {stage === "star" && <Star {...props} finish={keeper.finish} />}
+      {stage === "ask" && asks && <Asks {...props} />}
+      {(stage === "star" || (stage === "ask" && !asks)) && <Star {...props} finish={keeper.finish} />}
       {stage === "end" && <End {...props} finish={keeper.finish} />}
       {other && <Other mine={kept.night} other={other} choose={keeper.choose} />}
     </main>
